@@ -234,6 +234,9 @@
       var la = x.ln.lat, pin = function (q, bg, tx, ti) { return L.marker(q, { interactive: false, zIndexOffset: 1000, title: ti, icon: L.divIcon({ className: 'wm-end', html: '<div title="' + ti + '" style="display:flex;align-items:center;gap:3px;background:' + bg + ';color:#fff;font:800 11px/1 sans-serif;padding:4px 6px;border-radius:9px;border:2px solid #fff;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.45);width:max-content">' + tx + '</div>', iconSize: null, iconAnchor: [11, 11] }) }).addTo(map); };
       ends = [pin(la[0], '#2f9e44', '▶ Start', 'Beginn des Anstiegs'), pin(la[la.length - 1], '#c92a2a', '⚑ Ende', 'Ende des Anstiegs')];
       if (el._wmEnds) el._wmEnds();
+      if (zoom === 'auto') { /* nur zoomen, wenn der Anstieg abgeschnitten ist oder unter der Detailkarte liegt */
+        var sz = map.getSize(), pd = pad || [0, 0], fits = x.ln.lat.every(function (q) { var p = map.latLngToContainerPoint(q); return p.x >= 8 && p.y >= 8 && p.x <= sz.x - pd[0] - 8 && p.y <= sz.y - pd[1] - 8; });
+        zoom = !fits; }
       if (zoom !== false) { user = true; map.invalidateSize({ animate: false }); pad = pad || [0, 0]; map.fitBounds(x.pl.getBounds(), { paddingTopLeft: [50, 50], paddingBottomRight: [50 + pad[0], 50 + pad[1]], maxZoom: 14 }); }
     };
     /* kleine Marken für Beginn (▶) und Ende (⚑) aller Anstiege im Ausschnitt, ab mittlerer Zoomstufe */
@@ -248,6 +251,7 @@
     /* v68: sichtbarer Ausschnitt nach jedem Verschieben/Zoomen melden */
     if (opt.onMove) { var mv = function () { try { var b = map.getBounds(); opt.onMove([b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]); } catch (e) { } }; map.on('moveend', mv); setTimeout(mv, 300); }
     el._wmView = function () { return { c: map.getCenter(), z: map.getZoom() }; };
+    el._wmMap = map;
   };
   /* Straßenart und Untergrund: Klassen je Punkt */
   var RCL = { r: ['Radweg', '#2f9e44'], n: ['Nebenstraße', '#4dabf7'], l: ['Landesstraße', '#f59f00'], b: ['Bundesstraße', '#e03131'], s: ['Sonstiges', '#adb5bd'] };

@@ -4172,7 +4172,7 @@ function rtAnMap(){var el=$('rt-amap');if(!el||!window.WU_MAPLINES)return;var wi
  RTV.aview=null;if(RTV.cs&&el._wmSel)el._wmSel(RTV.cs,false)}
 function rtAnSel(id,fromList){RTV.cs=RTV.cs===id&&fromList?null:id;RTV.ren2=null;RTV.andc=null;
  [].forEach.call(document.querySelectorAll('.rtan-r'),function(r){r.classList.toggle('on',r.getAttribute('data-anr')===RTV.cs)});
- var el=$('rt-amap');if(el&&el._wmSel)el._wmSel(RTV.cs,!!fromList,rtAnWide()?[370,0]:[0,Math.round(el.clientHeight*.35)]);rtAnDet();
+ var el=$('rt-amap');if(el&&el._wmSel)el._wmSel(RTV.cs,fromList?true:'auto',rtAnWide()?[370,0]:[0,Math.round(el.clientHeight*.35)]);rtAnDet();
  if(!fromList){var r=document.querySelector('.rtan-r.on');if(r)r.scrollIntoView({block:'nearest',behavior:'smooth'})}
  else if(!rtAnWide()&&RTV.cs&&el)el.scrollIntoView({block:'start',behavior:'smooth'})}
 /* Kartenausschnitt (Standard): Liste zeigt nur, was auf der Karte zu sehen ist; die Karte selbst zeigt alle gefilterten */
