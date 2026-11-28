@@ -915,6 +915,7 @@ body.rtselon .rtan-d.on{bottom:calc(env(safe-area-inset-bottom,0px) + 160px)}
 .rtwarn{color:var(--warn);font-size:.84rem}.rtrst{flex-wrap:wrap;gap:6px}#rt-lmap{margin:8px 0}
 .pbtn.sec{background:var(--bg2);color:inherit;border:1px solid var(--ln)}
 .rtse{color:#e03131;font-weight:600;white-space:nowrap}
+.rtgp{margin:4px 0 6px}.rtgp-r{display:flex;flex-direction:column;padding:3px 0;border-top:1px solid #8883;font-size:.82rem}.rtgp-r small{opacity:.8}
 </style>
 </head>
 <body>
@@ -3894,7 +3895,7 @@ async function rtLibCore(force){var home=rtHome();if(!home||!window.claude)retur
  var lib=RT.lib,seen=lib.seen=lib.seen||{},X=(window.ACT||[]).filter(function(a){return a.sp==='Ride'&&a.km>15&&!seen[a.id]}),hil=X.filter(function(a){return a.hm/a.km>8}).sort(function(a,b){return b.day<a.day?-1:1}),fl=X.filter(function(a){return hil.indexOf(a)<0}).sort(function(a,b){return b.day<a.day?-1:1}),L=hil.concat(fl).slice(0,15);if(!force&&lib.next&&Date.now()<lib.next)L=[];
  var needEx=false&&(!lib.exTs||Date.now()-lib.exTs>30*864e5)&&(force||!lib.exWait||Date.now()>lib.exWait)&&!(lib.exOff&&Date.now()-lib.exOff<90*864e5);if(!L.length&&!needEx){delete lib._set;return}
  var cells={},ch=false;(lib.cells||[]).forEach(function(k){cells[k]=1});
- function addC(c){c.id=rtCid(c.a,c.b);for(var k=0;k<lib.climbs.length;k++){var o=lib.climbs[k];if(rtHav(o.a,c.a)<300&&rtHav(o.b,c.b)<300){o.n=(o.n||0)+1;o.own=1;if(c.t&&(!o.t||c.t<o.t)){o.t=c.t;o.w=c.w}if(!o.pl&&c.pl)o.pl=c.pl;return}}c.n=1;lib.climbs.push(c)}
+ function addC(c){c.id=rtCid(c.a,c.b);for(var k=0;k<lib.climbs.length;k++){var o=lib.climbs[k];if(o.sec)continue;if(rtHav(o.a,c.a)<300&&rtHav(o.b,c.b)<300){o.n=(o.n||0)+1;o.own=1;if(c.t&&(!o.t||c.t<o.t)){o.t=c.t;o.w=c.w}if(!o.pl&&c.pl)o.pl=c.pl;return}}c.n=1;lib.climbs.push(c)}
  for(var i=0;i<L.length;i++){if(typeof rlOn==='function'&&rlOn())break;var a=L[i],p=null;RT.libSt='Lerne deine Anstiege aus Strava ('+(i+1)+' von '+L.length+', insgesamt '+(Object.keys(seen).length+1)+' Fahrten) …';
   try{p=(await CT(m,'Strava','get_activity_streams',{activity_id:String(a.id),resolution:hil.indexOf(a)>=0?1500:400,streams:['location','altitude','distance','watts','time']})).payload}catch(e){if(e&&e.code==='rate_limited')break;seen[a.id]=1;continue}
   seen[a.id]=1;ch=true;if(!p||!p.location||!p.location.length)continue;var loc=p.location,j;if(rtHav(loc[0],home)>45000&&rtHav(loc[loc.length-1],home)>45000)continue;
@@ -3916,7 +3917,7 @@ async function rtLibCore(force){var home=rtHome();if(!home||!window.claude)retur
  lib.climbs.forEach(function(c){if(!c.id)c.id=rtCid(c.a,c.b);if(!c.name)c.name='Anstieg '+f1(c.km)+' km, '+Math.round(c.g*100)+' %'});
  lib.cells=Object.keys(cells);lib.ts=Date.now();delete lib._set;RT.libSt='';if(!ch)return;await rtLibSave(true)};
 /* alle nutzbaren Anstiege: Sammlung + eigene, ohne ausgeblendete */
-function rtClAll(withHidden){var cf=RT.pref.cf||{},L=((RT.lib&&RT.lib.climbs)||[]).concat(RT.pref.mcl||[]);return L.filter(function(c){return!c.mg&&rtClOk(c)&&(withHidden||!(cf[c.id]&&cf[c.id].h))}).map(function(c){c.fav=!!(cf[c.id]&&cf[c.id].f);return c})}
+function rtClAll(withHidden){var cf=RT.pref.cf||{},L=((RT.lib&&RT.lib.climbs)||[]).concat(RT.pref.mcl||[]);return L.filter(function(c){return!c.mg&&!c.gp&&rtClOk(c)&&(withHidden||!(cf[c.id]&&cf[c.id].h))}).map(function(c){c.fav=!!(cf[c.id]&&cf[c.id].f);return c})}
 /* Zeitbudget: wie weit darf der Anstieg weg sein? */
 function rtBudgetKm(u){var v=rtVz(),work=(u.reps||1)*(u.on||600)/60+Math.max(0,(u.reps||1)-1)*(u.off||180)/60,t=u.mn-work-10-(u.test?15:5);return Math.max(3,Math.min(rtRad(u),t/2/60*v))}
 /* gewünschte Steigung je Trainingsart */
@@ -4069,7 +4070,7 @@ async function rtMapScan(){if(RTM.on)return;var home=rtHome0();if(!home||!RT.lib
     else{var T=[t[0],t[1]],nm=t[2]||null,legs=[[home,T],[rtDest(T,rtBrg(home,T),8),T]];for(var l=0;l<legs.length;l++){var y=await rtMqRoute(legs[l]);calls++;if(y)rtFindCl(y.c,y.sc,y.tk).forEach(function(cl){found(cl,'osm',nm&&rtHav(cl.b,T)<1500?nm:null)})}q.i++}
     fails=0}catch(e){fails++;if(fails>=4){q.wait=Date.now()+10*60000;q.err=String(e&&e.message||e).slice(0,120);break}}
    rtMqShow();if(since>=5||calls%20===0){since=0;delete RT.lib._set;await rtLibSave()}}
- }finally{RTM.on=false;await rtMergeRun();await rtLibSave(true);rtMqShow();setTimeout(function(){rtRoadScan().catch(function(){})},2500);setTimeout(function(){rtNmRun().catch(function(){})},1500);if(q.wait&&q.wait>Date.now()){clearTimeout(RTM.wt);RTM.wt=setTimeout(function(){rtMapScan().catch(function(){})},q.wait-Date.now()+2000)}}}
+ }finally{RTM.on=false;await rtMergeRun();await rtLibSave(true);rtMqShow();setTimeout(function(){rtRoadScan().catch(function(){})},2500);setTimeout(function(){rtGpRun().catch(function(){})},4000);setTimeout(function(){rtNmRun().catch(function(){})},1500);if(q.wait&&q.wait>Date.now()){clearTimeout(RTM.wt);RTM.wt=setTimeout(function(){rtMapScan().catch(function(){})},q.wait-Date.now()+2000)}}}
 window.WU_RTMAP=function(){return rtMapScan()};window.WU_RTOSM=function(t){return rtOsmCsv(t)};window.WU_RTFIND=function(c,sc,tk){return rtFindCl(c,sc,tk)};
 /* v63: Anstiege – Liste und Karte nebeneinander, Namen für alle Anstiege, nur Rennrad-Straßen, Strava-Segmente entfernt */
 var rtSlp=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
@@ -4085,7 +4086,7 @@ function rtFindCl(c,sc,tk){if(!c||c.length<5)return[];var n=c.length,D=[0],z,out
    var q1=Math.round(s1+(e1-s1)/3),q2=Math.round(s1+2*(e1-s1)/3);out.push({a:[c[s1][0],c[s1][1]],b:[c[e1][0],c[e1][1]],via:[[c[q1][0],c[q1][1]],[c[q2][0],c[q2][1]]],km:dk/1000,hm:Math.round(g),g:g/dk,pl:rtEnc(P2)})});st=j;mx=j}else if(al[j]<al[st])st=j}});
  return out};
 /* Herkunft ohne Strava-Segmente */
-function rtSrcTx(c,i){return i.src==='karte'?'aus der Karte (OpenStreetMap), nachgerechnet · neu für dich':i.src==='ki'?'Vorschlag von Claude, nachgerechnet · neu für dich':i.src==='dir'?'von dir eingetragen':'aus '+(c.n||1)+' Fahrt'+((c.n||1)>1?'en':'')};
+function rtSrcTx(c,i){if(c.sec)return'aus '+c.sec.length+' Abschnitten zusammengefasst'+(c.own?' · zu '+(c.cov||75)+' % gefahren':' · neu für dich'+(c.cov?' ('+c.cov+' % gefahren)':''));return i.src==='karte'?'aus der Karte (OpenStreetMap), nachgerechnet · neu für dich':i.src==='ki'?'Vorschlag von Claude, nachgerechnet · neu für dich':i.src==='dir'?'von dir eingetragen':'aus '+(c.n||1)+' Fahrt'+((c.n||1)>1?'en':'')};
 /* Belag: Anstieg gilt als Schotter ab über 5 % unbefestigt (sf); unbekannt zählt als Asphalt. Herausgefilterte Schotter-Anstiege merkt sich RTAN.grey für die Karte. */
 function rtIsGr(c){return c.sf!=null&&c.sf>.05}
 function rtClFiltered(){var cf=RT.pref.cf||{},q=String(RTAF.q||'').toLowerCase();if(['','eigen','karte','ki','dir'].indexOf(RTAF.src||'')<0)RTAF.src='';RTAN.grey=[];
@@ -4114,7 +4115,7 @@ async function rtNmRun(){if(RTN2.on||!RT.lib||!window.WU_RGEO||!(window.WU_ROUTE
   L.forEach(function(c){c.nmD=1;if(!c.name)c.name=rtNmFb(c)});rtNmDup();delete RT.lib._set;await rtLibSave(true)}
  finally{RTN2.on=false;RTN2.st='';await rtMergeRun();rtMqShow();if(RTV.tab==='anst'&&RT.lib===lib)rtAnUpd('list','map','det')}}
 function rtAnStTx(){var lib=RT.lib||{},elig=(window.ACT||[]).filter(function(a){return a.sp==='Ride'&&a.km>15}).length,done=Object.keys(lib.seen||{}).length;if(!RTV.stl)return rtAnStShort(Math.min(done,elig),elig);
- return(RT.libSt?RT.libSt+' ':'')+'Fahrten ausgewertet: '+Math.min(done,elig)+' von '+elig+'. '+rtMqTx()+' '+rtRoadTx()+(RTRS.st?' '+RTRS.st+'.':'')+(RTN2.st?' '+RTN2.st+'.':'')}
+ return(RT.libSt?RT.libSt+' ':'')+'Fahrten ausgewertet: '+Math.min(done,elig)+' von '+elig+'. '+rtMqTx()+' '+rtRoadTx()+(RTRS.st?' '+RTRS.st+'.':'')+(RTN2.st?' '+RTN2.st+'.':'')+(RTGP.st?' '+RTGP.st+'.':'')}
 
 function rtAnStShort(done,elig){var q=RT.lib&&RT.lib.mq,P=['Lernen '+done+'/'+elig];
  if(q){if(q.wait&&q.wait>Date.now())P.push('Karte pausiert bis '+new Date(q.wait).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}));else if(q.st>=RTMR.length&&!(q.kq&&q.kq.length))P.push('Karte fertig');else P.push('Karte '+(q.kq&&q.kq.length?'Claude':(q.i||0)+'/'+(q.tg?q.tg.length:'?'))+(RTM.on?' …':''));if(q.nC)P.push('+'+q.nC+' neu')}
@@ -4157,7 +4158,7 @@ function rtAnList(){var ls=$('rt-anls'),ct=$('rt-ancnt'),chp=$('rt-anchips');if(
 function rtAnDet(){var d=$('rt-adet');if(!d)return;var id=RTV.cs,c=id?rtClAll(true).filter(function(x){return x.id===id})[0]:null;if(!c){d.classList.remove('on');d.innerHTML='';return}
  var cf=RT.pref.cf||{},hid=cf[id]&&cf[id].h,body=String(rtClPopup(id)||'').replace(/<div class="pb">[\s\S]*$/,'').replace(/^<b>[\s\S]*?<\/b>/,'');
  var seT=c.se!=null?'<p class="mu" style="font-size:.8rem;margin:4px 0">'+(c.se>=1?'⛔ ':'↔ ')+rtDeTx(c)+'</p>':'';var belT=seT+(c.sf!=null?'<p class="mu" style="font-size:.8rem;margin:4px 0">Belag: '+Math.round((1-c.sf)*100)+' % Asphalt/Beton'+(c.sf>.005?', '+Math.round(c.sf*100)+' % Schotter/unbefestigt':'')+'</p>':'');
- d.innerHTML='<div class="rtan-dh">'+(RTV.ren2===id?'<div class="rtren"><input class="ta" id="rt-anrn" maxlength="50" value="'+E(c.name)+'"><button type="button" class="pbtn sm" data-anrens="'+id+'">Speichern</button><button type="button" class="pbtn sm sec" data-anrenx="1">Abbrechen</button></div>':'<b>'+(c.fav?'★ ':'')+E(c.name)+'</b>')+'<button type="button" class="rtan-x" data-anx="1" aria-label="Schließen">✕</button></div>'+belT+body
+ d.innerHTML='<div class="rtan-dh">'+(RTV.ren2===id?'<div class="rtren"><input class="ta" id="rt-anrn" maxlength="50" value="'+E(c.name)+'"><button type="button" class="pbtn sm" data-anrens="'+id+'">Speichern</button><button type="button" class="pbtn sm sec" data-anrenx="1">Abbrechen</button></div>':'<b>'+(c.fav?'★ ':'')+E(c.name)+'</b>')+'<button type="button" class="rtan-x" data-anx="1" aria-label="Schließen">✕</button></div>'+belT+rtGpSecHtml(c)+body
   +'<div class="pb rtan-db"><button type="button" class="pbtn sm" data-ansel="'+id+'">'+(RTV.sel2.indexOf(id)>=0?'− Aus der Runde':'＋ Zur Runde')+'</button><button type="button" class="pbtn sm sec" data-ancf="'+id+'">'+(c.fav?'★ Favorit':'☆ Favorit')+'</button><button type="button" class="pbtn sm sec" data-anren="'+id+'">✎ Umbenennen</button><button type="button" class="pbtn sm sec" data-anch="'+id+'">'+(hid?'Einblenden':'Ausblenden')+'</button>'+(c.own===2?'<button type="button" class="pbtn sm sec'+(RTV.andc===id?' warn':'')+'" data-ancd="'+id+'">'+(RTV.andc===id?'Wirklich löschen?':'Löschen')+'</button>':'')+'</div>';
  d.classList.add('on')}
 function rtAnMap(){var el=$('rt-amap');if(!el||!window.WU_MAPLINES)return;var wide=rtAnWide(),top=el.getBoundingClientRect().top,h=wide?Math.max(360,Math.round(window.innerHeight-Math.max(60,top)-140)):Math.max(240,Math.round(window.innerHeight*.4));
@@ -4232,7 +4233,7 @@ var RTPC={};function rtClPts(c){var k=c.id+'|'+String(c.pl||'').length;return RT
 function rtBoxOf(p){var b=[90,180,-90,-180];p.forEach(function(q){b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[0]);b[3]=Math.max(b[3],q[1])});return b}
 /* Anteil der Punkte von B, die höchstens 70 m neben A liegen */
 function rtCover(A,B){var pa=rtClPts(A),pb=rtClPts(B),n=0;if(!pa.length||!pb.length)return 0;pb.forEach(function(q){for(var i=0;i<pa.length;i++){var p=pa[i];if(Math.abs(p[0]-q[0])<.0009&&Math.abs(p[1]-q[1])<.0013&&rtHav(p,q)<70){n++;break}}});return n/pb.length}
-function rtClPool(){return((RT.lib&&RT.lib.climbs)||[]).concat(RT.pref.mcl||[]).filter(function(c){return!c.mg&&rtClOk(c)})}
+function rtClPool(){return((RT.lib&&RT.lib.climbs)||[]).concat(RT.pref.mcl||[]).filter(function(c){return!c.mg&&!c.sec&&rtClOk(c)})}
 function rtPairs(){var L=rtClPool(),B=L.map(function(c){return rtBoxOf(rtClPts(c))}),keep=RT.pref.ckeep||[],out=[];
  for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++){var a=B[i],b=B[j];if(a[0]>b[2]+.001||b[0]>a[2]+.001||a[1]>b[3]+.0015||b[1]>a[3]+.0015)continue;
   var A=L[i],C=L[j],cB=rtCover(A,C),cA=rtCover(C,A);if(Math.max(cA,cB)<.6)continue;out.push({a:A,b:C,cA:cA,cB:cB,kp:keep.indexOf([A.id,C.id].sort().join('|'))>=0})}
@@ -4249,7 +4250,7 @@ function rtAutoMerge(){if(!RT.lib||!RT.lib.climbs)return 0;var n=0,P=rtPairs(),d
   if(p.cA>=.9&&p.cB>=.9)K=rtKeeper(p.a,p.b);else K=p.cB>=.9?p.a:p.b;X=K===p.a?p.b:p.a;if(X.own===2)return;rtMerge(K,X);done[X.id]=1;n++});
  /* neue Fahrten zu bereits zusammengelegten Anstiegen nachtragen */
  var all=(RT.lib.climbs||[]).concat(RT.pref.mcl||[]),by={};all.forEach(function(c){by[c.id]=c});all.forEach(function(X){if(!X.mg)return;var K=by[X.mg];while(K&&K.mg)K=by[K.mg];var add=(X.n||0)-(X.nMg||0);if(K&&add>0){K.n=(K.n||0)+add;X.nMg=X.n;n++}});
- return n}
+ return n+rtGpOwn()}
 async function rtMergeRun(){try{var n=rtAutoMerge();if(n){delete RT.lib._set;await rtLibSave();rtPrefSave();if(RTV.tab==='anst')rtAnUpd('all')}}catch(e){logErr('Routen','Anstiege zusammenlegen',e)}}
 /* „Aufräumen“: 60–90 % Überlappung */
 function rtPairSvg(A,B){var pa=rtClPts(A),pb=rtClPts(B),bx=rtBoxOf(pa.concat(pb)),W=120,H=80,k=Math.cos(bx[0]*Math.PI/180),sx=(bx[3]-bx[1])*k||1e-4,sy=(bx[2]-bx[0])||1e-4,s=Math.min((W-8)/sx,(H-8)/sy);
@@ -4271,13 +4272,13 @@ function rtLibMerge(L,R){if(!L||!R||!R.climbs)return L;L.seen=L.seen||{};Object.
  R.climbs.forEach(function(r){var m=null;for(var i=0;i<L.climbs.length;i++){var o=L.climbs[i];if(o.id===r.id||(rtHav(o.a,r.a)<300&&rtHav(o.b,r.b)<300)){m=o;break}}if(!m){L.climbs.push(r);return}
   m.n=Math.max(m.n||0,r.n||0);if(r.own&&!m.own)m.own=r.own;if(r.t&&(!m.t||r.t<m.t)){m.t=r.t;m.w=r.w}if(!m.pl&&r.pl)m.pl=r.pl;
   if(r.nmU&&!m.nmU){m.name=r.name;m.nmU=1}else if(!m.nmU&&r.nmD&&!m.nmD){m.name=r.name;m.nmS=r.nmS;m.nmD=1}
-  ['pa','pb','ra','pp','se','sf'].forEach(function(k){if(m[k]==null&&r[k]!=null)m[k]=r[k]});if(r.mg&&!m.mg)m.mg=r.mg;m.nMg=Math.max(m.nMg||0,r.nMg||0)});
+  ['pa','pb','ra','pp','se','sf','gp','sec'].forEach(function(k){if(m[k]==null&&r[k]!=null)m[k]=r[k]});if(r.mg&&!m.mg&&!r.mgGp)m.mg=r.mg;m.nMg=Math.max(m.nMg||0,r.nMg||0)});
  var a=L.mq,b=R.mq;if(!RTM.on&&b&&b.v===3&&b.home===(a&&a.home||b.home)&&(!a||a.v!==3||(b.st||0)*1e5+(b.i||0)>(a.st||0)*1e5+(a.i||0))){b.nC=Math.max(b.nC||0,a&&a.nC||0);L.mq=b}
  L.ts=Math.max(L.ts||0,R.ts||0);return L}
 window.WU_RTLM=function(a,b){return rtLibMerge(a,b)};var RTLPL=0;async function rtLibPull(gap){if(!(DBH&&UID&&RT.lib&&RT.lib.v===3))return;if(Date.now()-RTLPL<(gap||120000))return;RTLPL=Date.now();
  try{var sn=await DBH.doc('data/users/'+UID+'/rlib').get(),v=sn&&sn.exists?sn.data():null;if(v&&v.v===3&&v.home===RT.lib.home)rtLibMerge(RT.lib,v)}catch(e){}}
 /* Sammlung aktualisieren: Stand der anderen Geräte holen, aus Fahrten lernen, Doppelte zusammenlegen, dann Kartensuche und Namen im Hintergrund */
-async function rtLibBuild(f){await RTLS.ready;if(!f)await rtLibPull();var r=await rtLibCore(f);await rtMergeRun();setTimeout(function(){rtMapScan().catch(function(){})},3000);setTimeout(function(){rtNmRun().catch(function(){})},4000);setTimeout(function(){rtSfRun().catch(function(){})},6000);setTimeout(function(){rtRoadScan().catch(function(){})},8000);setTimeout(function(){rtDeRun().catch(function(){})},12000);rtStoreWarn();return r}
+async function rtLibBuild(f){await RTLS.ready;if(!f)await rtLibPull();var r=await rtLibCore(f);await rtMergeRun();setTimeout(function(){rtMapScan().catch(function(){})},3000);setTimeout(function(){rtNmRun().catch(function(){})},4000);setTimeout(function(){rtSfRun().catch(function(){})},6000);setTimeout(function(){rtRoadScan().catch(function(){})},8000);setTimeout(function(){rtGpRun().catch(function(){})},11000);rtStoreWarn();return r}
 if(['','eigen','karte','ki','dir'].indexOf(RTAF.src||'')<0)RTAF.src='';
 function rtAnChips(){var L=[];if(RTAF.vis!==0)L.push(['vis','Kartenausschnitt']);if(RTAF.bel!=='all')L.push(['bel','nur Asphalt']);if(RTAF.src)L.push(['src',({eigen:'gefahren',karte:'aus der Karte',ki:'Vorschlag von Claude',dir:'von dir'})[RTAF.src]||RTAF.src]);if(+RTAF.g)L.push(['g','Steigung ab '+RTAF.g+' %']);if(+RTAF.km)L.push(['km','Länge ab '+RTAF.km+' km']);if(+RTAF.hm0||+RTAF.hm1)L.push(['hm',rtHmTx()]);if(+RTAF.dist)L.push(['dist','bis '+RTAF.dist+' km entfernt']);if(RTAF.se)L.push(['se',RTAF.se==='no'?'ohne Sackgassen':'nur Sackgassen']);if(+RTAF.fav)L.push(['fav','nur Favoriten']);if(+RTAF.hid)L.push(['hid','mit Ausgeblendeten']);if(RTAF.q)L.push(['q','Suche „'+RTAF.q+'“']);
  return L.length?'<div class="rtan-chips">'+L.map(function(x){return'<button type="button" class="rtchip" data-anfx="'+x[0]+'" title="Filter entfernen">'+E(x[1])+' ✕</button>'}).join('')+(L.filter(function(x){return x[0]!=='vis'&&x[0]!=='bel'}).length>1?'<button type="button" class="rtchip sec" data-anfx="*">Alle zurücksetzen</button>':'')+'</div>':''}
@@ -4436,7 +4437,7 @@ function rtChains(els){var G={};(els||[]).forEach(function(w){if(w.type!=='way'|
    var L=0;for(var z=1;z<ch.length;z++)L+=rtHav(ch[z-1],ch[z]);if(L>=1000)out.push({k:k,p:ch,L:L})}});return out}
 /* Punkte alle 3 km auf der Linie (inkl. Anfang und Ende), in Abschnitte zu höchstens 9 Punkten */
 function rtChainSegs(ch){var P=[ch.p[0]],acc=0;for(var z=1;z<ch.p.length;z++){acc+=rtHav(ch.p[z-1],ch.p[z]);if(acc>=3000){P.push(ch.p[z]);acc=0}}var last=ch.p[ch.p.length-1];if(rtHav(P[P.length-1],last)>300)P.push(last);else P[P.length-1]=last;
- var S=[];for(var i=0;i<P.length-1;i+=8)S.push(P.slice(i,Math.min(P.length,i+9)));return S}
+ var S=[];for(var i=0;i<P.length-1;i+=7)S.push(P.slice(i,Math.min(P.length,i+9)));return S}
 function rtRevR(r){return{c:r.c.slice().reverse(),sc:rtRev(String(r.sc||'')),tk:rtRev(String(r.tk||''))}}
 async function rtRoadTile(T,lib){var j=await WU_ROADS([T.s-.02,T.w-.03,T.n+.02,T.e+.03],T.c),C=rtChains(j&&j.elements),calls=0,found=0;T.nCh=C.length;
  for(var i=T.ci||0;i<C.length;i++){if(RT.lib!==lib)return-1;var ch=C[i],segs=rtChainSegs(ch),mid=ch.p[Math.floor(ch.p.length/2)];
@@ -4451,7 +4452,7 @@ async function rtRoadScan(){if(RTRS.on||!RT.lib||RT.lib.v!==3||!window.WU_ROADS|
  try{while(RTRS.calls<RTRS.cap&&RT.lib===lib){var T=q.man.length?q.man[0]:q.t[q.i];if(!T)break;if(T.done){if(q.man.length&&q.man[0]===T)q.man.shift();else q.i++;continue}
    try{var n=await rtRoadTile(T,lib);if(n<0)break;fails=0;if(T.done){if(q.man.length&&q.man[0]===T)q.man.shift();else q.i++}delete RT.lib._set;await rtLibSave()}
    catch(e){fails++;q.err=String(e&&e.message||e).slice(0,120);if(fails>=3){q.wait=Date.now()+10*60000;break}await rtSlp(5000)}}}
- finally{RTRS.on=false;RTRS.st='';await rtMergeRun();await rtLibSave(true);rtMqShow();setTimeout(function(){rtNmRun().catch(function(){});rtSfRun().catch(function(){});rtDeRun().catch(function(){})},1500);
+ finally{RTRS.on=false;RTRS.st='';await rtMergeRun();await rtLibSave(true);rtMqShow();setTimeout(function(){rtNmRun().catch(function(){});rtSfRun().catch(function(){});rtGpRun().catch(function(){})},1500);
   if(RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('list','map');if(q.wait&&q.wait>Date.now()){clearTimeout(RTRS.wt);RTRS.wt=setTimeout(function(){rtRoadScan().catch(function(){})},q.wait-Date.now()+2000)}}}
 function rtRoadTx(){var q=RT.lib&&RT.lib.rq;if(!q)return'';var tot=q.t.length,done=q.t.filter(function(t){return t.done}).length,man=q.man.filter(function(t){return!t.done}).length;
  return q.wait&&q.wait>Date.now()?'Straßensuche pausiert'+(q.err?' ('+q.err+')':'')+', weiter ab '+new Date(q.wait).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})+'.':'Straßensuche: '+done+' von '+tot+' Kacheln'+(man?', '+man+' Ausschnitt in Arbeit':'')+', '+(q.nC||0)+' neue Anstiege'+(RTRS.on?' (läuft)':done<tot?' (geht beim nächsten Start weiter)':'')+'.'}
@@ -4498,11 +4499,75 @@ async function rtDeOne(c){var P=rtClPts(c);if(P.length<2)return null;var b=P[P.l
   if(n&&h/n>.6)continue;if(dd>0&&g/dd>.3){grav=true;continue}return 0}
  return any||grav?(grav?2:1):1}
 async function rtDeRun(){if(RTDE.on||!RT.lib||!(window.WU_ROUTE_ON&&WU_ROUTE_ON()))return;var lib=RT.lib,h=rtHome0()||rtHome();if(!h)return;RTDE.on=true;var n=0;
- try{while(RT.lib===lib){while(RTM.on||RTRS.on)await rtSlp(5000);var L=(lib.climbs||[]).concat(RT.pref.mcl||[]).filter(function(c){return c.se==null&&!c.mg&&rtClOk(c)});if(!L.length)break;
+ try{while(RT.lib===lib){while(RTM.on||RTRS.on||RTGP.on)await rtSlp(5000);var L=(lib.climbs||[]).concat(RT.pref.mcl||[]).filter(function(c){return c.se==null&&!c.mg&&!c.gp&&rtClOk(c)});if(!L.length)break;
    L.sort(function(a,b){return rtHav(h,a.b)-rtHav(h,b.b)});var c=L[0];try{var v=await rtDeOne(c);c.se=v==null?1:v}catch(e){c.se=null;await rtSlp(10000);if(++n>5)break;continue}n=0;
    RTDE.cnt=(RTDE.cnt||0)+1;if(RTDE.cnt%20===0)await rtLibSave()}}
  finally{RTDE.on=false;await rtLibSave(true);if(RT.pref.mcl&&RT.pref.mcl.some(function(c){return c.se!=null}))rtPrefSave();if(RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('list','det')}}
 window.WU_RTDE=function(c){return rtDeOne(c)};window.WU_RTSTORE=function(){return{html:rtStoreHtml(),ls:rtLsUse()}};
+/* v73: Gesamtanstiege. Abschnitte, die nur durch ein Zwischenstück von höchstens 5 km mit höchstens 100 Hm bergab getrennt sind
+   (oder direkt aneinander anschließen bzw. sich überlappen), werden zu einem Gesamtanstieg zusammengefasst (c.sec = Abschnitte, Abschnitt c.gp = Gesamtanstieg).
+   Liste und Karte zeigen nur den Gesamtanstieg, die Detailkarte die Abschnitte. Gefahren ab 75 % der Strecke, Bestzeit nur für die ganze Auffahrt. */
+var RTGP={on:false,st:''};
+function rtGpP(c){var p=c.pl?rtDec(c.pl):null;if(!p||p.length<2||!p[p.length-1][2])return null;return p}
+function rtGpLen(P){var L=0;for(var i=1;i<P.length;i++)L+=rtHav(P[i-1],P[i]);return L}
+function rtGpCand(){return((RT.lib&&RT.lib.climbs)||[]).filter(function(c){return!c.sec&&!c.mg&&c.own!==2&&rtClOk(c)&&rtGpP(c)})}
+/* direkte Verbindung: B beginnt am Ende von A (unter 150 m) oder auf der oberen Hälfte von A */
+function rtGpDirect(PA,PB){var sB=PB[0];if(rtHav(PA[PA.length-1],sB)<150)return{k:PA.length-1,c:[]};var bk=-1,bd=60;for(var i=Math.floor(PA.length/2);i<PA.length;i++){var d=rtHav(PA[i],sB);if(d<bd){bd=d;bk=i}}return bk>=0?{k:bk,c:[]}:null}
+/* Zwischenstück prüfen: höchstens 5 km, höchstens 100 Hm bergab, nicht über A oder B zurück */
+function rtGpConnOk(r,PA,PB){var c=r.c,L=0,dn=0,g=0,sc=String(r.sc||''),KA=new Set(),KB=new Set(),hA=0,hB=0,n=0;rsWalk(PA.map(function(q){return[q[0],q[1]]}),function(q){KA.add(rsKey(q))});rsWalk(PB.map(function(q){return[q[0],q[1]]}),function(q){KB.add(rsKey(q))});
+ var T=rtGpLen(c);for(var i=1;i<c.length;i++){var dx=rtHav(c[i-1],c[i]);L+=dx;var dh=(c[i][2]||0)-(c[i-1][2]||0);if(dh<0)dn-=dh;if(sc[i]==='g'||sc[i]==='u')g+=dx;if(L>150&&L<T-150){n++;if(rsHit(KA,c[i]))hA++;if(rsHit(KB,c[i]))hB++}}
+ if(L>5000||dn>100)return null;if(n>3&&(hA/n>.4||hB/n>.4))return null;return{L:L,g:g}}
+async function rtGpRun(){if(RTGP.on||!RT.lib||!(window.WU_ROUTE_ON&&WU_ROUTE_ON()))return;var lib=RT.lib;RTGP.on=true;var ch=false;
+ try{while(RTM.on||RTRS.on)await rtSlp(5000);if(RT.lib!==lib)return;var C=rtGpCand(),P={},gk=lib.gk=lib.gk||{};C.forEach(function(c){P[c.id]=rtGpP(c)});
+  /* Kandidaten je Abschnitt: B beginnt höchstens 5 km nach dem Ende von A, höchstens 100 Hm tiefer, und endet mindestens 30 Hm höher */
+  var succ={},calls=0;
+  for(var i=0;i<C.length;i++){if(RT.lib!==lib)return;var A=C[i],PA=P[A.id],tA=PA[PA.length-1],cand=[];
+   for(var j=0;j<C.length;j++){if(i===j)continue;var B=C[j],PB=P[B.id],sB=PB[0];if(Math.abs(tA[0]-sB[0])>.05||Math.abs(tA[1]-sB[1])>.07)continue;var d=rtHav(tA,sB);if(d>5000)continue;
+    if(PB[PB.length-1][2]<tA[2]+30||sB[2]<tA[2]-100)continue;if(rtHav(PB[PB.length-1],PA[0])<rtHav(tA,PA[0]))continue;cand.push({B:B,d:d,rd:A.rd&&A.rd===B.rd?0:1})}
+   cand.sort(function(x,y){return x.rd-y.rd||x.d-y.d});
+   for(var k=0;k<cand.length;k++){var B2=cand[k].B,PB2=P[B2.id],dj=rtGpDirect(PA,PB2);if(dj){succ[A.id]={B:B2,k:dj.k,c:[],d:cand[k].d,g:0};break}
+    var key=A.id+'>'+B2.id;if(gk[key]===undefined){if(cand[k].d<150)continue;RTGP.st='Abschnitte zusammenfassen: '+(i+1)+' von '+C.length;rtMqShow();var r=null;try{r=await rtMqRoute([[tA[0],tA[1]],[PB2[0][0],PB2[0][1]]])}catch(e){r=undefined}calls++;
+     if(r===undefined)continue;var ok=r?rtGpConnOk(r,PA,PB2):null;gk[key]=ok?{p:rtEnc(r.c),g:Math.round(ok.g)}:0;ch=true;if(calls%25===0){delete lib._set;await rtLibSave()}}
+    var v=gk[key];if(v){succ[A.id]={B:B2,k:PA.length-1,c:rtDec(v.p),d:cand[k].d,g:v.g||0};break}}}
+  /* jeder Abschnitt hat höchstens einen Vorgänger: der nächstgelegene gewinnt */
+  var pred={};Object.keys(succ).forEach(function(a){var s=succ[a],b=s.B.id;if(!pred[b]||succ[pred[b]].d>s.d)pred[b]=a});Object.keys(succ).forEach(function(a){if(pred[succ[a].B.id]!==a)delete succ[a]});
+  var byId={};C.forEach(function(c){byId[c.id]=c});var chains=[];
+  C.forEach(function(c){if(pred[c.id]||!succ[c.id])return;var L=[c],seen={};seen[c.id]=1;var cur=c;while(succ[cur.id]&&!seen[succ[cur.id].B.id]){var nx=succ[cur.id].B;seen[nx.id]=1;L.push(nx);cur=nx}if(L.length>1)chains.push(L)});
+  ch=rtGpApply(chains,succ,P)||ch}
+ finally{RTGP.on=false;RTGP.st='';if(ch){delete RT.lib._set;await rtLibSave(true);rtPrefSave()}rtMqShow();if(RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('all');setTimeout(function(){rtDeRun().catch(function(){});rtNmRun().catch(function(){})},1500)}}
+/* Gesamtanstiege aus den Ketten bauen, bestehende fortschreiben, aufgelöste stilllegen */
+function rtGpApply(chains,succ,P){var lib=RT.lib,ch=false,T0=lib.climbs.filter(function(c){return c.sec}),used={};
+ chains.forEach(function(L){var pts=[];for(var i=0;i<L.length;i++){var Pi=P[L[i].id],s=i?0:0,e=Pi.length-1;if(i<L.length-1&&succ[L[i].id])e=succ[L[i].id].k;var part=Pi.slice(s,e+1);if(pts.length&&rtHav(pts[pts.length-1],part[0])<5)part=part.slice(1);pts=pts.concat(part);
+   if(i<L.length-1){var cn=succ[L[i].id].c||[];if(cn.length)pts=pts.concat(cn.slice(1,-1))}}
+  var Q=[pts[0]],acc=0;for(var z=1;z<pts.length;z++){acc+=rtHav(pts[z-1],pts[z]);if(acc>=80||z===pts.length-1){Q.push(pts[z]);acc=0}}
+  var len=rtGpLen(Q),up=0;for(z=1;z<Q.length;z++){var dh=Q[z][2]-Q[z-1][2];if(dh>0)up+=dh}var net=Q[Q.length-1][2]-Q[0][2];
+  var ids=L.map(function(c){return c.id}),a=[+Q[0][0].toFixed(5),+Q[0][1].toFixed(5)],b=[+Q[Q.length-1][0].toFixed(5),+Q[Q.length-1][1].toFixed(5)],id='g'+rtCid(a,b).slice(1);
+  var via=[];for(var v=1;v<=6;v++){var q=Q[Math.round(v*(Q.length-1)/7)];via.push([q[0],q[1]])}
+  var T={id:id,a:a,b:b,via:via,km:len/1000,hm:Math.round(up),g:net/len,q:'grp',sec:ids,pl:rtEnc(Q)};if(!rtClOk(T))return;
+  /* bestehenden Gesamtanstieg mit den meisten gemeinsamen Abschnitten weiterführen (Name, Favorit bleiben) */
+  var best=null,bn=0;T0.forEach(function(o){if(used[o.id])return;var n=o.sec.filter(function(x){return ids.indexOf(x)>=0}).length;if(o.id===id)n+=100;if(n>bn){bn=n;best=o}});
+  var o=best;if(!o){o={id:id,n:0,own:0};lib.climbs.push(o);ch=true}used[o.id]=1;
+  var same=o.sec&&o.sec.join()===ids.join()&&!o.mg&&o.pl===T.pl;if(!same){['a','b','via','km','hm','g','q','sec','pl'].forEach(function(k){o[k]=T[k]});delete o.mg;delete o.mgGp;ch=true;delete o.t;delete o.w}
+  if(!o.nmU&&o.nmS!=='ki'&&!same){var f=L[0],l=L[L.length-1];o.pa=f.pa==null?null:f.pa;o.pb=l.pb==null?null:l.pb;o.pp=l.pp||'';o.ra=f.ra||'';o.rd=f.rd||l.rd||'';if(l.nmS==='ziel'){o.name=l.name;o.nmS='ziel'}else{o.name=o.name||rtNmFb(o);o.nmS='ort'}if(o.pa==null)delete o.pa;delete o.nmD}
+  /* Belag aus den Abschnitten und Zwischenstücken, Sackgasse vom obersten Abschnitt */
+  var gr=0;L.forEach(function(c,i){gr+=(c.sf||0)*c.km*1000;if(i<L.length-1)gr+=succ[c.id].g||0});o.sf=Math.round(gr/len*1000)/1000;if(o.se==null&&L[L.length-1].se!=null)o.se=L[L.length-1].se;
+  L.forEach(function(c){if(c.gp!==o.id){c.gp=o.id;ch=true}})});
+ /* aufgelöst: Abschnitte wieder freigeben, Gesamtanstieg stilllegen (damit der Abgleich ihn nicht zurückholt) */
+ T0.forEach(function(o){if(used[o.id]||o.mg)return;o.mg=o.sec[0];o.mgGp=1;o.nMg=o.n||0;ch=true});
+ var live={};lib.climbs.forEach(function(c){if(c.sec&&!c.mg)live[c.id]=1});lib.climbs.forEach(function(c){if(c.gp&&!live[c.gp]){delete c.gp;ch=true}});
+ /* Auswahl für Runden: Abschnitte durch ihren Gesamtanstieg ersetzen */
+ if(RTV.sel2&&RTV.sel2.length){var by={};lib.climbs.forEach(function(c){by[c.id]=c});var s2=[];RTV.sel2.forEach(function(x){var c=by[x],y=c&&c.gp?c.gp:x;if(s2.indexOf(y)<0)s2.push(y)});if(s2.join()!==RTV.sel2.join()){RTV.sel2=s2;try{localStorage.setItem('rtsel1',JSON.stringify(s2))}catch(e){}}}
+ if(rtGpOwn())ch=true;return ch}
+/* gefahren: ab 75 % der Strecke durch eigene Fahrten abgedeckt; Bestzeit nur, wenn eine Fahrt die ganze Auffahrt (90 %) abdeckt */
+function rtGpOwn(){if(!RT.lib)return 0;var all=(RT.lib.climbs||[]).concat(RT.pref.mcl||[]),O=all.filter(function(c){return c.own===1&&!c.sec}),OB=O.map(function(c){return rtBoxOf(rtClPts(c))}),n=0,by={};all.forEach(function(c){by[c.id]=c});
+ all.forEach(function(T){if(!T.sec||T.mg)return;var pt=rtClPts(T),bx=rtBoxOf(pt),near=[];O.forEach(function(c,i){var b=OB[i];if(b[0]>bx[2]+.001||bx[0]>b[2]+.001||b[1]>bx[3]+.0015||bx[1]>b[3]+.0015)return;near.push(rtClPts(c))});
+  var hit=0;pt.forEach(function(q){for(var k=0;k<near.length;k++){var P=near[k];for(var i=0;i<P.length;i++){var p=P[i];if(Math.abs(p[0]-q[0])<.0009&&Math.abs(p[1]-q[1])<.0013&&rtHav(p,q)<70){hit++;return}}}});
+  var fr=pt.length?hit/pt.length:0,own=fr>=.75?1:0,nn=0;T.sec.forEach(function(x){var s=by[x];if(s&&s.own)nn=Math.max(nn,s.n||0)});
+  var bt=null;O.forEach(function(c){if(c.t&&rtCover(c,T)>=.9&&(!bt||c.t<bt.t))bt=c});
+  if(T.own!==own||T.cov!==Math.round(fr*100)||(own&&T.n!==nn)||(bt&&T.t!==bt.t)){T.own=own;T.cov=Math.round(fr*100);if(own)T.n=Math.max(1,nn);if(bt){T.t=bt.t;T.w=bt.w}n++}});return n}
+function rtGpSecHtml(T){if(!T.sec)return'';var by={};((RT.lib&&RT.lib.climbs)||[]).forEach(function(c){by[c.id]=c});var S=T.sec.map(function(x){return by[x]}).filter(Boolean);if(!S.length)return'';
+ return'<div class="rtgp"><p class="mu" style="font-size:.8rem;margin:6px 0 2px"><b>'+S.length+' Abschnitte</b>'+(T.cov?' · '+T.cov+' % davon gefahren':'')+'</p>'+S.map(function(s,i){return'<div class="rtgp-r"><span>'+(i+1)+'. '+E(s.name||'Abschnitt')+'</span><small>'+f1(s.km)+' km · '+s.hm+' Hm · Ø '+rtPct(s.g)+(s.own?' · <b style="color:#1d6fe0">✓ gefahren</b>':'')+'</small></div>'}).join('')+'</div>'}
+window.WU_RTGP=function(){return rtGpRun()};window.WU_RTGPOK=function(r,a,b){return rtGpConnOk(r,a,b)};window.WU_RTBUSY=function(){return RTM.on||RTRS.on||RTGP.on};window.WU_RTGPOWN=function(){return rtGpOwn()};
 /* Kontext für den Coach */
 function coCtx(){var t=tod(),X=window.ACT||[],n=S?S.ct.length:0,ph=phaseOf(t),bw=bodyAt(t),kg=bw?bw.kg:W;
  var ak=X.filter(function(a){return a.day>=addD(t,-21)}).map(function(a){var p=PM[a.day],q=LOG[a.id]||{};return{datum:a.day,name:a.name,sport:sn(a.sp),minuten:Math.round(a.sec/60),km:a.km>0?Math.round(a.km):null,hm:a.hm>0?Math.round(a.hm):null,tss:Math.round(a.tss),np:a.np?Math.round(a.np):null,puls:a.ah||null,if:a.iff?Math.round(a.iff*100)/100:null,entkopplung_prozent:a.dc==null?null:a.dc,geplant:p?p[2]:null,rpe:q.rpe||null,notiz:q.note||null,kraempfe:q.kr&&q.kr.s?krSum(q.kr):null}});
