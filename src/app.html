@@ -4026,7 +4026,7 @@ async function rtNmRun(){if(RTN2.on||!RT.lib||!window.WU_RGEO||!(window.WU_ROUTE
   if(RT.lib!==lib)return;var K=L.filter(function(c){return c.nmS!=='ziel'});
   for(var o=0;o<K.length;o+=50){RTN2.st='Claude benennt Anstiege …';rtMqShow();var B=K.slice(o,o+50),nm={};try{nm=await rtNmKi(B)}catch(e){}B.forEach(function(c,k){var n2=nm[k];c.name=n2||rtNmFb(c);c.nmS=n2?'ki':'ort'})}
   L.forEach(function(c){c.nmD=1;if(!c.name)c.name=rtNmFb(c)});rtNmDup();delete RT.lib._set;await rtLibSave(true)}
- finally{RTN2.on=false;RTN2.st='';await rtMergeRun();rtMqShow();if(RTV.tab==='anst'&&RT.lib===lib)rtAnUpd('list','map','det')}}
+ finally{RTN2.on=false;RTN2.st='';await rtMergeRun();rtMqShow();if(RTV.tab==='anst'&&RT.lib===lib)rtAnUpd('list','map','det','keep')}}
 function rtAnStTx(){var lib=RT.lib||{},elig=(window.ACT||[]).filter(function(a){return a.sp==='Ride'&&a.km>15}).length,done=Object.keys(lib.seen||{}).length;if(!RTV.stl)return rtAnStShort(Math.min(done,elig),elig);
  return(RT.libSt?RT.libSt+' ':'')+'Fahrten ausgewertet: '+Math.min(done,elig)+' von '+elig+'. '+rtMqTx()+' '+rtRoadTx()+(RTRS.st?' '+RTRS.st+'.':'')+(RTN2.st?' '+RTN2.st+'.':'')+(RTGP.st?' '+RTGP.st+'.':'')}
 
@@ -4092,7 +4092,7 @@ function rtAnSel(id,fromList){RTV.cs=RTV.cs===id&&fromList?null:id;RTV.ren2=null
 function rtInBB(c,b){var bx=rtBoxOf(rtClPts(c));return!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3])}
 function rtAnVis(){return RTAF.vis!==0&&RTAN.bb?RTAN.all.filter(function(x){return rtInBB(x.c,RTAN.bb)}):RTAN.all}
 function rtAnUpd(){var a=[].slice.call(arguments),all=a.indexOf('all')>=0;if(all||a.indexOf('list')>=0||a.indexOf('map')>=0){RTAN.all=rtClFiltered();RTAN.list=rtAnVis()}
- if(all||a.indexOf('list')>=0)rtAnList();if(all||a.indexOf('map')>=0)rtAnMap();if(all||a.indexOf('det')>=0)rtAnDet()}
+ if(all||a.indexOf('list')>=0)rtAnList();if(all||a.indexOf('map')>=0){var el=$('rt-amap');if(a.indexOf('keep')>=0&&el&&el._wmView&&!RTV.aview){try{RTV.aview=el._wmView()}catch(e){}}rtAnMap()}if(all||a.indexOf('det')>=0)rtAnDet()}
 function rtAnstMap(){RTAN.n=60;rtAnUpd('all')};
 window.WU_RTAN=function(){return{n:RTAN.list.length,rows:document.querySelectorAll('.rtan-r').length,det:!!document.querySelector('.rtan-d.on')}};
 var RTANT=null;
@@ -4164,7 +4164,7 @@ function rtAutoMerge(){if(!RT.lib||!RT.lib.climbs)return 0;var n=0,P=rtPairs(),d
  /* neue Fahrten zu bereits zusammengelegten Anstiegen nachtragen */
  var all=(RT.lib.climbs||[]).concat(RT.pref.mcl||[]),by={};all.forEach(function(c){by[c.id]=c});all.forEach(function(X){if(!X.mg)return;var K=by[X.mg];while(K&&K.mg)K=by[K.mg];var add=(X.n||0)-(X.nMg||0);if(K&&add>0){K.n=(K.n||0)+add;X.nMg=X.n;n++}});
  return n+rtGpOwn()}
-async function rtMergeRun(){try{var n=rtAutoMerge();if(n){delete RT.lib._set;await rtLibSave();rtPrefSave();if(RTV.tab==='anst')rtAnUpd('all')}}catch(e){logErr('Routen','Anstiege zusammenlegen',e)}}
+async function rtMergeRun(){try{var n=rtAutoMerge();if(n){delete RT.lib._set;await rtLibSave();rtPrefSave();if(RTV.tab==='anst')rtAnUpd('all','keep')}}catch(e){logErr('Routen','Anstiege zusammenlegen',e)}}
 /* „Aufräumen“: 60–90 % Überlappung */
 function rtPairSvg(A,B){var pa=rtClPts(A),pb=rtClPts(B),bx=rtBoxOf(pa.concat(pb)),W=120,H=80,k=Math.cos(bx[0]*Math.PI/180),sx=(bx[3]-bx[1])*k||1e-4,sy=(bx[2]-bx[0])||1e-4,s=Math.min((W-8)/sx,(H-8)/sy);
  var pt=function(p){return pp(p).join(' ')},pp=function(L){return L.map(function(q){return(4+(q[1]-bx[1])*k*s).toFixed(1)+','+(H-4-(q[0]-bx[0])*s).toFixed(1)})};
@@ -4330,7 +4330,7 @@ var RTSF={on:false};window.WU_RTFILT=function(bb){var l=rtClFiltered();RTAN.all=
 function rtSfOf(r){var c=r.c,sc=String(r.sc||''),d=0,g=0;for(var i=1;i<c.length;i++){var dx=rtHav(c[i-1],c[i]);d+=dx;if(sc[i]==='g'||sc[i]==='u')g+=dx}return d?Math.round(g/d*1000)/1000:0}
 async function rtSfRun(){if(RTSF.on||!RT.lib||!(window.WU_ROUTE_ON&&WU_ROUTE_ON()))return;var lib=RT.lib,L=(lib.climbs||[]).concat(RT.pref.mcl||[]).filter(function(c){if(c.q&&c.sf==null)c.sf=0;return c.sf==null&&!c.mg&&rtClOk(c)});if(!L.length)return;RTSF.on=true;var n=0,pm=0;
  try{for(var i=0;i<L.length&&RT.lib===lib;i++){var c=L[i];try{var r=await rtMqRoute([c.a].concat(c.via||[]).concat([c.b]));c.sf=r?rtSfOf(r):0;if(c.own===2)pm=1}catch(e){}n++;if(n%10===0){delete RT.lib._set;await rtLibSave()}}}
- finally{RTSF.on=false;delete RT.lib._set;await rtLibSave(true);if(pm)rtPrefSave();if(RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('list','map','det')}}
+ finally{RTSF.on=false;delete RT.lib._set;await rtLibSave(true);if(pm)rtPrefSave();if(RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('list','map','det','keep')}}
 /* v69: Anstiege entlang der Straßen suchen. Kacheln von ca. 22 × 22 km, von innen nach außen; bis 50 km alle Straßen inkl. benannter Gemeindestraßen,
    bis 90 km nur Bundes- und Landesstraßen. Jede Straße wird über Zwischenpunkte auf der Straße selbst abgefahren; das Höhenprofil liefert Anstiege in beide Richtungen.
    Zusätzlich: „Straßen im Kartenausschnitt durchsuchen“ (alle Straßen) auf Knopfdruck. */
@@ -4366,7 +4366,7 @@ async function rtRoadScan(){if(RTRS.on||!RT.lib||RT.lib.v!==3||!window.WU_ROADS|
    try{var n=await rtRoadTile(T,lib);if(n<0)break;fails=0;if(T.done){if(q.man.length&&q.man[0]===T)q.man.shift();else q.i++}delete RT.lib._set;await rtLibSave()}
    catch(e){fails++;q.err=String(e&&e.message||e).slice(0,120);if(fails>=3){q.wait=Date.now()+10*60000;break}await rtSlp(5000)}}}
  finally{RTRS.on=false;RTRS.st='';await rtMergeRun();await rtLibSave(true);rtMqShow();rtBg('nm','sf','gp');if(!(q.wait&&q.wait>Date.now())&&RT.lib===lib&&(q.man.some(function(t){return!t.done})||q.t.some(function(t){return!t.done})))rtBg('road');
-  if(RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('list','map');if(q.wait&&q.wait>Date.now()){clearTimeout(RTRS.wt);RTRS.wt=setTimeout(function(){rtBg('road')},q.wait-Date.now()+2000)}}}
+  if(RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('list','map','keep');if(q.wait&&q.wait>Date.now()){clearTimeout(RTRS.wt);RTRS.wt=setTimeout(function(){rtBg('road')},q.wait-Date.now()+2000)}}}
 function rtRoadTx(){var q=RT.lib&&RT.lib.rq;if(!q)return'';var tot=q.t.length,done=q.t.filter(function(t){return t.done}).length,man=q.man.filter(function(t){return!t.done}).length;
  return q.wait&&q.wait>Date.now()?'Straßensuche pausiert'+(q.err?' ('+q.err+')':'')+', weiter ab '+new Date(q.wait).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})+'.':'Straßensuche: '+done+' von '+tot+' Kacheln'+(man?', '+man+' Ausschnitt in Arbeit':'')+', '+(q.nC||0)+' neue Anstiege'+(RTRS.on?' (läuft)':done<tot?' (geht beim nächsten Start weiter)':'')+'.'}
 /* Kartenausschnitt auf Knopfdruck (alle Straßen), Kacheln höchstens ca. 22 × 22 km */
@@ -4452,7 +4452,7 @@ async function rtGpRun(){if(RTGP.on||!RT.lib||!(window.WU_ROUTE_ON&&WU_ROUTE_ON(
   var byId={};C.forEach(function(c){byId[c.id]=c});var chains=[];
   C.forEach(function(c){if(pred[c.id]||!succ[c.id])return;var L=[c],seen={};seen[c.id]=1;var cur=c;while(succ[cur.id]&&!seen[succ[cur.id].B.id]){var nx=succ[cur.id].B;seen[nx.id]=1;L.push(nx);cur=nx}if(L.length>1)chains.push(L)});
   ch=rtGpApply(chains,succ,P)||ch}
- finally{RTGP.on=false;RTGP.st='';if(ch){delete RT.lib._set;await rtLibSave(true);rtPrefSave()}rtMqShow();if(RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('all');rtBg('nm','de')}}
+ finally{RTGP.on=false;RTGP.st='';if(ch){delete RT.lib._set;await rtLibSave(true);rtPrefSave()}rtMqShow();if(ch&&RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('all','keep');rtBg('nm','de')}}
 /* Gesamtanstiege aus den Ketten bauen, bestehende fortschreiben, aufgelöste stilllegen */
 function rtGpApply(chains,succ,P){var lib=RT.lib,ch=false,T0=lib.climbs.filter(function(c){return c.sec}),used={};
  chains.forEach(function(L){var pts=[];for(var i=0;i<L.length;i++){var Pi=P[L[i].id],s=i?0:0,e=Pi.length-1;if(i<L.length-1&&succ[L[i].id])e=succ[L[i].id].k;var part=Pi.slice(s,e+1);if(pts.length&&rtHav(pts[pts.length-1],part[0])<5)part=part.slice(1);pts=pts.concat(part);
