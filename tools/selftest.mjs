@@ -122,6 +122,7 @@ async function runtimeCheck() {
       let n; while ((n = w.nextNode())) { const p = n.parentElement; if (p && !p.closest('script,style,template') && n.nodeValue.trim() && vis(p)) out.push(n.nodeValue.trim()); }
       return out;
     });
+    if (process.env.TXTOUT) fs.appendFileSync(process.env.TXTOUT, '### ' + where + '\n' + t.join('\n') + '\n');
     const hits = t.filter((x) => bad.test(x));
     if (hits.length) fail(where + ': ' + hits.slice(0, 3).map((x) => '„' + x.slice(0, 80) + '“').join(', '));
     else console.log('✓ ' + where);
@@ -302,6 +303,7 @@ async function runtimeCheck() {
   await pg.setViewportSize({ width: 1280, height: 800 });
   await pg.evaluate(() => { location.hash = '#dash'; }); await pg.waitForTimeout(1500);
   await look('Tablet-Dashboard');
+  if (process.env.ELOGOUT) { const el = await pg.evaluate(() => (window.ELOG || []).map((x) => x.src + ': ' + x.act + ' | ' + (x.msg || ''))); console.log('ELOG ' + el.length + '\n' + el.join('\n')); }
   if (errs.length) for (const e of [...new Set(errs)].slice(0, 5)) fail('Skriptfehler: ' + e.slice(0, 200));
   if (process.env.SHOTS) { await pg.setViewportSize({ width: 390, height: 844 }); for (const [h, f, k] of [['weg', 'saison'], ['saison', 'phasen'], ['analyse', 'f_leist', 'leist'], ['analyse', 'f_trn', 'trn'], ['analyse', 'f_koerp', 'koerp'], ['analyse', 'f_abz', 'abz'], ['einheiten', 'f_einh']]) { await pg.evaluate(([h, k]) => { location.hash = '#' + h; if (k) { const b = document.querySelector('#analyse [data-atop="' + k + '"]'); if (b) b.click(); } }, [h, k]); await pg.waitForTimeout(900); await pg.evaluate(() => window.scrollTo(0, 0)); await pg.screenshot({ path: process.env.SHOTS + '/' + f + '.png' }); } for (const k of ['rb1', 'rb2']) { await pg.setViewportSize({ width: 390, height: 3400 }); await pg.evaluate((k) => window.WU_OPEN(k), k); await pg.waitForTimeout(1000); await pg.evaluate(() => document.querySelectorAll('#sh details').forEach((d) => d.open = true)); await pg.waitForTimeout(300); await pg.screenshot({ path: process.env.SHOTS + '/' + k + '.png' }); await pg.evaluate(() => document.getElementById('shx').click()); } }
   await b.close();
