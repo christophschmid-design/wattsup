@@ -4166,7 +4166,7 @@ function rtAnMap(){var el=$('rt-amap');if(!el||!window.WU_MAPLINES)return;var wi
  var sel=null,lines=RTAN.grey.map(function(x){var c=x.c,ln=rtClLine(c);if(RTV.cs===c.id)sel=ln;return{k:c.id,lat:ln,c:'#868e96',w:3,o:.8,d:'6 6'}}).concat(RTAN.all.map(function(x){var c=x.c,ln=rtClLine(c);if(RTV.cs===c.id)sel=ln;var si=RTV.sel2.indexOf(c.id);return{k:c.id,lat:ln,c:si>=0?'#7048e8':rtAnCol(x),w:si>=0?8:c.fav?6:4,o:x.hid?.5:.95,lab:si>=0?(si+1)+'. '+c.name:c.fav?c.name:null}}));
  var pins=RTV.add?[RTV.add.a,RTV.add.b].filter(Boolean):[];if(RTV.add&&RTV.add.r)lines.push({lat:RTV.add.r.c.map(function(q){return[q[0],q[1]]}),c:'#e03131',w:7});
  var hm0=rtHome(),R=(RTAF.dist||25)*1000,near=[];if(!sel&&hm0){lines.forEach(function(l){if(l.k!=null&&l.lat&&l.lat.length&&rtHav(l.lat[0],hm0)<R)near=near.concat(l.lat)});near.push(hm0)}
- window.WU_MAPLINES(el,lines,{h:h,fit:sel||(near.length>2?near:null),view:RTV.aview||null,pins:pins,hint:RTV.add?'Punkte auf der Karte antippen.':'Anstieg antippen für Details.',
+ window.WU_MAPLINES(el,lines,{h:h,fit:sel||(near.length>2?near:null),view:RTV.aview||null,pins:pins,ends:!RTV.add,hint:RTV.add?'Punkte auf der Karte antippen.':'Anstieg antippen für Details.',
   onLine:RTV.add?null:function(k){if(RTV.selm)rsToggle(k);else rtAnSel(k,false)},onMove:function(b){RTAN.bb=b;clearTimeout(RTAN.mt);RTAN.mt=setTimeout(function(){RTAN.list=rtAnVis();rtAnList()},150)},
   onClick:RTV.add?function(la,lo){RTV.aview=el._wmView?el._wmView():null;if(!RTV.add.a)RTV.add.a=[la,lo];else if(!RTV.add.b){RTV.add.b=[la,lo];rtAddCalc()}else{RTV.add={a:[la,lo]}}rRoutes()}:null});
  RTV.aview=null;if(RTV.cs&&el._wmSel)el._wmSel(RTV.cs,false)}

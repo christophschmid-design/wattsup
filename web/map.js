@@ -228,13 +228,23 @@
     el._wmSel = function (k, zoom, pad) {
       if (cur && PL[cur]) PL[cur].pl.setStyle({ weight: PL[cur].w });
       if (ends) { ends.forEach(function (m) { map.removeLayer(m); }); ends = null; }
-      cur = k; var x = k != null ? PL[k] : null; if (!x) return;
+      cur = k; var x = k != null ? PL[k] : null; if (!x) { if (el._wmEnds) el._wmEnds(); return; }
       x.pl.setStyle({ weight: 9 }); x.pl.bringToFront();
       /* Beginn (unten) und Ende (oben) des gewählten Anstiegs */
       var la = x.ln.lat, pin = function (q, bg, tx, ti) { return L.marker(q, { interactive: false, zIndexOffset: 1000, title: ti, icon: L.divIcon({ className: 'wm-end', html: '<div title="' + ti + '" style="display:flex;align-items:center;gap:3px;background:' + bg + ';color:#fff;font:800 11px/1 sans-serif;padding:4px 6px;border-radius:9px;border:2px solid #fff;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.45);width:max-content">' + tx + '</div>', iconSize: null, iconAnchor: [11, 11] }) }).addTo(map); };
       ends = [pin(la[0], '#2f9e44', '▶ Start', 'Beginn des Anstiegs'), pin(la[la.length - 1], '#c92a2a', '⚑ Ende', 'Ende des Anstiegs')];
+      if (el._wmEnds) el._wmEnds();
       if (zoom !== false) { user = true; map.invalidateSize({ animate: false }); pad = pad || [0, 0]; map.fitBounds(x.pl.getBounds(), { paddingTopLeft: [50, 50], paddingBottomRight: [50 + pad[0], 50 + pad[1]], maxZoom: 14 }); }
     };
+    /* kleine Marken für Beginn (▶) und Ende (⚑) aller Anstiege im Ausschnitt, ab mittlerer Zoomstufe */
+    if (opt.ends) {
+      var eg = L.layerGroup().addTo(map), sIc = function (bg, tx) { return L.divIcon({ className: 'wm-se', html: '<div style="width:14px;height:14px;border-radius:50%;background:' + bg + ';border:1.5px solid #fff;color:#fff;font:700 8px/14px sans-serif;text-align:center;box-shadow:0 0 2px rgba(0,0,0,.5)">' + tx + '</div>', iconSize: [17, 17], iconAnchor: [8.5, 8.5] }); };
+      var ic0 = sIc('#2f9e44', '▶'), ic1 = sIc('#c92a2a', '⚑');
+      var drawEnds = function () { eg.clearLayers(); if (map.getZoom() < 11) return; var bb = map.getBounds().pad(.1), n = 0;
+        Object.keys(PL).forEach(function (k) { if (n > 300 || k === cur) return; var la = PL[k].ln.lat, q0 = la[0], q1 = la[la.length - 1]; if (!bb.contains(q0) && !bb.contains(q1)) return; n++;
+          L.marker(q0, { icon: ic0, interactive: false, keyboard: false }).addTo(eg); L.marker(q1, { icon: ic1, interactive: false, keyboard: false }).addTo(eg); }); };
+      map.on('moveend zoomend', drawEnds); setTimeout(drawEnds, 350); el._wmEnds = drawEnds;
+    }
     /* v68: sichtbarer Ausschnitt nach jedem Verschieben/Zoomen melden */
     if (opt.onMove) { var mv = function () { try { var b = map.getBounds(); opt.onMove([b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]); } catch (e) { } }; map.on('moveend', mv); setTimeout(mv, 300); }
     el._wmView = function () { return { c: map.getCenter(), z: map.getZoom() }; };
