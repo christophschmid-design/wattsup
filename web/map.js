@@ -224,11 +224,15 @@
     window.addEventListener('resize', refit);
     map.whenReady(refit); setTimeout(refit, 200); setTimeout(refit, 800); setTimeout(refit, 2000);
     /* v63: Anstieg hervorheben und hinzoomen, ohne die Karte neu aufzubauen */
-    var cur = null;
+    var cur = null, ends = null;
     el._wmSel = function (k, zoom, pad) {
       if (cur && PL[cur]) PL[cur].pl.setStyle({ weight: PL[cur].w });
+      if (ends) { ends.forEach(function (m) { map.removeLayer(m); }); ends = null; }
       cur = k; var x = k != null ? PL[k] : null; if (!x) return;
       x.pl.setStyle({ weight: 9 }); x.pl.bringToFront();
+      /* Beginn (unten) und Ende (oben) des gewählten Anstiegs */
+      var la = x.ln.lat, pin = function (q, bg, tx, ti) { return L.marker(q, { interactive: false, zIndexOffset: 1000, title: ti, icon: L.divIcon({ className: 'wm-end', html: '<div title="' + ti + '" style="display:flex;align-items:center;gap:3px;background:' + bg + ';color:#fff;font:800 11px/1 sans-serif;padding:4px 6px;border-radius:9px;border:2px solid #fff;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.45);width:max-content">' + tx + '</div>', iconSize: null, iconAnchor: [11, 11] }) }).addTo(map); };
+      ends = [pin(la[0], '#2f9e44', '▶ Start', 'Beginn des Anstiegs'), pin(la[la.length - 1], '#c92a2a', '⚑ Ende', 'Ende des Anstiegs')];
       if (zoom !== false) { user = true; map.invalidateSize({ animate: false }); pad = pad || [0, 0]; map.fitBounds(x.pl.getBounds(), { paddingTopLeft: [50, 50], paddingBottomRight: [50 + pad[0], 50 + pad[1]], maxZoom: 14 }); }
     };
     /* v68: sichtbarer Ausschnitt nach jedem Verschieben/Zoomen melden */
