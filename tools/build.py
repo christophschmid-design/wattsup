@@ -4,7 +4,7 @@
    dist-claude/  Claude-Artefakt mit Export-Funktion
 Aufruf: python3 tools/build.py
 """
-import json, pathlib, re, shutil
+import json, pathlib, re, shutil, datetime
 
 R = pathlib.Path(__file__).resolve().parent.parent
 SRC = (R / 'src' / 'app.html').read_text(encoding='utf-8')
@@ -66,7 +66,7 @@ def web():
         shutil.rmtree(d)
     d.mkdir()
     bid = hashlib.sha1(s.encode('utf-8')).hexdigest()[:12]
-    s = s.replace('<meta http-equiv="Cache-Control" content="no-cache">', f'<meta http-equiv="Cache-Control" content="no-cache">\n<meta name="wu-build" content="{bid}">', 1)
+    s = s.replace('<meta http-equiv="Cache-Control" content="no-cache">', f'<meta http-equiv="Cache-Control" content="no-cache">\n<meta name="wu-build" content="{bid}" data-t="{datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}">', 1)
     (d / 'build.json').write_text(json.dumps({'b': bid}), encoding='utf-8')
     (d / 'index.html').write_text(s, encoding='utf-8')
     for f in ['shim.js', 'datenschutz.html', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png']:
