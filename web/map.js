@@ -244,7 +244,7 @@
       var eg = L.layerGroup().addTo(map), sIc = function (bg, tx) { return L.divIcon({ className: 'wm-se', html: '<div style="width:14px;height:14px;border-radius:50%;background:' + bg + ';border:1.5px solid #fff;color:#fff;font:700 8px/14px sans-serif;text-align:center;box-shadow:0 0 2px rgba(0,0,0,.5)">' + tx + '</div>', iconSize: [17, 17], iconAnchor: [8.5, 8.5] }); };
       var ic0 = sIc('#2f9e44', '▶'), ic1 = sIc('#c92a2a', '⚑');
       var drawEnds = function () { eg.clearLayers(); if (map.getZoom() < 11) return; var bb = map.getBounds().pad(.1), n = 0;
-        Object.keys(PL).forEach(function (k) { if (n > 300 || k === cur) return; var la = PL[k].ln.lat, q0 = la[0], q1 = la[la.length - 1]; if (!bb.contains(q0) && !bb.contains(q1)) return; n++;
+        Object.keys(PL).forEach(function (k) { if (n > 300 || k === cur || PL[k].ln.ne) return; var la = PL[k].ln.lat, q0 = la[0], q1 = la[la.length - 1]; if (!bb.contains(q0) && !bb.contains(q1)) return; n++;
           L.marker(q0, { icon: ic0, interactive: false, keyboard: false }).addTo(eg); L.marker(q1, { icon: ic1, interactive: false, keyboard: false }).addTo(eg); }); };
       map.on('moveend zoomend', drawEnds); setTimeout(drawEnds, 350); el._wmEnds = drawEnds;
     }
