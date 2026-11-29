@@ -298,6 +298,18 @@ async function runtimeCheck() {
       const C = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ a: [47.7 + i * 0.02, 13.0], b: [47.705 + i * 0.02, 13.01] })), ord = WU_RSORD(C, [47.69, 13.0], 3);
       o.ord = ord.length === 3 && ord[0].c <= ord[1].c && ord[0].o.length === 7;
       if (k) delete WU_RT.res[k]; }
+    { /* Etappe 2: Baukasten und Intervalle ab dem Fuß */
+      const idle = async () => { for (let i = 0; i < 200; i++) { await new Promise((r) => setTimeout(r, 100)); const x = WU_BK(); if (!x.busy && x.key && WU_RT.res[x.key] && JSON.stringify(WU_RT.res[x.key].f.rnd) === JSON.stringify(x.f.rnd) && JSON.stringify(WU_RT.res[x.key].f.ivs) === JSON.stringify(x.f.ivs)) return x; } return WU_BK(); };
+      WU_RTV.pm = 'new'; WU_RTV.bkd = null; WU_RTMOD('plan'); WU_BKADD('tA'); let x = await idle(), r = WU_RT.res[x.key];
+      o.bk1 = !!r && r.R.length === 1 && r.R[0].k === 'round' && (r.R[0].cs || []).length === 1 && x.on;
+      WU_BKADD('tC'); x = await idle(); r = WU_RT.res[x.key]; o.bk2 = x.f.rnd.length === 2 && (r.R[0].cs || []).length === 2 && !!document.querySelector('.bk-i [data-bkdel="tC"]');
+      Object.assign(WU_RTV.ivc, { reps: 3, on: 2, lo: 95, hi: 105, pz: 2, end: 'w' }); o.bkiv0 = WU_BKIV('tA'); x = await idle(); r = WU_RT.res[x.key];
+      const R = r.R[0], iv = R.iv || [], c = WU_BKPTS(x.key), d = (p, q) => Math.hypot((p[0] - q[0]) * 111320, (p[1] - q[1]) * 74500);
+      o.bkiv = iv.length === 3 && iv[0].turn === 1 && iv[1].turn === 1 && iv[2].turn === 0 && iv[1].s > iv[0].e && d(c[iv[0].s], c[iv[1].s]) < 120 && d(c[iv[0].e], c[iv[1].e]) < 40 && (R.ib || []).length === 1 && R.ib[0].n === 3;
+      o.bkivDbg = JSON.stringify([iv.map((v) => [v.s, v.e, v.turn, v.cb]), R.ib, c.length, iv.length ? [d(c[iv[0].s], c[iv[1].s]), d(c[iv[0].e], c[iv[1].e])] : 0]);
+      WU_RTMOD('prof', 1); WU_RTV.mt = 'prof'; WU_RTV.shh = 2; WU_RTMOD('prof', 1); await new Promise((r) => setTimeout(r, 200)); o.bkprofDbg = [document.body.getAttribute('data-tab'), document.querySelectorAll('.bk-band').length, document.querySelectorAll('.bk-turn').length, !!document.querySelector('.bk-blk')].join('|'); o.bkprof = document.querySelectorAll('.bk-band[data-bkdrop]').length === 2 && !!document.querySelector('.bk-blk') && document.querySelectorAll('.bk-turn').length >= 2;
+      WU_RTV.ivc.on = 40; o.bkshort = WU_BKIV('tC') === false; WU_RTV.ivc.on = 2;
+      WU_BKADD('tC'); delete WU_RT.res[x.key]; WU_RTV.pm = 'new'; WU_RTV.bkd = null; }
     WU_RT.lib.climbs = WU_RT.lib.climbs.filter((c) => !/^t[ABC]$/.test(c.id));
     const L1 = { v: 3, seen: { a: 1 }, cells: ['x'], climbs: [{ id: 'k1', a: [47.7, 13.2], b: [47.72, 13.2], n: 1, own: 1, name: 'Anstieg 2 km, 6 %' }] }, R1 = { v: 3, seen: { b: 1 }, cells: ['y'], climbs: [{ id: 'k1', a: [47.7, 13.2], b: [47.72, 13.2], n: 3, own: 1, name: 'Gaisberg', nmD: 1, nmS: 'ki' }, { id: 'k2', a: [47.8, 13.1], b: [47.81, 13.1], n: 1, own: 1 }] };
     { const P = WU_RT.pref, cf0 = JSON.stringify(P.cf || {}), m0 = JSON.stringify(P.mcl || []); P.cf = { z1: { f: 1, t: 5 }, z2: { h: 1, t: 50 } }; P.mcl = [{ id: 'm1', t: 5 }, { id: 'm2', t: 5 }];
@@ -306,7 +318,17 @@ async function runtimeCheck() {
     WU_RTLM(L1, R1); o.lm = Object.keys(L1.seen).length === 2 && L1.climbs.length === 2 && L1.climbs[0].n === 3 && L1.climbs[0].name === 'Gaisberg';
     return o;
   });
-  if (!v64.h2 || v64.bar !== 2 || !v64.back || !v64.part || !v64.ask || !v64.notC || !v64.stash || !v64.lm || !v64.pm || !v64.rnd || !v64.ord || !v64.bel || !v64.vis) fail('Startort/Zusammenlegen: ' + JSON.stringify(v64)); else console.log('✓ Startort/Zusammenlegen: ' + JSON.stringify(v64));
+  if (!v64.h2 || v64.bar !== 2 || !v64.back || !v64.part || !v64.ask || !v64.notC || !v64.stash || !v64.lm || !v64.pm || !v64.rnd || !v64.ord || !v64.bel || !v64.vis || !v64.bk1 || !v64.bk2 || !v64.bkiv0 || !v64.bkiv || !v64.bkprof || !v64.bkshort) fail('Startort/Zusammenlegen: ' + JSON.stringify(v64)); else console.log('✓ Startort/Zusammenlegen: ' + JSON.stringify(v64));
+  if (process.env.BKSHOT) { for (const [w, h, n] of [[1280, 800, 'tab'], [390, 844, 'tel']]) { await pg.setViewportSize({ width: w, height: h });
+    await pg.evaluate(async () => { const line = (a0, a1) => { const p = []; for (let la = a0; la <= a1 + 1e-9; la += 0.00045) p.push([la, 13.25, 500 + (la - a0) * 111320 * 0.06]); return p; };
+      const mk = (id, a0, a1, nm) => { const p = line(a0, a1); return { id, a: [p[0][0], p[0][1]], b: [p[p.length - 1][0], p[p.length - 1][1]], via: [], km: (a1 - a0) * 111.32, hm: Math.round((a1 - a0) * 111320 * 0.06), g: 0.06, own: 1, n: 2, name: nm, pl: WU_RTENC(p) }; };
+      WU_RT.lib.climbs.push(mk('sA', 47.70, 47.73, 'Gaisberg Nord'), mk('sC', 47.74, 47.78, 'Zistelalm'));
+      location.hash = '#routen'; await new Promise((r) => setTimeout(r, 300)); WU_RTV.mod = { plan: 1 }; WU_RTV.mt = 'plan'; WU_RTV.shh = 1; WU_RTV.pm = 'new'; WU_RTV.bkd = null; WU_RTR();
+      const idle = async () => { for (let i = 0; i < 200; i++) { await new Promise((r) => setTimeout(r, 100)); const x = WU_BK(); if (!x.busy && x.key && WU_RT.res[x.key] && JSON.stringify(WU_RT.res[x.key].f.ivs) === JSON.stringify(x.f.ivs) && JSON.stringify(WU_RT.res[x.key].f.rnd) === JSON.stringify(x.f.rnd)) return; } };
+      WU_BKADD('sA'); await idle(); WU_BKADD('sC'); await idle(); Object.assign(WU_RTV.ivc, { reps: 3, on: 3, lo: 95, hi: 105, pz: 4, end: 'w' }); WU_BKIV('sA'); await idle(); WU_RTV.mod.prof = 1; if (innerWidth < 600) { WU_RTV.mt = 'plan'; WU_RTV.shh = 1; } WU_RTR(); await new Promise((r) => setTimeout(r, 2500)); });
+    await pg.screenshot({ path: process.env.BKSHOT + '/bk-' + n + '.png' });
+    if (n === 'tel') { await pg.evaluate(async () => { WU_RTV.mt = 'prof'; WU_RTR(); await new Promise((r) => setTimeout(r, 1500)); }); await pg.screenshot({ path: process.env.BKSHOT + '/bk-tel-prof.png' }); }
+    await pg.evaluate(() => { const x = WU_BK(); if (x.key) delete WU_RT.res[x.key]; WU_RT.lib.climbs = WU_RT.lib.climbs.filter((c) => !/^s[AC]$/.test(c.id)); }); } }
   { const rd = await pg.evaluate(async () => { const ch = WU_RTCHAINS([{ type: 'way', tags: { ref: 'L108' }, geometry: [{ lat: 47.80, lon: 13.06 }, { lat: 47.81, lon: 13.07 }] }, { type: 'way', tags: { ref: 'L108' }, geometry: [{ lat: 47.82, lon: 13.08 }, { lat: 47.81, lon: 13.07 }] }, { type: 'way', tags: { name: 'X', surface: 'gravel' }, geometry: [{ lat: 47.8, lon: 13.0 }, { lat: 47.82, lon: 13.0 }] }]);
     await WU_RTROADS(); for (let k = 0; k < 40 && !(WU_RT.lib.rq && WU_RT.lib.rq.t.filter((t) => t.done).length > 5); k++) await new Promise((r) => setTimeout(r, 1000));
     const q = WU_RT.lib.rq || { t: [] }; return { ch: ch.length === 1 && ch[0].k === 'L108' && ch[0].p.length === 3, tiles: q.t.length, inner: q.t.filter((t) => t.c === 'all').length, done: q.t.filter((t) => t.done).length }; });

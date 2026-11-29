@@ -932,6 +932,9 @@ body.rtselon .rtan-d.on{bottom:calc(env(safe-area-inset-bottom,0px) + 160px)}
 .rt2-r{position:absolute;right:112px;top:68px;width:370px;max-height:calc(100% - 78px);overflow:auto;display:flex;flex-direction:column;gap:10px;z-index:440}
 .rt2-r .rtan-d.on{position:relative;right:auto;top:auto;width:auto;max-height:none;left:auto;bottom:auto;box-shadow:0 10px 28px rgba(15,34,54,.18)}
 .rt2-b{position:absolute;left:384px;right:494px;bottom:10px;height:150px;z-index:430;padding-top:8px}
+.bk-c{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:4px}.bk-e{font-size:.76rem;color:var(--mu);padding:1px 6px}.bk-i{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:10px;padding:3px 4px 3px 6px;background:var(--card)}.bk-i.on{border-color:#7048e8;box-shadow:0 0 0 1px #7048e8}.bk-n{flex:none;width:22px;height:22px;border-radius:11px;background:#7048e8;color:#fff;font-weight:700;font-size:.74rem;line-height:22px;text-align:center}.bk-t{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column}.bk-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bk-t small{color:var(--mu);font-size:.74rem}.bk-a{display:flex;flex:none}.bk-a .rtan-x{padding:4px 5px;font-size:1rem}.bk-a .rtan-x:disabled{opacity:.3}.bk-z[aria-pressed=true]{color:#c2255c}.bk-ivt{color:#c2255c;font-weight:600}.bk-h{font-size:.76rem;margin:4px 0}.bk-st{font-size:.78rem;margin:2px 0;min-height:1em}.bk-auto{margin-top:8px}.bk-auto summary{cursor:pointer;font-size:.82rem;color:var(--ac)}
+.rt2-pfw{position:relative}.bk-band{position:absolute;top:0;bottom:0;border-left:1px dashed #7048e8;border-right:1px dashed #7048e8;background:rgba(112,72,232,.06);cursor:pointer}.bk-band span{position:absolute;top:1px;left:2px;right:0;font-size:.64rem;color:#5f3dc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}.bk-band.iv{background:rgba(194,37,92,.06)}.bk-band.ok{background:rgba(47,158,68,.28)}.bk-band.bad{background:rgba(224,49,49,.28)}.bk-turn{position:absolute;bottom:2px;transform:translateX(-50%);font-style:normal;font-size:.7rem;color:#c2255c;font-weight:700;pointer-events:none}
+.bk-ivb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:4px 28px 2px 0;font-size:.76rem}.bk-ivb .rtan-x{font-size:.95rem;padding:2px 4px}.rt2-b:has(.bk-ivb){height:auto;max-height:300px}.bk-blk{touch-action:none;cursor:grab;background:#c2255c;color:#fff;border:0;border-radius:8px;padding:5px 10px;font-weight:700;font-size:.8rem}.bk-blk[aria-pressed=true]{box-shadow:0 0 0 3px rgba(194,37,92,.35)}.bk-ivi{display:flex;flex-wrap:wrap;gap:6px 10px;margin:4px 0;font-size:.76rem}.bk-ivi label{display:flex;align-items:center;gap:4px}.bk-ivi input{width:4.2em}.bk-m{font-size:.76rem;margin:0;min-height:0}.bk-m:empty{display:none}.bk-ghost{position:fixed;z-index:9999;pointer-events:none;background:#c2255c;color:#fff;border-radius:8px;padding:5px 10px;font-weight:700;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:.92}
 .rt2-pfh{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;align-items:baseline;padding-right:28px}.rt2-pf{width:100%;height:112px;display:block}
 .rt2-pt{font-size:.9rem;margin:2px 30px 8px 0}
 .rt2 .rtc{margin:8px 0}.rt2 .rtcmp{overflow-x:auto}.rt2 .rtstb{flex-wrap:wrap;padding-right:30px}.rt2 .rtff{box-shadow:none;border:0;padding:0}
@@ -4102,23 +4105,23 @@ function rtAnDet(){var d=$('rt-adet');if(!d)return;var id=RTV.cs,c=id?rtClAll(tr
  var cf=RT.pref.cf||{},hid=cf[id]&&cf[id].h,body=String(rtClPopup(id)||'').replace(/<div class="pb">[\s\S]*$/,'').replace(/^<b>[\s\S]*?<\/b>/,'');
  var seT=c.se!=null?'<p class="mu" style="font-size:.8rem;margin:4px 0">'+(c.se>=1?'⛔ ':'↔ ')+rtDeTx(c)+'</p>':'';var belT=seT+(c.sf!=null?'<p class="mu" style="font-size:.8rem;margin:4px 0">Belag: '+Math.round((1-c.sf)*100)+' % Asphalt/Beton'+(c.sf>.005?', '+Math.round(c.sf*100)+' % Schotter/unbefestigt':'')+'</p>':'');
  d.innerHTML='<div class="rtan-dh">'+(RTV.ren2===id?'<div class="rtren"><input class="ta" id="rt-anrn" maxlength="50" value="'+E(c.name)+'"><button type="button" class="pbtn sm" data-anrens="'+id+'">Speichern</button><button type="button" class="pbtn sm sec" data-anrenx="1">Abbrechen</button></div>':'<b>'+(c.fav?'★ ':'')+E(c.name)+'</b>')+'<button type="button" class="rtan-x" data-anx="1" aria-label="Schließen">✕</button></div>'+belT+rtGpSecHtml(c)+body
-  +'<div class="pb rtan-db"><button type="button" class="pbtn sm" data-ansel="'+id+'">'+(RTV.sel2.indexOf(id)>=0?'− Aus der Runde':'＋ Zur Runde')+'</button><button type="button" class="pbtn sm sec" data-ancf="'+id+'">'+(c.fav?'★ Favorit':'☆ Favorit')+'</button><button type="button" class="pbtn sm sec" data-anren="'+id+'">✎ Umbenennen</button><button type="button" class="pbtn sm sec" data-anch="'+id+'">'+(hid?'Einblenden':'Ausblenden')+'</button>'+(c.own===2?'<button type="button" class="pbtn sm sec'+(RTV.andc===id?' warn':'')+'" data-ancd="'+id+'">'+(RTV.andc===id?'Wirklich löschen?':'Löschen')+'</button>':'')+'</div>';
+  +'<div class="pb rtan-db">'+(rtBkOn()?'<button type="button" class="pbtn sm" data-bk'+(rtBkF().rnd.indexOf(id)>=0?'del="'+id+'">− Aus der Runde':'add="'+id+'">＋ In die Runde')+'</button>':'<button type="button" class="pbtn sm" data-ansel="'+id+'">'+(RTV.sel2.indexOf(id)>=0?'− Aus der Runde':'＋ Zur Runde')+'</button>')+'<button type="button" class="pbtn sm sec" data-ancf="'+id+'">'+(c.fav?'★ Favorit':'☆ Favorit')+'</button><button type="button" class="pbtn sm sec" data-anren="'+id+'">✎ Umbenennen</button><button type="button" class="pbtn sm sec" data-anch="'+id+'">'+(hid?'Einblenden':'Ausblenden')+'</button>'+(c.own===2?'<button type="button" class="pbtn sm sec'+(RTV.andc===id?' warn':'')+'" data-ancd="'+id+'">'+(RTV.andc===id?'Wirklich löschen?':'Löschen')+'</button>':'')+'</div>';
  d.classList.add('on')}
 function rtAnMap(){var el=$('rt-amap');if(!el||!window.WU_MAPLINES)return;var r2=$('rt2'),wide=rtAnWide(),top=el.getBoundingClientRect().top,h=r2?r2.clientHeight:wide?Math.max(360,Math.round(window.innerHeight-Math.max(60,top)-140)):Math.max(240,Math.round(window.innerHeight*.4));
  var lp=document.querySelector('.rtan-l');if(lp)lp.style.setProperty('--rtanh',(h+40)+'px');
- var sel=null,lines=RTAN.grey.map(function(x){var c=x.c,ln=rtClLine(c);if(RTV.cs===c.id)sel=ln;return{k:c.id,lat:ln,c:'#868e96',w:3,o:.8,d:'6 6'}}).concat(RTAN.all.map(function(x){var c=x.c,ln=rtClLine(c);if(RTV.cs===c.id)sel=ln;var si=RTV.sel2.indexOf(c.id);return{k:c.id,lat:ln,c:si>=0?'#7048e8':rtAnCol(x),w:si>=0?8:c.fav?6:4,o:x.hid?.5:.95,lab:si>=0?(si+1)+'. '+c.name:c.fav?c.name:null}}));
+ var bkI=r2&&rtBkOn()?rtBkF().rnd:null,sel=null,lines=RTAN.grey.map(function(x){var c=x.c,ln=rtClLine(c);if(RTV.cs===c.id)sel=ln;return{k:c.id,lat:ln,c:'#868e96',w:3,o:.8,d:'6 6'}}).concat(RTAN.all.map(function(x){var c=x.c,ln=rtClLine(c);if(RTV.cs===c.id)sel=ln;var si=(bkI||RTV.sel2).indexOf(c.id);return{k:c.id,lat:ln,c:si>=0?'#7048e8':rtAnCol(x),w:si>=0?8:c.fav?6:4,o:x.hid?.5:.95,lab:si>=0?(si+1)+'. '+c.name:c.fav?c.name:null}}));
  var tkl=r2?rtTkLines():[],rsel=null;if(r2&&RTV.hs){lines.forEach(function(l){l.o=(l.o||.95)*.45});var hsl=tkl.filter(function(l){return l.k==='T:'+RTV.hs})[0];if(hsl&&RTV.hsFit){rsel=hsl.lat;RTV.hsFit=false;RTV.aview=null}}if(r2&&RTV.hs&&!RTV.mod.plan){var ha=rtAct(RTV.hs),hr=ha&&RT.res[ha.day],hx=RT.hist[RTV.hs];if(hr&&hr.R&&hr.R.length){var hi=hx&&hx.i>=0?hx.i:0,HR=hr.R[Math.min(hi,hr.R.length-1)];lines.push({lat:rtDec(HR.pl).map(function(q){return[q[0],q[1]]}),c:'#1d6fe0',w:4,o:.45,d:'8 6'})}}
  lines=lines.concat(tkl);
  var rr=r2&&RTV.mod.plan?rtKeyRes():null;if(rr){lines.forEach(function(l){l.o=(l.o||.95)*.4;l.w=Math.min(l.w||4,4)});var si=Math.min(RTV.sel,rr.R.length-1);
   rr.R.forEach(function(x,i){if(i!==si)lines.push({k:'R:'+i,lat:rtDec(x.pl).map(function(q){return[q[0],q[1]]}),c:RCOL[i],w:4,o:.75,ne:1})});
   var SR=rr.R[si],sl=rtDec(SR.pl).map(function(q){return[q[0],q[1]]});rsel=sl;lines.push({k:'R:'+si,lat:sl,c:RCOL[si],w:7,o:1,ne:1});
   (SR.dbl||[]).forEach(function(v){var a=Math.max(0,v[0]),b=Math.min(sl.length-1,v[1]);if(b>a)lines.push({lat:sl.slice(a,b+1),c:'#f08c00',w:11,o:.5})});
-  (SR.iv||[]).forEach(function(v){var a=Math.max(0,v.s),b=Math.min(sl.length-1,v.e);if(b>a)lines.push({lat:sl.slice(a,b+1),c:'#ff2d55',w:9,o:.9})})}
+  (SR.iv||[]).forEach(function(v){var a=Math.max(0,v.s),b=Math.min(sl.length-1,v.e);if(b>a)lines.push({lat:sl.slice(a,b+1),c:'#ff2d55',w:9,o:.9})});var mks=rtBkMarks(SR,sl)}
  var pins=RTV.add?[RTV.add.a,RTV.add.b].filter(Boolean):[];if(RTV.add&&RTV.add.r)lines.push({lat:RTV.add.r.c.map(function(q){return[q[0],q[1]]}),c:'#e03131',w:7});
  var hm0=rtHome(),R=(RTAF.dist||25)*1000,near=[];if(!sel&&hm0){lines.forEach(function(l){if(l.k!=null&&l.lat&&l.lat.length&&rtHav(l.lat[0],hm0)<R)near=near.concat(l.lat)});near.push(hm0)}
- var mp=window.WU_MAPLINES(el,lines,{h:h,fit:sel||rsel||(near.length>2?near:null),view:RTV.aview||null,pins:pins,ends:!RTV.add,hint:RTV.add?'Punkte auf der Karte antippen.':'Anstieg antippen für Details.',
+ var mp=window.WU_MAPLINES(el,lines,{h:h,fit:sel||rsel||(near.length>2?near:null),view:RTV.aview||null,pins:pins,marks:rr?mks:[],ends:!RTV.add,hint:RTV.add?'Punkte auf der Karte antippen.':bkI?'Anstieg antippen: kommt in die Runde.':'Anstieg antippen für Details.',
   onLine:RTV.add?null:function(k,near){near=near||[k];var cl=near.filter(function(x){return!/^[RT]:/.test(x)}),rk=near.filter(function(x){return/^R:/.test(x)}),tk=near.filter(function(x){return/^T:/.test(x)});
-  if(cl.length)k=cl[0];else if(rk.length)k=rk[0];else if(tk.length){RTV.aview=el._wmView?el._wmView():null;if(tk.length>1){RTV.hch=tk.map(function(x){return x.slice(2)});RTV.hs=null;rRoutes()}else rtRideSel(tk[0].slice(2),false);return}
+  if(cl.length&&bkI&&!RTV.selm){RTV.aview=el._wmView?el._wmView():null;if(bkI.indexOf(cl[0])<0)rtBkAdd(cl[0]);else rtAnSel(cl[0],false);return}if(cl.length)k=cl[0];else if(rk.length)k=rk[0];else if(tk.length){RTV.aview=el._wmView?el._wmView():null;if(tk.length>1){RTV.hch=tk.map(function(x){return x.slice(2)});RTV.hs=null;rRoutes()}else rtRideSel(tk[0].slice(2),false);return}
   if(String(k).slice(0,2)==='R:'){RTV.sel=Number(String(k).slice(2));RTV.aview=el._wmView?el._wmView():null;rRoutes();return}if(RTV.selm)rsToggle(k);else rtAnSel(k,false)},onMove:function(b){RTAN.bb=b;clearTimeout(RTAN.mt);RTAN.mt=setTimeout(function(){RTAN.list=rtAnVis();rtAnList()},150)},
   onClick:RTV.add?function(la,lo){RTV.aview=el._wmView?el._wmView():null;if(!RTV.add.a)RTV.add.a=[la,lo];else if(!RTV.add.b){RTV.add.b=[la,lo];rtAddCalc()}else{RTV.add={a:[la,lo]}}rRoutes()}:null});
  RTV.aview=null;Promise.resolve(mp).then(function(){if(RTV.cs&&el._wmSel)el._wmSel(RTV.cs,false)})}
@@ -4288,58 +4291,72 @@ function rsOv(c,S){var n=0,h=0;rsWalk(c,function(q){n++;if(rsHit(S,q))h++});retu
 /* doppelt gefahrene Meter innerhalb einer Strecke (z. B. Stichstraße hin und zurück zu einem Zwischenpunkt) */
 function rsSelf(c){var first={},D=0,dm=0;for(var i=0;i<c.length;i++){var dx=i?rtHav(c[i-1],c[i]):0;D+=dx;var a=Math.round(c[i][0]*2500),b=Math.round(c[i][1]*1700),hit=false;for(var x=-1;x<=1&&!hit;x++)for(var y=-1;y<=1&&!hit;y++){var f=first[(a+x)+':'+(b+y)];if(f!=null&&f<D-300)hit=true}if(hit)dm+=dx;if(first[a+':'+b]==null)first[a+':'+b]=D}return dm}
 /* Verbindung: direkt, oder – wenn sie schon gefahrene Strecke nimmt – über seitliche Zwischenpunkte. Bewertet werden geteilte Meter, Stichstraßen zum Zwischenpunkt (doppelt gewichtet) und Umweg. */
-async function rsLeg(A,B,S){var r=await rtRoute([A,B]),o=rsOv(r.c,S);if(o<=.08||rtHav(A,B)<1500)return r;var d=rtHav(A,B)/1000,br=rtBrg(A,B),mid=rtDest(A,br,d/2),cost=function(x){return rsOv(x.c,S)*x.km*1000+2*rsSelf(x.c)+.3*Math.max(0,(x.km-r.km)*1000)},best={r:r,k:cost(r)};
+async function rsLeg(A,B,S){var r=await rtRouteM([A,B]),o=rsOv(r.c,S);if(o<=.08||rtHav(A,B)<1500)return r;var d=rtHav(A,B)/1000,br=rtBrg(A,B),mid=rtDest(A,br,d/2),cost=function(x){return rsOv(x.c,S)*x.km*1000+2*rsSelf(x.c)+.3*Math.max(0,(x.km-r.km)*1000)},best={r:r,k:cost(r)};
  for(var k=0;k<4;k++){var V=rtDest(mid,br+(k%2?-90:90),Math.max(2,d*(k<2?.3:.5)));try{var r2=await rtRoute([A,V,B]);if(r2.km<r.km*1.8){var k2=cost(r2);if(k2<best.k)best={r:r2,k:k2}}}catch(e){}}return best.r}
-function rsTxt(t){RT.libSt=t;if(document.body.getAttribute('data-tab')==='routen'&&RTV.tab==='plan')rRoutes()}
+function rsTxt(t){RT.libSt=t;var bs=$('rt-bkst');if(bs)bs.textContent=t;if(document.body.getAttribute('data-tab')==='routen'&&RTV.tab==='plan')rRoutes()}
 function rsU(f){return f.ty==='ftp'?{ty:'int',test:1,on:1200,reps:1,off:600,pw:1.05}:f.ty==='int'?{ty:'int',pw:f.pw/100,on:f.on*60,reps:f.reps,off:Math.max(120,f.on*30)}:f.ty==='tempo'?{ty:'tempo',pw:.8,on:600,reps:1,off:300}:{ty:'ga',pw:.65,on:0,reps:0,off:300}}
 /* bestes Stück für ein Intervall in einer Auffahrt (wie bei den Vorschlägen) */
 function rsWin(up,u){var pp=rtIvPrep(up.c),P=u.pw*FTP,n=up.c.length-1,tc=rtTrackT(up.c,P)*60;if(u.ty==='tempo')return{o:0,e:n,q:rtIvQ(up.c,up.rc,up.sc,up.nf,pp,0,n,u).q,tc:tc,full:1};
  if(tc<u.on*.95)return{o:0,e:n,q:Math.round(rtIvQ(up.c,up.rc,up.sc,up.nf,pp,0,n,u).q*Math.max(.3,tc/u.on)),tc:tc,short:1};
  var best=null,last=-1e9;for(var s0=0;s0<n;s0++){if(pp.d[s0]-last<100)continue;last=pp.d[s0];var e1=rtIvEnd(up.c,pp,s0,P,u.on);if(e1<0)break;var q=rtIvQ(up.c,up.rc,up.sc,up.nf,pp,s0,e1,u).q;if(!best||q>best.q+3)best={o:s0,e:e1,q:q}}
  return best?{o:best.o,e:best.e,q:best.q,tc:tc}:{o:0,e:n,q:0,tc:tc,short:1}}
-async function rsBuild(C,ord,UP,home,u,f){var c=[],rc='',sc='',nf='',S=new Set(),unp=0,pMax=0,IVr=[],notes=[],add=function(r,a,b){a=a||0;b=b==null?r.c.length-1:b;var first=c.length?1:0,part=r.c.slice(a+first,b+1);
+async function rsBuild(C,ord,UP,home,u,f){var c=[],rc='',sc='',nf='',S=new Set(),unp=0,pMax=0,IVr=[],notes=[],CS=[],IB=[],SR=[],BK={},add=function(r,a,b){a=a||0;b=b==null?r.c.length-1:b;var first=c.length?1:0,part=r.c.slice(a+first,b+1);
   c=c.concat(part);rc+=String(r.rc||'').slice(a+first,b+1);sc+=String(r.sc||'').slice(a+first,b+1);nf+=String(r.nf||'').slice(a+first,b+1);rsWalk(part,function(q){S.add(rsKey(q))})},
   addRev=function(r,a,b){var cc=r.c.slice(a,b+1).reverse(),R2={c:cc,rc:rtRev(String(r.rc||'').slice(a,b+1)),sc:rtRev(String(r.sc||'').slice(a,b+1)),nf:rtRev(String(r.nf||'').slice(a,b+1))};add(R2)};
- var plan={};if(u.ty==='int'&&!u.test){var use=ord.filter(function(i){return!UP[i].w.short||UP[i].w.tc>=u.on*.5}),R=u.reps||1,k=0;use.forEach(function(i){if(k<R){plan[i]=1;k++}});
+ (f.ivs||[]).forEach(function(b){for(var j=0;j<C.length;j++)if(C[j].id===b.c)BK[j]=b});
+ var plan={};if(f.bk){}else if(u.ty==='int'&&!u.test){var use=ord.filter(function(i){return!UP[i].w.short||UP[i].w.tc>=u.on*.5}),R=u.reps||1,k=0;use.forEach(function(i){if(k<R){plan[i]=1;k++}});
   if(k<R&&use.length){var bi=use.slice().sort(function(a,b){return UP[b].w.q-UP[a].w.q})[0];plan[bi]+=R-k}if(!use.length)notes.push('Keiner der Anstiege ist lang genug für '+Math.round(u.on/60)+'-min-Intervalle.')}
  else if(u.test){var cand=ord.filter(function(i){return UP[i].w.tc>=1200*.95}).sort(function(a,b){return UP[b].w.q-UP[a].w.q});if(cand.length)plan[cand[0]]=1;else notes.push('Keiner der gewählten Anstiege bietet 20 min am Stück: der Test fehlt in dieser Runde.')}
  else if(u.ty==='tempo')ord.forEach(function(i){plan[i]=1});
  var dead={},prevI=-1,prevK=null,chkDead=function(leg){if(prevI<0||!prevK)return;var n=0,h=0,d=0;for(var z=0;z<leg.c.length&&d<1500;z++){if(z)d+=rtHav(leg.c[z-1],leg.c[z]);n++;if(rsHit(prevK,leg.c[z]))h++}if(n&&h/n>.6)dead[prevI]=1};var seK=function(){if(prevI>=0&&C[prevI].se!=null)dead[prevI]=C[prevI].se>=1?1:0};
  var cur=home;for(var k2=0;k2<ord.length;k2++){var i=ord[k2],cl=C[i],up=UP[i].r,w=UP[i].w;rsTxt('Runde: Verbindung zu „'+cl.name+'“ …');var leg=await rsLeg(cur,up.c[0],S);chkDead(leg);seK();unp+=leg.unp||0;pMax=Math.max(pMax,leg.pMax||0);add(leg);
   unp+=up.unp||0;pMax=Math.max(pMax,up.pMax||0);var n=plan[i]||0,base=c.length-1;
-  if(!n)add(up);else{add(up,0,w.o);var s1=c.length-1;add(up,w.o,w.e);IVr.push([s1,c.length-1,n>1?1:0]);for(var r=1;r<n;r++){addRev(up,w.o,w.e);var s2=c.length-1;add(up,w.o,w.e);IVr.push([s2,c.length-1,r<n-1?1:0])}add(up,w.e,up.c.length-1);
-   if(n>1)notes.push('„'+cl.name+'“: '+n+'× fahren, nach jedem Intervall an der Markierung umdrehen.')}
-  cur=up.c[up.c.length-1];prevI=i;prevK=new Set();rsWalk(up.c,function(q){prevK.add(rsKey(q))})}
+  /* Intervalle: jedes ab dem Fuß, nach der Intervalldauer umdrehen, Pause = Abfahrt zum Fuß; nach dem letzten oben weiter (oder umdrehen) */
+  var bb=BK[i]||(n&&u.ty==='int'?{reps:n,on:u.on/60,lo:u.pw*100,hi:u.pw*100,pz:Math.round((u.off||0)/60),end:'w',old:1}:null),top=1;
+  if(bb&&u.ty!=='tempo'){var P=(bb.lo+bb.hi)/200*FTP,ppU=rtIvPrep(up.c),on=bb.on*60,e=rtIvEnd(up.c,ppU,0,P,on),tcU=rtTrackT(up.c,P)*60,ub={ty:'int',pw:(bb.lo+bb.hi)/200,on:on,reps:bb.reps,off:(bb.pz||0)*60},nn=Math.max(1,bb.reps|0),endU=bb.end==='u';
+   if(e<0&&bb.old)e=up.c.length-1;
+   if(e<0){notes.push('„'+cl.name+'“ ist mit ca. '+Math.round(tcU/60)+' min kürzer als ein Intervall ('+bb.on+' min): hier sind keine Intervalle eingeplant.');add(up)}
+   else{var dz=rtTrackT(up.c.slice(0,e+1).reverse(),.45*FTP),kmT=ppU.d[e]/1000;
+    for(var r=0;r<nn;r++){var s1=c.length-1;add(up,0,e);var last=r===nn-1,tn=!last||endU;IVr.push([s1,c.length-1,tn?1:0,ub,cl.id]);if(tn)addRev(up,0,e)}
+    if(endU)top=0;else add(up,e,up.c.length-1);
+    IB.push({c:cl.id,n:nn,on:bb.on,lo:bb.lo,hi:bb.hi,km:Math.round(kmT*10)/10,pz:bb.pz||0,dz:Math.round(dz*10)/10,end:endU?'u':'w',tc:Math.round(tcU)});
+    notes.push('„'+cl.name+'“: '+nn+'× '+bb.on+' min ab dem Fuß. '+(nn>1||endU?'Nach '+bb.on+' min umdrehen (ca. '+f1(kmT)+' km ab Fuß) und zum Fuß zurückrollen'+(endU?', auch nach dem letzten.':'; nach dem letzten oben weiterfahren.'):'Danach oben weiterfahren.'));
+    if(nn>1&&bb.pz&&Math.abs(dz-bb.pz)>=1)notes.push('„'+cl.name+'“: Pause = Abfahrt zum Fuß, ca. '+Math.round(dz)+' statt '+bb.pz+' min.')}}
+  else if(!n)add(up);else{add(up,0,w.o);var s1b=c.length-1;add(up,w.o,w.e);IVr.push([s1b,c.length-1,0]);add(up,w.e,up.c.length-1)}
+  SR.push([base,c.length-1]);CS.push({id:cl.id,s:base,e:c.length-1});
+  cur=top?up.c[up.c.length-1]:up.c[0];prevI=i;prevK=new Set();rsWalk(up.c,function(q){prevK.add(rsKey(q))})}
  rsTxt('Runde: zurück zum Start …');var back=await rsLeg(cur,home,S);chkDead(back);seK();unp+=back.unp||0;pMax=Math.max(pMax,back.pMax||0);add(back);
  /* doppelter Weg: Punkte auf schon gefahrener Strecke (mehr als 300 m zurück) */
  var D=[0],z;for(z=1;z<c.length;z++)D.push(D[z-1]+rtHav(c[z-1],c[z]));var first={},dbl=[],dm=0,rs=-1;
- for(z=0;z<c.length;z++){var q=c[z],a=Math.round(q[0]*2500),b=Math.round(q[1]*1700),hit=false;for(var x=-1;x<=1&&!hit;x++)for(var y=-1;y<=1&&!hit;y++){var f0=first[(a+x)+':'+(b+y)];if(f0!=null&&f0<D[z]-300)hit=true}
+ var inS=function(z){for(var t=0;t<IB.length;t++){var cs0=CS.filter(function(x){return x.id===IB[t].c})[0];if(cs0&&z>=cs0.s&&z<=cs0.e)return true}return false};
+ for(z=0;z<c.length;z++){var q=c[z],a=Math.round(q[0]*2500),b=Math.round(q[1]*1700),hit=false;for(var x=-1;x<=1&&!hit;x++)for(var y=-1;y<=1&&!hit;y++){var f0=first[(a+x)+':'+(b+y)];if(f0!=null&&f0<D[z]-300)hit=true}if(hit&&inS(z))hit=false;
   if(first[a+':'+b]==null)first[a+':'+b]=D[z];if(hit){if(rs<0)rs=z}else if(rs>=0){if(D[z-1]-D[rs]>=100){dbl.push([rs,z-1]);dm+=D[z-1]-D[rs]}rs=-1}}
  if(rs>=0&&D[c.length-1]-D[rs]>=100){dbl.push([rs,c.length-1]);dm+=D[c.length-1]-D[rs]}
- var km=rtKm(c),ov=km?dm/1000/km:0,pp=rtIvPrep(c),IV=IVr.map(function(v,k){var r2=rtIvQ(c,rc,sc,nf,pp,v[0],v[1],u);return{s:v[0],e:v[1],q:r2.q,P:r2.P,sig:r2.sig,gm:r2.gm,km:r2.km,b:r2.b,lab:u.ty==='tempo'?'T'+(k+1):String(k+1),turn:v[2]}}),ivq=IV.length?rtIvSum(IV,u.ty==='tempo'?IV.length:(u.reps||1)):null;
+ var km=rtKm(c),ov=km?dm/1000/km:0,pp=rtIvPrep(c),IV=IVr.map(function(v,k){var r2=rtIvQ(c,rc,sc,nf,pp,v[0],v[1],v[3]||u);return{s:v[0],e:v[1],q:r2.q,P:r2.P,sig:r2.sig,gm:r2.gm,km:r2.km,b:r2.b,lab:u.ty==='tempo'?'T'+(k+1):String(k+1),turn:v[2],cb:v[4]||null}}),ivq=IV.length?rtIvSum(IV,u.ty==='tempo'||f.bk?IV.length:(u.reps||1)):null;
  var bo=0;for(z=1;z<c.length;z++)if(rc[z]==='b')bo+=rtHav(c[z-1],c[z]);
  if(dm>200)notes.push('Ca. '+f1(dm/1000)+' km doppelt (orange). '+'');
  ord.forEach(function(i){var cl=C[i];if(dead[i])notes.push('„'+cl.name+'“ endet in einer Sackgasse: Abfahrt auf derselben Straße.')});
  ord.forEach(function(i){if(rtIsGr(C[i]))notes.push('„'+C[i].name+'“ hat ca. '+Math.round(C[i].sf*100)+' % Schotter.')});
  if(u.test)notes.push('Test: 5 min hart, 5 min locker, dann an der Markierung 20 min so gleichmäßig wie möglich Vollgas. FTP = 95 % der 20-min-Leistung.');
  IV.forEach(function(v){if(v.sig)notes.push('Intervall '+v.lab+': '+v.sig+' Ampel/Stopp im Abschnitt.')});
- ord.forEach(function(i){if(plan[i]&&UP[i].w.short&&u.ty==='int'&&!u.test)notes.push('„'+C[i].name+'“ ist kürzer als das Intervall: ca. '+Math.round(UP[i].w.tc/60)+' statt '+Math.round(u.on/60)+' min.')});
- var est=rtTrackT(c,.65*FTP),ps=km?bo/1000/km:0,minKm=rsCost(C,home,ord)/1000,sh=Math.max(0,Math.min(1,minKm*1.25/Math.max(km,.1))),un=Math.max(0,1-20*unp/Math.max(1,km*1000)),isI=u.ty==='int',s;
+ ord.forEach(function(i){if(plan[i]&&UP[i].w.short&&u.ty==='int'&&!u.test&&!IB.some(function(x){return x.c===C[i].id&&x.tc>=u.on}))notes.push('„'+C[i].name+'“ ist kürzer als das Intervall: ca. '+Math.round(UP[i].w.tc/60)+' statt '+Math.round(u.on/60)+' min.')});
+ var est=rtTrackT(c,.65*FTP),ps=km?bo/1000/km:0,minKm=rsCost(C,home,ord)/1000,sh=Math.max(0,Math.min(1,minKm*1.25/Math.max(km,.1))),un=Math.max(0,1-20*unp/Math.max(1,km*1000)),isI=u.ty==='int'||IV.length>0,s;
  if(isI){s={Eignung:Math.round(45*(ivq||0)/100),Rundweg:Math.round(30*Math.max(0,1-4*ov)),Verkehr:Math.round(15*Math.max(0,1-3*ps)),'Kürze':Math.round(10*sh)}}
  else{s={Rundweg:Math.round(50*Math.max(0,1-4*ov)),Verkehr:Math.round(25*Math.max(0,1-3*ps)),Belag:Math.round(15*un),'Kürze':Math.round(10*sh)}}
  s.ges=Object.keys(s).reduce(function(a2,k){return a2+s[k]},0);
- return{k:'round',name:ord.map(function(i){return C[i].name}).join(' → '),c:c,rc:rc,sc:sc,nf:nf,iv:IV.length?IV:null,ivq:ivq,via:[],wp:[],km:km,hm:rtHm(c),est:est,ps:ps,pMax:pMax,nw:rtNew(c),unp:unp,ov:ov,dbl:dbl,notes:notes,s:s,ord:ord.map(function(i){return C[i].id})}}
+ return{k:'round',name:ord.map(function(i){return C[i].name}).join(' → '),c:c,rc:rc,sc:sc,nf:nf,iv:IV.length?IV:null,ivq:ivq,via:[],wp:[],km:km,hm:rtHm(c),est:est,ps:ps,pMax:pMax,nw:rtNew(c),unp:unp,ov:ov,dbl:dbl,notes:notes,s:s,ord:ord.map(function(i){return C[i].id}),cs:CS,ib:IB}}
 async function rtRoundCalc(f,keyIn){var home=rtHome(),C=(f.rnd||[]).map(rsCl).filter(Boolean);if(!home||!C.length)return;var u=rsU(f),old=keyIn&&RT.res[keyIn],
  key=keyIn||'f:'+Date.now()+Math.random().toString(36).slice(2,6),title=old&&old.tn?old.title:'Runde: '+C.map(function(c){return c.name}).slice(0,3).join(' + ')+(C.length>3?' + '+(C.length-3):'');
- RT.cur=key;RTV.tab='plan';RTV.pm='f';RTV.f=key;RTV.sel=0;RTV.view=null;rsTxt('Runde: Anstiege werden berechnet …');
- try{var UP=[];for(var i=0;i<C.length;i++){rsTxt('Runde: Anstieg '+(i+1)+' von '+C.length+' („'+C[i].name+'“) …');var up=await rtRoute([C[i].a].concat(C[i].via||[]).concat([C[i].b])),w=u.ty==='ga'?{o:0,e:up.c.length-1,q:0,tc:rtTrackT(up.c,.65*FTP)*60}:rsWin(up,u);UP.push({r:up,w:w})}
+ var stale=function(){return f.bk&&f._g!==RTV.bkg};RT.cur=key;if(!f.bk)RTV.tab='plan';RTV.pm='f';RTV.f=key;RTV.sel=0;RTV.view=null;rsTxt('Runde: Anstiege werden berechnet …');
+ try{var UP=[];for(var i=0;i<C.length;i++){if(stale())throw{st:1};rsTxt('Runde: Anstieg '+(i+1)+' von '+C.length+' („'+C[i].name+'“) …');var up=await rtRouteM([C[i].a].concat(C[i].via||[]).concat([C[i].b])),w=u.ty==='ga'?{o:0,e:up.c.length-1,q:0,tc:rtTrackT(up.c,.65*FTP)*60}:rsWin(up,u);UP.push({r:up,w:w})}
   var ords=f.auto===false?[{o:C.map(function(_,i){return i})}]:rsOrders(C,home,3),R=[];
   for(var k=0;k<ords.length;k++){rsTxt('Runde: Variante '+(k+1)+' von '+ords.length+' …');try{R.push(await rsBuild(C,ords[k].o,UP,home,u,f))}catch(e){}}
-  if(!R.length)throw new Error('Der Routenplaner konnte keine Runde berechnen.');
+  if(stale())throw{st:1};if(!R.length)throw new Error('Der Routenplaner konnte keine Runde berechnen.');
   /* Sackgasse: Abfahrt fährt den Anstieg zurück */
   R.forEach(function(o){o.notes=o.notes.filter(Boolean)});R.sort(function(a,b){return b.s.ges-a.s.ges});
-  RT.res[key]={free:1,title:title,tn:old&&old.tn?1:0,f:f,ts:old?old.ts:Date.now(),tr:Date.now(),ty:u.ty==='int'?'rndi':'rnd',u:{ty:u.ty,test:u.test,reps:u.reps,on:u.on,pw:u.pw},R:R.map(function(o){var p=rtPack(o);p.dbl=o.dbl;p.ord=o.ord;if(p.iv)p.iv.forEach(function(v,k){v.turn=o.iv&&o.iv[k]&&o.iv[k].turn?1:0});return p})};RT.err='';rtStore()}
- catch(e){RT.err=e&&e.message||String(e)}RT.cur=null;RT.libSt='';rRoutes()}
+  var f2=Object.assign({},f);delete f2._g;var b0=(f.ivs||[])[0],u2=b0?{ty:'int',reps:b0.reps,on:b0.on*60,pw:(b0.lo+b0.hi)/200}:{ty:u.ty,test:u.test,reps:u.reps,on:u.on,pw:u.pw};
+  RT.res[key]={free:1,title:title,tn:old&&old.tn?1:0,f:f2,ts:old?old.ts:Date.now(),tr:Date.now(),ty:u.ty==='int'||b0?'rndi':'rnd',u:u2,R:R.map(function(o){var p=rtPack(o);p.dbl=o.dbl;p.ord=o.ord;p.cs=o.cs;p.ib=o.ib;if(p.iv)p.iv.forEach(function(v,k){var w=o.iv&&o.iv[k];v.turn=w&&w.turn?1:0;if(w&&w.cb)v.cb=w.cb});return p})};RT.err='';if(RTV.bkp&&RTV.bkp.k===key)RTV.bkp=null;rtStore()}
+ catch(e){if(e&&e.st)return;RT.err=e&&e.message||String(e)}RT.cur=null;RT.libSt='';rRoutes()}
 /* Leiste unten und Planungsfeld */
 function rsBar(){var b=$('rt-selbar');if(!b)return;var L=rsList();document.body.classList.toggle('rtselon',!!(L.length||RTV.selm));if(!L.length&&!RTV.selm){b.innerHTML='';b.hidden=true;return}b.hidden=false;
  var km=L.reduce(function(a,c){return a+c.km},0),hm=L.reduce(function(a,c){return a+c.hm},0),f=RTV.rsf,home=rtHome(),ord=L.length&&RTV.sela&&home?rsOrders(L,home,1)[0].o.map(function(i){return L[i]}):L;
@@ -4549,13 +4566,13 @@ function rtModOn(k){var M=RTV.mod;if(k==='prof')return M.prof===1||M.prof==null&
 function rCmpParts(key){RTV._parts=1;try{return rtCmpHtml(key)}finally{RTV._parts=0}}
 /* Planungsfeld */
 function rtPlanMod(D,F){var h=rtHome0()?rtStartBar():'',on=window.WU_ROUTE&&window.WU_ROUTE_ON&&WU_ROUTE_ON();if(!on)h+=rtErrCard('Routen gibt es nur in der App mit eingerichtetem Push-Dienst.',null);
- if(RTV.pm==='new'){if(!D.length)h+='<p class="mu" style="font-size:.82rem">Keine Draußen-Radeinheit in den nächsten 8 Tagen. Stell eine Einheit auf „Draußen“ oder plane hier frei.</p>';return h+rtFreeForm()}
+ if(RTV.pm==='new'){h+=rtBkHtml();if(!D.length)h+='<p class="mu" style="font-size:.82rem">Keine Draußen-Radeinheit in den nächsten 8 Tagen. Stell eine Einheit auf „Draußen“ oder plane hier frei.</p>';return h+'<details class="bk-auto"><summary>Oder automatisch vorschlagen (Dauer, Art, Richtung)</summary>'+rtFreeForm()+'</details>'}
  var key=rtKey(),r=RT.res[key],tit=RTV.pm==='d'?'<div class="rt2-pt"><b>'+rtDayLab(key)+'</b> · '+E(String(PM[key]&&PM[key][2]||'').replace(/🔑\s*/,'').replace(/^Ausfahrt draußen:\s*/,'').slice(0,60))+'</div>':'<div class="rt2-pt"><b>'+E(r&&r.title||'Freie Planung')+'</b></div>';
- h+=tit;
+ h+=tit;var isBk=RTV.pm==='f'&&!!rtBkF();if(isBk)h+=rtBkHtml();
  if(RTV.pm==='d'){if(!(r&&r.sig===rtSig(key,PM[key])))return h+(RT.cur===key?'<p class="mu">'+(RT.libSt||'Routen werden berechnet …')+'</p>':RT.err&&!RT.busy?rtErrCard('Berechnung fehlgeschlagen: '+RT.err,'rtrun'):'<p class="mu">Routen werden gleich berechnet …</p>')}
- else{if(RT.cur===key)return h+'<p class="mu">'+(RT.libSt||'Routen werden berechnet …')+'</p>';if(RT.err&&!r)return h+rtErrCard('Berechnung fehlgeschlagen: '+RT.err,'rtfree');h+=rtFreeBar(key)}
+ else{if(RT.cur===key)return h+(isBk?'':'<p class="mu">'+(RT.libSt||'Routen werden berechnet …')+'</p>');if(RT.err&&!r)return h+rtErrCard('Berechnung fehlgeschlagen: '+RT.err,'rtfree');h+=rtFreeBar(key)}
  var P=rCmpParts(key);if(typeof P==='string')return h+P;
- h+=P.top+P.card+'<div class="row2"><button type="button" class="pbtn sm sec" data-rtbig="1">Karte im Detail (Steigung, Straßenart, Anpassen)</button></div>';
+ h+=P.top+P.card+'<div class="row2"><button type="button" class="pbtn sm sec" data-rtbig="1">Karte im Detail (Steigung, Straßenart, Anpassen)</button>'+(RTV.pm==='d'?'<button type="button" class="pbtn sm sec" data-bkday="'+key+'">Selbst zusammenstellen</button>':'')+'</div>';
  var D2=rtDays();if(RTV.pm==='f'&&r&&D2.length)h+='<div class="rtatt"><span>Für Tag übernehmen:</span><select class="ta" id="rt-att">'+D2.map(function(d){return'<option value="'+d+'">'+rtDayLab(d)+' · '+E(String(PM[d][2]).slice(0,30))+'</option>'}).join('')+'</select><button type="button" class="pbtn sm" data-rtatt="'+key+'">Übernehmen</button></div>';
  return h}
 function rtCmpMod(){var r=rtKeyRes();if(!r)return'<p class="mu">Noch keine Vorschläge. Wähle oben einen Tag oder „Frei“.</p>';var P=rCmpParts(rtKey());return typeof P==='string'?P:P.table}
@@ -4563,9 +4580,9 @@ function rtCmpMod(){var r=rtKeyRes();if(!r)return'<p class="mu">Noch keine Vorsc
 function rtProfHtml(){var r=rtKeyRes();if(!r)return'<p class="mu">Noch keine Route gewählt.</p>';var sel=Math.min(RTV.sel,r.R.length-1),R=r.R[sel],p=rtStreams(R),A=p.altitude,Ds=p.distance,n=A.length;if(n<2)return'';
  var lo=1e9,hi=-1e9;A.forEach(function(a){if(a<lo)lo=a;if(a>hi)hi=a});if(hi-lo<50)hi=lo+50;var W=600,H=110,tot=Ds[n-1]||1,X=function(d){return(d/tot*W).toFixed(1)},Y=function(a){return(H-4-(a-lo)/(hi-lo)*(H-14)).toFixed(1)};
  var pts='',st=Math.max(1,Math.floor(n/400));for(var i=0;i<n;i+=st)pts+=(pts?' L':'M')+X(Ds[i])+' '+Y(A[i]);pts+=' L'+X(Ds[n-1])+' '+Y(A[n-1]);
- var iv=(R.iv||[]).map(function(v){var a=Math.max(0,Math.min(n-1,v.s)),b=Math.max(a,Math.min(n-1,v.e));return'<rect x="'+X(Ds[a])+'" y="0" width="'+Math.max(2,(Ds[b]-Ds[a])/tot*W).toFixed(1)+'" height="'+H+'" fill="#ff2d55" opacity=".22"><title>'+E(v.lab||'Intervall')+'</title></rect>'}).join('');
+ var iv=(R.iv||[]).map(function(v){var a=Math.max(0,Math.min(n-1,v.s)),b=Math.max(a,Math.min(n-1,v.e));return'<rect x="'+X(Ds[a])+'" y="0" width="'+Math.max(2,(Ds[b]-Ds[a])/tot*W).toFixed(1)+'" height="'+H+'" fill="#ff2d55" opacity=".22"><title>'+E(v.lab||'Intervall')+'</title></rect>'}).join(''),BP=RTV.pm==='f'&&r.f&&r.f.bk?rtBkProf(R,X,W,H,Ds,n):{top:'',ov:'',svg:''};iv=BP.svg+iv;
  var up=0;for(i=1;i<n;i++)if(A[i]>A[i-1])up+=A[i]-A[i-1];
- return'<div class="rt2-pfh"><b style="color:'+RCOL[sel]+'">'+(R.ed?'Eigene Route':'Route '+(sel+1))+'</b><span>'+f1(tot/1000)+' km · '+Math.round(up)+' Hm · höchster Punkt '+Math.round(hi)+' m'+(R.iv&&R.iv.length?' · <span style="color:#d6336c">■</span> Intervalle':'')+'</span></div><svg class="rt2-pf" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Höhenprofil">'+iv+'<path d="'+pts+' L'+W+' '+H+' L0 '+H+' Z" fill="'+RCOL[sel]+'" opacity=".16"></path><path d="'+pts+'" fill="none" stroke="'+RCOL[sel]+'" stroke-width="2" vector-effect="non-scaling-stroke"></path></svg>'}
+ return'<div class="rt2-pfh"><b style="color:'+RCOL[sel]+'">'+(R.ed?'Eigene Route':'Route '+(sel+1))+'</b><span>'+f1(tot/1000)+' km · '+Math.round(up)+' Hm · höchster Punkt '+Math.round(hi)+' m'+(R.iv&&R.iv.length?' · <span style="color:#d6336c">■</span> Intervalle':'')+(BP.svg?' · <span style="color:#1c7ed6">■</span> Pause bergab':'')+'</span></div>'+BP.top+'<div class="rt2-pfw"><svg class="rt2-pf" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Höhenprofil">'+iv+'<path d="'+pts+' L'+W+' '+H+' L0 '+H+' Z" fill="'+RCOL[sel]+'" opacity=".16"></path><path d="'+pts+'" fill="none" stroke="'+RCOL[sel]+'" stroke-width="2" vector-effect="non-scaling-stroke"></path></svg>'+BP.ov+'</div>'}
 /* Runden: gemerkte freie Planungen und gefahrene Ausfahrten */
 function rtVerlMod(F){var h='<div class="hcl">Gemerkte Planungen</div><div class="rtchips rt2-fl">'+F.map(function(k){var x=RT.res[k]||{title:'Wird berechnet …',ts:Date.now()};return'<button type="button" data-rtfk="'+k+'" aria-haspopup="menu" class="rtfc'+(RTV.pm==='f'&&k===RTV.f&&RTV.mod.plan?' on':'')+'"><b>'+E(x.title)+'</b><small>frei · '+new Date(x.ts).toLocaleDateString('de-AT')+'</small></button>'}).join('')+'<button type="button" data-rtnew="1" class="rtnew"><b>＋ Frei planen</b><small>Dauer, Art, Richtung</small></button></div>'+(F.length?'<p class="mu rthint">Lange drücken (oder Rechtsklick): Umbenennen, Neu berechnen, Löschen.</p>':'');
  var ks=rtHistList();h+='<div class="hcl" style="margin-top:12px">Gefahren</div><div class="rt2-tkc"><label class="rtck"><input type="checkbox" data-rttk="1"'+(RTTK.on?' checked':'')+'> Gefahrene Spuren auf der Karte</label>'+rtTkSelHtml()+'<span class="mu" id="rt-tkst" style="font-size:.76rem">'+E(RTTK.st||'')+'</span></div>';
@@ -4687,6 +4704,87 @@ function rtLoadDone(){var J=rtLoadJobs();return J.every(function(j){return j[1]=
 function rtLoadShow(){var el=$('rt-mqst');if(!el)return;var done=rtLoadDone();if(done&&!RTV.ldDone)RTV.ldDone=Date.now();if(!done)RTV.ldDone=0;var hide=done&&!RTV.stl&&Date.now()-RTV.ldDone>6000;
  el.hidden=hide;el.textContent=rtLoadTx(!!RTV.stl);el.classList.toggle('long',!!RTV.stl)}
 setInterval(function(){if(rtRtOn())rtLoadShow()},3000);
+/* v77 (Etappe 2): Baukasten im Planungsfeld. Start → Anstiege → Heim; Anstieg auf der Karte antippen fügt ihn an der günstigsten Stelle ein,
+   jede Änderung rechnet sofort neu (die Reihenfolge bleibt deine). Intervall-Block im Profil auf einen Anstieg ziehen (oder ⚡ in der Kette):
+   jedes Intervall ab dem Fuß, nach der Intervalldauer umdrehen, Pause = Abfahrt zum Fuß, nach dem letzten oben weiter (oder umdrehen). */
+var RTRM={};
+async function rtRouteM(pts){var k=JSON.stringify(pts.map(function(q){return[+(+q[0]).toFixed(5),+(+q[1]).toFixed(5)]}));if(RTRM[k])return RTRM[k];var r=await rtRoute(pts),K=Object.keys(RTRM);if(K.length>150)delete RTRM[K[0]];RTRM[k]=r;return r}
+RTV.bkg=0;RTV.ivc={reps:3,on:8,lo:95,hi:105,pz:4,end:'w'};try{Object.assign(RTV.ivc,JSON.parse(localStorage.getItem('rtivc1')||'{}'))}catch(e){}
+function rtIvcSave(){try{localStorage.setItem('rtivc1',JSON.stringify(RTV.ivc))}catch(e){}}
+function rtBkNew(){return{bk:1,rnd:[],auto:false,ty:'ga',ivs:[],mn:0}}
+function rtBkF(){if(RTV.pm==='new')return RTV.bkd||(RTV.bkd=rtBkNew());if(RTV.pm==='f'){if(RTV.bkp&&RTV.bkp.k===RTV.f)return RTV.bkp.f;var r=RT.res[RTV.f];if(r&&r.f&&r.f.bk)return r.f}return null}
+/* aktiv: am Tablet bei offenem Planungsfeld, am Handy im Reiter „Planen“ */
+function rtBkOn(){if(!rtBkF()||RTV.add)return false;return rtAnWide()?!!RTV.mod.plan:(RTV.mt||'plan')==='plan'}
+function rtBkSet(f){f=JSON.parse(JSON.stringify(f));delete f._g;f.bk=1;f.auto=false;f.ivs=(f.ivs||[]).filter(function(b){return f.rnd.indexOf(b.c)>=0});
+ var key=RTV.pm==='f'&&rtBkF()?RTV.f:null;RTV.bkg++;clearTimeout(RTV.bkT);
+ if(!f.rnd.length){if(key&&RT.res[key]){delete RT.res[key];rtStore()}RTV.bkp=null;RTV.bkd=rtBkNew();RTV.pm='new';if(RT.cur===key)RT.cur=null;rRoutes();return}
+ if(!key)key='f:'+Date.now()+Math.random().toString(36).slice(2,6);
+ f._g=RTV.bkg;RTV.bkp={k:key,f:f};RTV.pm='f';RTV.f=key;RT.cur=key;RT.err='';RT.libSt='Runde wird berechnet …';RTV.bkd=null;
+ RTV.bkT=setTimeout(function(){rtRoundCalc(f,key).catch(function(){})},350);rRoutes()}
+/* günstigste Stelle: kleinster Umweg (Luftlinie) zwischen Vorgänger-Gipfel und Nachfolger-Fuß */
+function rtBkPos(ids,id){var home=rtHome(),c=rsCl(id),n=ids.length;if(!home||!c||!n)return n;var best=n,bc=1e18;
+ for(var k=0;k<=n;k++){var pv=k?rsCl(ids[k-1]):null,nx=k<n?rsCl(ids[k]):null,A=pv?pv.b:home,B=nx?nx.a:home,d=rtHav(A,c.a)+rtHav(c.b,B)-rtHav(A,B);if(d<bc-1){bc=d;best=k}}return best}
+function rtBkAdd(id){var f=rtBkF();if(!f||f.rnd.indexOf(id)>=0)return;if(f.rnd.length>=10){rtBkMsg('Höchstens 10 Anstiege pro Runde.');return}f=JSON.parse(JSON.stringify(f));f.rnd.splice(rtBkPos(f.rnd,id),0,id);rtBkSet(f)}
+function rtBkDel(id){var f=rtBkF();if(!f)return;f=JSON.parse(JSON.stringify(f));f.rnd=f.rnd.filter(function(x){return x!==id});if(RTV.cs===id)RTV.cs=null;rtBkSet(f)}
+function rtBkMv(id,d){var f=rtBkF();if(!f)return;f=JSON.parse(JSON.stringify(f));var i=f.rnd.indexOf(id),j=i+d;if(i<0||j<0||j>=f.rnd.length)return;f.rnd[i]=f.rnd[j];f.rnd[j]=id;rtBkSet(f)}
+function rtBkMsg(t){var m=$('rt-bkivm')||$('rt-bkst');if(m)m.textContent=t;else{RT.libSt=t}}
+/* Fahrzeit des ganzen Anstiegs bei Intervall-Leistung (Schätzung aus Länge und Steigung) */
+function rtBkTc(id,b){var c=rsCl(id);if(!c||!c.km)return 0;var P=(b.lo+b.hi)/200*FTP,g=(c.hm||0)/(c.km*1000);return c.km*1000/rtV(P,g)}
+function rtBkShort(id,b){var t=rtBkTc(id,b);return t&&t<b.on*60?t:0}
+/* Intervall-Block auf einen Anstieg legen (oder wieder wegnehmen) */
+function rtBkIv(id,toggle){var f=rtBkF();if(!f)return false;var b=RTV.ivc,cl=rsCl(id),t=rtBkShort(id,b);
+ if(toggle&&(f.ivs||[]).some(function(x){return x.c===id})){f=JSON.parse(JSON.stringify(f));f.ivs=[];rtBkSet(f);return true}
+ if(t){rtBkMsg('„'+(cl?cl.name:'Anstieg')+'“ dauert bei '+b.lo+'–'+b.hi+' % nur ca. '+Math.round(t/60)+' min, kürzer als ein Intervall ('+b.on+' min). Dort geht der Block nicht.');return false}
+ f=JSON.parse(JSON.stringify(f));f.ivs=[Object.assign({c:id},b)];RTV.bkArm=false;rtBkSet(f);return true}
+function rtBkIvTx(b){return b.reps+' × '+b.on+' min · '+(b.lo===b.hi?b.lo:b.lo+'–'+b.hi)+' %'}
+/* Kette im Planungsfeld */
+function rtBkHtml(){var f=rtBkF();if(!f)return'';var key=RTV.pm==='f'?RTV.f:null,busy=key&&RT.cur===key,r=key&&RT.res[key],n=f.rnd.length;
+ var it=f.rnd.map(function(id,k){var c=rsCl(id);if(!c)return'';var b=(f.ivs||[]).filter(function(x){return x.c===id})[0];
+  return'<li class="bk-i'+(RTV.cs===id?' on':'')+'"><span class="bk-n">'+(k+1)+'</span><button type="button" class="bk-t" data-bksel="'+id+'"><b>'+E(c.name)+'</b><small>'+f1(c.km||0)+' km · '+Math.round(c.hm||0)+' Hm'+(b?' · <span class="bk-ivt">⚡ '+E(rtBkIvTx(b))+'</span>':'')+'</small></button>'
+  +'<span class="bk-a"><button type="button" class="rtan-x bk-z" data-bkiv="'+id+'" aria-pressed="'+!!b+'" aria-label="Intervalle an diesem Anstieg" title="Intervalle an diesem Anstieg">⚡</button><button type="button" class="rtan-x" data-bkmv="'+id+'|-1" aria-label="früher"'+(k?'':' disabled')+'>↑</button><button type="button" class="rtan-x" data-bkmv="'+id+'|1" aria-label="später"'+(k<n-1?'':' disabled')+'>↓</button><button type="button" class="rtan-x" data-bkdel="'+id+'" aria-label="Aus der Runde">✕</button></span></li>'}).join('');
+ return'<div class="bk"><div class="hcl">Runde zusammenstellen</div><ol class="bk-c"><li class="bk-e">⌂ Start</li>'+it+'<li class="bk-e">⌂ Heim</li></ol>'
+  +'<p class="mu bk-h">'+(n?'Weitere Anstiege auf der Karte antippen. ⚡ legt die Intervalle auf den Anstieg.':'Anstiege auf der Karte antippen: jeder kommt an die passende Stelle der Runde.')+'</p>'
+  +'<p class="mu bk-st" id="rt-bkst" role="status">'+(busy?E(RT.libSt||'Runde wird berechnet …'):RT.err&&key&&!r?'⚠️ '+E(RT.err):'')+'</p></div>'}
+/* Profil: Anstiegs-Bänder als Ablagefläche, Pausen, Umkehrpunkte, Block zum Ziehen */
+function rtBkProf(R,X,W,H,Ds,n){var f=rtBkF();if(!f||!R.cs)return{top:'',ov:'',svg:''};var b0=(f.ivs||[])[0],c=RTV.ivc,iv=R.iv||[],svg='',ov='';
+ iv.forEach(function(v,k){var nx=iv[k+1];if(v.turn&&nx&&nx.cb&&nx.cb===v.cb){var a=Math.min(n-1,v.e),z=Math.min(n-1,nx.s);svg+='<rect x="'+X(Ds[a])+'" y="0" width="'+Math.max(2,(Ds[z]-Ds[a])/Ds[n-1]*W).toFixed(1)+'" height="'+H+'" fill="#1c7ed6" opacity=".16"><title>Pause: Abfahrt zum Fuß</title></rect>'}});
+ R.cs.forEach(function(s,k){var cl=rsCl(s.id),a=Math.min(n-1,s.s),z=Math.min(n-1,s.e),tot=Ds[n-1]||1,hv=b0&&b0.c===s.id;ov+='<div class="bk-band'+(hv?' iv':'')+'" data-bkdrop="'+s.id+'" style="left:'+(Ds[a]/tot*100).toFixed(2)+'%;width:'+Math.max(1.5,(Ds[z]-Ds[a])/tot*100).toFixed(2)+'%"><span>'+(k+1)+(cl?' '+E(cl.name.slice(0,18)):'')+'</span></div>'});
+ iv.forEach(function(v){if(v.turn){var a=Math.min(n-1,v.e);ov+='<i class="bk-turn" style="left:'+(Ds[a]/(Ds[n-1]||1)*100).toFixed(2)+'%" aria-hidden="true">↩</i>'}});
+ var ib=(R.ib||[])[0],pz=ib&&ib.n>1&&ib.pz&&Math.abs(ib.dz-ib.pz)>=1?' · Pause ca. '+Math.round(ib.dz)+' statt '+ib.pz+' min':'',
+  top='<div class="bk-ivb"><button type="button" class="bk-blk" data-bkblk="1" aria-pressed="'+!!RTV.bkArm+'" title="Auf einen Anstieg im Profil ziehen">⚡ '+E(rtBkIvTx(c))+'</button>'
+  +'<button type="button" class="rtan-x" data-bkcfg="1" aria-expanded="'+!!RTV.bkCfg+'" aria-label="Block anpassen" title="Block anpassen">✎</button>'+(b0?'<button type="button" class="rtan-x" data-bkivx="1" aria-label="Intervalle entfernen" title="Intervalle entfernen">✕</button>':'')
+  +'<span class="mu bk-tx">'+(RTV.bkArm?'Jetzt einen Anstieg im Profil antippen.':b0&&ib?'An '+(f.rnd.indexOf(b0.c)+1)+': ↩ nach '+b0.on+' min, ca. '+f1(ib.km)+' km ab Fuß'+pz:'Auf einen Anstieg ziehen.')+'</span></div>'
+  +(RTV.bkCfg?'<div class="bk-ivi"><label><input class="ta" type="number" data-bkc="reps" min="1" max="12" value="'+c.reps+'"> ×</label><label><input class="ta" type="number" data-bkc="on" min="1" max="40" value="'+c.on+'"> min</label><label>bei <input class="ta" type="number" data-bkc="lo" min="50" max="150" value="'+c.lo+'"> –</label><label><input class="ta" type="number" data-bkc="hi" min="50" max="150" value="'+c.hi+'"> % FTP</label><label>Pause soll <input class="ta" type="number" data-bkc="pz" min="0" max="30" value="'+c.pz+'"> min</label>'
+  +'<label>Nach dem letzten <select class="ta" data-bkc="end"><option value="w"'+(c.end!=='u'?' selected':'')+'>oben weiter</option><option value="u"'+(c.end==='u'?' selected':'')+'>umdrehen</option></select></label><p class="mu" style="font-size:.72rem;margin:0;flex-basis:100%">Jedes Intervall beginnt am Fuß. Nach der Intervalldauer umdrehen und zum Fuß zurückrollen: das ist die Pause.</p></div>':'')+'<p class="mu bk-m" id="rt-bkivm" role="status"></p>';
+ return{top:top,ov:ov,svg:svg}}
+/* Karte: Umkehrpunkt mit Hinweis */
+function rtBkMarks(SR,sl){var out=[];(SR.ib||[]).forEach(function(b){var v=(SR.iv||[]).filter(function(x){return x.cb===b.c&&x.turn})[0]||(SR.iv||[]).filter(function(x){return x.cb===b.c})[0];if(!v||b.n<2&&b.end!=='u')return;var q=sl[Math.min(sl.length-1,v.e)];if(q)out.push({q:q,t:'↩ nach '+b.on+' min · ca. '+f1(b.km)+' km ab Fuß'})});return out}
+/* Bedienung */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bkiv],[data-bkmv],[data-bkdel],[data-bksel],[data-bkadd],[data-bkivx],[data-bkblk],[data-bkdrop],[data-bkday],[data-bkcfg]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.hasAttribute('data-bkiv')){rtBkIv(b.getAttribute('data-bkiv'),true);return}
+ if(b.hasAttribute('data-bkmv')){var p=b.getAttribute('data-bkmv').split('|');rtBkMv(p[0],+p[1]);return}
+ if(b.hasAttribute('data-bkdel')){rtBkDel(b.getAttribute('data-bkdel'));return}
+ if(b.hasAttribute('data-bkadd')){rtBkAdd(b.getAttribute('data-bkadd'));return}
+ if(b.hasAttribute('data-bksel')){rtAnSel(b.getAttribute('data-bksel'),true);return}
+ if(b.hasAttribute('data-bkcfg')){RTV.bkCfg=!RTV.bkCfg;rRoutes();return}
+ if(b.hasAttribute('data-bkivx')){var f=rtBkF();if(f){f=JSON.parse(JSON.stringify(f));f.ivs=[];rtBkSet(f)}return}
+ if(b.hasAttribute('data-bkblk')){if(Date.now()-(RTV.bkDrop||0)<400)return;RTV.bkArm=!RTV.bkArm;b.setAttribute('aria-pressed',RTV.bkArm);var s=b.parentNode.querySelector('.bk-tx');if(s)s.textContent=RTV.bkArm?'Jetzt einen Anstieg im Profil antippen.':'Auf einen Anstieg ziehen.';return}
+ if(b.hasAttribute('data-bkdrop')){if(RTV.bkArm)rtBkIv(b.getAttribute('data-bkdrop'));else rtAnSel(b.getAttribute('data-bkdrop'),true);return}
+ if(b.hasAttribute('data-bkday')){var d=b.getAttribute('data-bkday'),u=PM[d]&&rtUnit(d,PM[d]);if(u&&u.ty==='int'&&u.on){var pw=Math.round(u.pw*100);Object.assign(RTV.ivc,{reps:u.reps||1,on:Math.max(1,Math.round(u.on/60)),lo:Math.max(50,pw-5),hi:pw+5,pz:Math.round((u.off||0)/60)});rtIvcSave()}
+  RTV.bkd=rtBkNew();RTV.pm='new';RTV.mod.plan=1;RTV.mt='plan';rRoutes()}},true);
+document.addEventListener('change',function(e){var t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute('data-bkc'))return;var k=t.getAttribute('data-bkc'),c=RTV.ivc,v=k==='end'?t.value:Number(t.value);
+ if(k!=='end'){if(!isFinite(v))return;var lim={reps:[1,12],on:[1,40],lo:[50,150],hi:[50,150],pz:[0,30]}[k];v=Math.max(lim[0],Math.min(lim[1],Math.round(v)))}c[k]=v;if(c.hi<c.lo){if(k==='lo')c.hi=c.lo;else c.lo=c.hi}rtIvcSave();
+ var f=rtBkF(),b0=f&&(f.ivs||[])[0];if(!b0)return;if(rtBkShort(b0.c,c)){var cl=rsCl(b0.c);rtBkMsg('„'+(cl?cl.name:'Anstieg')+'“ ist für '+c.on+' min zu kurz: Block bleibt wie vorher.');return}f=JSON.parse(JSON.stringify(f));f.ivs=[Object.assign({c:b0.c},c)];rtBkSet(f)});
+/* Ziehen des Blocks auf ein Band im Profil */
+(function(){var D=null;function band(x,y){var el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('[data-bkdrop]'):null}
+ function mark(bd){[].forEach.call(document.querySelectorAll('.bk-band'),function(x){x.classList.remove('ok','bad')});if(bd)bd.classList.add(rtBkShort(bd.getAttribute('data-bkdrop'),RTV.ivc)?'bad':'ok')}
+ document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('[data-bkblk]');if(!b)return;D={x:e.clientX,y:e.clientY,g:null,b:b};try{b.setPointerCapture(e.pointerId)}catch(x){}});
+ document.addEventListener('pointermove',function(e){if(!D)return;if(!D.g){if(Math.abs(e.clientX-D.x)+Math.abs(e.clientY-D.y)<8)return;D.g=document.createElement('div');D.g.className='bk-ghost';D.g.textContent=D.b.textContent;document.body.appendChild(D.g)}
+  D.g.style.left=(e.clientX+8)+'px';D.g.style.top=(e.clientY-30)+'px';mark(band(e.clientX,e.clientY))});
+ function end(e,cancel){if(!D)return;var g=D.g;D=null;if(!g)return;g.remove();RTV.bkDrop=Date.now();var bd=cancel?null:band(e.clientX,e.clientY);mark(null);if(bd)rtBkIv(bd.getAttribute('data-bkdrop'));else rtBkMsg('Block auf einen Anstieg im Profil ziehen.')}
+ document.addEventListener('pointerup',function(e){end(e,false)});document.addEventListener('pointercancel',function(e){end(e,true)})})();
+window.WU_BK=function(){var f=rtBkF();return{on:rtBkOn(),f:f&&JSON.parse(JSON.stringify(f)),key:RTV.pm==='f'?RTV.f:null,busy:!!RT.cur,ivc:Object.assign({},RTV.ivc)}};
+window.WU_BKADD=rtBkAdd;window.WU_BKPTS=function(k){return rtDec(RT.res[k].R[0].pl)};window.WU_BKIV=function(id){return rtBkIv(id)};
 /* Kontext für den Coach */
 function coCtx(){var t=tod(),X=window.ACT||[],n=S?S.ct.length:0,ph=phaseOf(t),bw=bodyAt(t),kg=bw?bw.kg:W;
  var ak=X.filter(function(a){return a.day>=addD(t,-21)}).map(function(a){var p=PM[a.day],q=LOG[a.id]||{};return{datum:a.day,name:a.name,sport:sn(a.sp),minuten:Math.round(a.sec/60),km:a.km>0?Math.round(a.km):null,hm:a.hm>0?Math.round(a.hm):null,tss:Math.round(a.tss),np:a.np?Math.round(a.np):null,puls:a.ah||null,if:a.iff?Math.round(a.iff*100)/100:null,entkopplung_prozent:a.dc==null?null:a.dc,geplant:p?p[2]:null,rpe:q.rpe||null,notiz:q.note||null,kraempfe:q.kr&&q.kr.s?krSum(q.kr):null}});

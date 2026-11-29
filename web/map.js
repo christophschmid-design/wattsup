@@ -188,9 +188,10 @@
       L.polyline(ln.lat, { color: '#ffffff', weight: (ln.w || 4) + 4, opacity: .8, interactive: false }).addTo(map);
       var pl = L.polyline(ln.lat, { color: ln.c, weight: ln.w || 4, opacity: ln.o != null ? ln.o : .95, dashArray: ln.d || null, interactive: !(ln.k != null && (opt.popup || opt.onLine)) }).addTo(map);
       if (ln.k != null) PL[ln.k] = { pl: pl, w: ln.w || 4, ln: ln };
-      if (ln.lab) L.marker(ln.lat[ln.lat.length - 1], { interactive: false, icon: L.divIcon({ className: '', html: '<div style="background:' + ln.c + ';color:#fff;font:700 10px/1 sans-serif;padding:3px 5px;border-radius:6px;border:1px solid #fff;white-space:nowrap">' + ln.lab + '</div>', iconSize: [10, 10], iconAnchor: [0, 16] }) }).addTo(map);
+      if (ln.lab) L.marker(ln.lat[ln.lat.length - 1], { interactive: false, icon: L.divIcon({ className: '', html: '<div style="background:' + ln.c + ';color:#fff;font:700 10px/1 sans-serif;padding:3px 5px;border-radius:6px;border:1px solid #fff;white-space:nowrap;width:max-content">' + ln.lab + '</div>', iconSize: [10, 10], iconAnchor: [0, 16] }) }).addTo(map);
     });
     (opt.pins || []).forEach(function (q) { L.circleMarker(q, { radius: 7, color: '#fff', weight: 3, fillColor: '#e03131', fillOpacity: 1 }).addTo(map); });
+    (opt.marks || []).forEach(function (m) { L.circleMarker(m.q, { radius: 6, color: '#fff', weight: 2, fillColor: m.c || '#c2255c', fillOpacity: 1, interactive: false }).addTo(map); L.marker(m.q, { interactive: false, icon: L.divIcon({ className: '', html: '<div style="background:' + (m.c || '#c2255c') + ';color:#fff;font:700 11px/1.25 sans-serif;padding:3px 7px;border-radius:8px;border:2px solid #fff;white-space:nowrap;width:max-content;box-shadow:0 1px 5px rgba(0,0,0,.3)">' + m.t + '</div>', iconSize: [10, 10], iconAnchor: [-8, 30] }) }).addTo(map); });
     if (opt.onClick) map.on('click', function (e) { opt.onClick(e.latlng.lat, e.latlng.lng); });
     /* v70: Anstieg antippen mit großzügiger Trefferzone: nächstgelegene Linie im Umkreis von ca. 28 px (Finger) bzw. 16 px (Maus) */
     if (opt.popup || opt.onLine) {
