@@ -1018,7 +1018,7 @@ details.ftpx{border:1px solid var(--ln);border-radius:14px;padding:8px 12px;marg
 <div class="card" id="p-phases"><h2>Phasen und Wochenziele</h2></div>
 <div class="card" id="p-cramp"><h2>Krämpfe vermeiden</h2></div>
 <div class="card" id="p-report"><h2>Phasenbericht</h2></div>
-<div class="card" id="p-ftp"></div>
+
 </section>
 <div id="legacy" hidden><div id="p-goal"></div><div id="liste"></div><div id="kp2"></div><div id="f-top"></div><div id="f-best"></div><div id="f-run"></div><div id="m-kpi"></div><div id="m-volb"></div><div id="m-bestb"></div><div id="p-wx"></div><div id="pw-wxb"></div><div id="pl-act"><div id="pl-acb"></div></div><div id="pl-nx"></div><div id="pvb"></div><div id="pl-rdy"></div></div>
 </main>
@@ -1257,7 +1257,7 @@ s.plan={avg:wk/wks,need:7*v.ctl};
 var ch=v.ctl>0?Math.round((y.c/v.ctl-1)*100):0;
 ADV1='Laut Plan '+(ch>=3?'steigt':ch<=-3?'sinkt':'bleibt stabil')+' die Fitness bis 31.12. von '+Math.round(v.ctl)+' auf '+Math.round(y.c)+' ('+(ch>0?'+':'')+ch+' %). Die Form liegt am 5.1. bei '+sg(j.f)+(j.f>=5&&j.f<=25?', das passt zum FTP-Test.':', für den FTP-Test wären +5 bis +25 ideal.');advr();
 tag('#neu .card',function(e){return e.getAttribute('data-k')});
-bests();rm();rg();rf();rall()};
+bests();rm();rf();rall()};
 function bm(){var mon=new Date();mon.setDate(mon.getDate()-(mon.getDay()+6)%7);var o=[],k;for(k=7;k>=0;k--){var s=new Date(mon);s.setDate(s.getDate()-7*k);var e=new Date(s);e.setDate(e.getDate()+6);var a=iso(s),b=iso(e),x=S.X.filter(function(q){return q.day>=a&&q.day<=b});o.push([lab(a),f1(x.reduce(function(t,q){return t+q.sec/3600},0)),Math.round(x.reduce(function(t,q){return t+q.tss},0)),x.length,Math.round(x.reduce(function(t,q){return t+(q.km||0)},0)),Math.round(x.reduce(function(t,q){return t+(q.hm||0)},0)),Math.round(x.reduce(function(t,q){var l=LOG[q.id];return t+(l?l.rpe*q.sec/60:0)},0))||'–'])}return o}
 function fcRow(F,i){var q=F[i],s=0,j;for(j=Math.max(0,i-6);j<=i;j++)s+=F[j].l;return[lab(q.d),Math.round(q.c),Math.round(q.a),sg(q.f),Math.round(s)]}
 function dForm(k){var n=S.ct.length,B=bands(),F=fc(),v={ctl:S.ct[n-1],atl:S.at[n-1],tsb:S.fm[n-1]},T={ctl:'Fitness (CTL)',atl:'Ermüdung (ATL)',tsb:'Form (TSB)',c1:'Fitness, Ermüdung und Form'},X={ctl:'Gleitender 42-Tage-Durchschnitt deiner Tagesbelastung. Er steigt langsam und sinkt langsam.',atl:'Gleitender 7-Tage-Durchschnitt der Tagesbelastung. Er reagiert schnell auf harte Wochen und auf Entlastung.',tsb:'Fitness minus Ermüdung vom Vortag. Positiv heißt frisch, negativ heißt müde.',c1:'Fitness ist der 42-Tage-Durchschnitt, Ermüdung der 7-Tage-Durchschnitt der Tagesbelastung, Form ist die Differenz vom Vortag.'},h='<p>'+X[k]+'</p>',i,r=[],q;
@@ -1313,7 +1313,6 @@ var IN={
 'i:run':function(){return{t:'Lauf Zone 2',h:'<p>Die Zone 2 liegt laut Strava bei 5:49 bis 6:46 min/km. Das ist eine Schätzung aus einer berechneten 5-km-Zeit von 24:53. Beim Laufen liegt der Puls bei gleicher Anstrengung oft 5 bis 10 Schläge höher als auf dem Rad.</p>'}},
 'i:best':function(){return{t:'Bestwerte Gardasee',h:tb(['Dauer','31.10.','Rekord','Anteil'],BR.map(function(b){return[b.n,G[b.n]+' W',b.v+' W',Math.round(G[b.n]/b.v*100)+' %']}))+'<p class="mu">Bestwerte innerhalb einer langen Fahrt, keine Testwerte. Alle Rekorde stehen im Reiter Fortschritt.</p>'}},
 'i:zones':function(){return{t:'Zonen',h:tb(['Zone','Leistung','Typische Einheit'],[['Z1','bis 138 W','Ausrollen'],['Z2','139–188 W','GLA, lange Einheiten (z. B. 150 W)'],['Z3','189–225 W','Tempo'],['Z4','226–263 W','Schwelle'],['Z5','264–300 W','VO2max (4×4 bei ca. 269 W)'],['Z6','301–375 W','Anaerob, Sprints']])+'<p class="mu">Pulszonen und Zonengrenzen kommen von Strava, die Pulszonen sind aus dem Alter berechnet.</p>'}},
-'i:ftpfc':function(){var q=S&&S.plan;return{t:'FTP-Prognose',h:'<p>Erwartet sind 250 bis 258 W bis Ende Dezember, mit einem Risiko nach unten bis ca. 245 W. Das ist eine Schätzung, gemessen wird erst beim FTP-Test Anfang Januar.</p>'+(q?'<p>Der Plan liefert bis 31.12. im Schnitt '+Math.round(q.avg)+' TSS pro Woche. Zum Halten der heutigen Fitness wären etwa '+Math.round(q.need)+' nötig.</p>':'')}},
 'i:goals':function(){return{t:'Einordnung der Ziele',h:'<p>300 W bis Januar wären rund 20 % in etwa 8 Wochen und sind nicht realistisch. In 8 Wochen sind bei gezieltem Training ca. 255 bis 265 W möglich. Für den Mondsee 2027 zählt für 200 km die Grundlagenausdauer mehr als die reine FTP.</p>'}},
 'i:weather':function(){return{t:'Wetter am Wochenende',h:'<p>Samstag sonnig und trocken (8° bis −1°), Sonntag teils sonnig und trocken (11° bis 1°). Die Prognose stammt vom 8.11. und wird am Freitag neu geprüft.</p>'}},
 'i:outlook':function(){return{t:'Plan bis Jahresende',h:tb(['Tag','Einheit','TSS'],Object.keys(PM).sort().filter(function(d){return d>=iso(new Date())}).map(function(d){return[dl(d),E(PM[d][2]),'ca. '+PM[d][1]]}))}},
@@ -1449,13 +1448,6 @@ $('m-bestb').innerHTML=bestTable()+'<p class="mu" style="margin-top:8px">Bestwer
 else{$('m-volb').innerHTML=$('m-intb').innerHTML=$('m-bestb').innerHTML='<p class="mu">Livedaten werden geladen …</p>'}
 $('m-zonesb').innerHTML=zonesHtml();
 tag('#m-vol','c3');tag('#m-int','i:vo2');tag('#m-best','i:best');tag('#m-zones','i:zones')}
-function rg(){if(!$('p-ftp'))return;var lo=FTP,hi=Math.round(FTP*1.032),rk=Math.round(FTP*.98),mn=Math.round(FTP*.95),mx=Math.round(FTP*1.08),e=G['20 min']?Math.round(G['20 min']*.95):0;
-function p(x){return((x-mn)/(mx-mn)*100).toFixed(1)}
-$('p-ftp').innerHTML='<h2>FTP bis Ende Dezember</h2><p><strong>Erwartet: '+lo+' bis '+hi+' W</strong>, mit einem Risiko nach unten bis ca. '+rk+' W. Das ist eine Schätzung, kein Messwert.</p><div class="rng" role="img" aria-label="Skala von '+mn+' bis '+mx+' Watt"><i style="left:'+p(lo)+'%;width:'+(p(hi)-p(lo)).toFixed(1)+'%"></i><u style="left:'+p(FTP)+'%" title="aktuell"></u></div><div class="sc"><span>'+mn+' W</span><span>'+FTP+' W (jetzt)</span><span>'+hi+' W</span><span>'+mx+' W</span></div><p class="mu xpl">Eine Intervalleinheit pro Woche hält die FTP in der Regel oder hebt sie um 1–3 %. Wanderungen und die Feiertage können den Radumfang senken. Gemessen wird erst beim FTP-Test Anfang Januar.'+(e?' Aus deinem besten 20-Minuten-Wert der letzten 4 Wochen ('+G['20 min']+' W) ergeben sich rechnerisch ca. '+e+' W, das ist aber kein Test.':'')+'</p>';
-var up=Math.round((300/FTP-1)*100),wk=Math.max(1,Math.ceil((new Date(2027,0,5)-new Date())/6048e5));
-$('p-goal').innerHTML='<h2>Einordnung der Ziele</h2><ul class="l"><li><b>300 W bis Januar</b><span>Das wären '+up+' % mehr als deine FTP von '+FTP+' W in etwa '+wk+' Wochen und sind nicht realistisch.</span></li><li><b>Realistisch in 8 Wochen</b><span>Ca. '+Math.round(FTP*1.02)+' bis '+Math.round(FTP*1.06)+' W bei gezieltem Training.</span></li><li><b>Mondsee 2027</b><span>Für 200 km zählt die Grundlagenausdauer mehr als die reine FTP.</span></li></ul>';
-$('p-wx').innerHTML='<h2>Wetter am Wochenende</h2>'+wkend();
-tag('#p-ftp','i:ftpfc');tag('#p-goal','i:goals');tag('#p-wx','i:weather')}
 IN['i:ftp']=function(){return{t:'FTP',h:'<p>Deine FTP liegt laut Strava bei '+FTP+' W ('+(ZI.est?'von Strava geschätzt':'nicht geschätzt, also gesetzt oder getestet')+'). Das sind '+f1(FTP/W)+' W/kg (eigene Berechnung mit '+f1(W)+' kg).</p><p>Der 20-Minuten-Rekord von '+BR[3].v+' W vom '+dd(BR[3].d)+' passt dazu, denn 95 % davon sind '+Math.round(BR[3].v*.95)+' W. Der nächste Test ist für Anfang Januar geplant.</p>'}};
 IN['i:best']=function(){return{t:'Bestwerte der letzten 4 Wochen',h:bestTable()+'<p class="mu">Bestwerte innerhalb einer Einheit aus den Leistungsdaten, keine Testwerte. Alle Rekorde stehen im Reiter Fortschritt.</p>'}};
 IN['i:vo2']=function(){var a=ivs();return{t:a?'Intervalle am '+lab(a.day):'Intervalle',h:a?ivTable(a)+'<p>Die Blöcke wurden automatisch aus den Leistungsdaten erkannt, mindestens 3 Minuten oberhalb von 90 % FTP ('+Math.round(FTP*.9)+' W). Gleichmäßige Leistung und ein Puls, der sich in den Pausen erholt, sprechen für eine gut verkraftete Einheit.</p>'+sl(a.id):'<p>In den letzten 4 Wochen wurden keine Intervallblöcke erkannt.</p>'}};
@@ -1484,10 +1476,10 @@ var wd=WD[(new Date(d+'T12:00:00').getDay()+6)%7];
 return'<div class="wxr'+(d===iso(new Date())?' td':'')+'" data-k="p:'+lab(d)+'" role="button" tabindex="0"><i class="dy"><b>'+wd+'</b><u>'+lab(d)+'</u></i><div class="wxm"><strong>'+(tmx!=null?Math.round(tmx)+'°':'–')+' / '+(nt.temperature!=null?Math.round(nt.temperature)+'°':'–')+'</strong><span>'+E(dy.iconPhrase||'')+'</span><span class="mu">Regen '+rp+' %'+(sp?', Schnee '+sp+' %':'')+(ex.wind?', Wind '+E(ex.wind):'')+(ex.gusts?', Böen '+E(ex.gusts):'')+'</span>'+(p?'<span class="wp">Plan: '+E(p[2])+'</span>':'')+(warn?'<p class="dvw dm">'+E(warn)+'</p>':'')+'</div></div>'}
 function wxHtml(from,to,lim){if(!WXD)return'';var t=iso(new Date()),r=WXD.filter(function(f){var d=String(f.date).slice(0,10);return d>=(from||t)&&(!to||d<=to)});if(!r.length)return'<p class="mu">Für diesen Zeitraum gibt es noch keine Vorhersage.</p>';var w=new Date(WXT);
 var rows=r.map(function(f){return wxRow(f,String(f.date).slice(0,10))});return(lim&&rows.length>lim?rows.slice(0,lim).join('')+'<details class="more"><summary>Weitere '+(rows.length-lim)+' Tage</summary>'+rows.slice(lim).join('')+'</details>':rows.join(''))+'<p class="mu" style="margin-top:8px">Vorhersage von AccuWeather für Salzburg, Stand '+p2(w.getHours())+':'+p2(w.getMinutes())+' Uhr. Tippe auf einen Tag für den Plan.</p>'}
-function wkend(){if(!WXD)return'<p class="mu">Die Vorhersage wird geladen …</p>';var d=new Date(),k=(6-d.getDay()+7)%7;if(d.getDay()===0)k=-1;var sa=new Date(d);sa.setDate(d.getDate()+k);var so=new Date(sa);so.setDate(sa.getDate()+1);return wxHtml(iso(sa)<iso(d)?iso(d):iso(sa),iso(so))}
+
 function wxStrip(){if(!WXD)return'';var t=iso(new Date()),w=new Date(WXT),r=WXD.filter(function(f){return String(f.date).slice(0,10)>=t}).slice(0,10);
 return'<div class="wxs" role="list">'+r.map(function(f){var d=String(f.date).slice(0,10),dy=f.day||{},p=PM[d],rp2=dy.rainProbabilityValue||0,sp=dy.snowProbabilityValue||0,bad=p&&outd(p[2])&&(rp2>=60||sp>=40||(dy.temperature!=null&&dy.temperature<3));return'<div class="wxt'+(d===t?' td':'')+(p?' tr':'')+(bad?' bad':'')+'" role="listitem button" tabindex="0" data-k="y:'+d+'" aria-label="'+dl(d)+', '+Math.round(dy.temperature)+' Grad, Regen '+rp2+' Prozent'+(p?', Plan: '+E(p[2]):'')+'"><span>'+WD[(new Date(d+'T12:00:00').getDay()+6)%7]+'</span><small>'+lab(d)+'</small><b>'+(dy.temperature!=null?Math.round(dy.temperature)+'°':'–')+'</b><em class="'+(rp2>=60?'hi':'')+'">'+rp2+' %</em><i></i></div>'}).join('')+'</div><p class="mu" style="margin-top:8px">Höchstwert und Regenrisiko, Punkt = Training geplant, orange = ungünstig für eine Outdoor-Einheit. AccuWeather, Stand '+p2(w.getHours())+':'+p2(w.getMinutes())+' Uhr.</p>'}
-function rwx(){var e=$('pw-wxb');if(e)e.innerHTML=wxStrip();if($('p-wx'))rg();if(S)rp()}
+function rwx(){var e=$('pw-wxb');if(e)e.innerHTML=wxStrip();if(S)rp()}
 function wxc(d,p){var f=wxDay(d);if(!f)return'';var dy=f.day||{},nt=f.night||{},rp2=dy.rainProbabilityValue||0,sp=dy.snowProbabilityValue||0,o=p&&outd(p[2]),bad=o&&(rp2>=60||sp>=40||(dy.temperature!=null&&dy.temperature<3));return'<p class="wxc'+(bad?' bad':'')+'"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg><span><b>'+(dy.temperature!=null?Math.round(dy.temperature)+'°':'–')+' / '+(nt.temperature!=null?Math.round(nt.temperature)+'°':'–')+'</b> '+E(dy.iconPhrase||'')+', Regen '+rp2+' %'+(sp?', Schnee '+sp+' %':'')+(p&&/Rennrad|Ausfahrt/i.test(p[2])&&(dy.extended||{}).wind?', Wind '+E(dy.extended.wind)+(dy.extended.gusts?', Böen '+E(dy.extended.gusts):''):'')+(bad?(rp2>=60?'. Hohes Regenrisiko, Zwift als Plan B bereithalten.':sp>=40?'. Schneerisiko, auf Glätte achten.':'. Kalt, Winterkleidung oder Indoor-Variante einplanen.'):'')+'</span></p>'}
 async function wx(force){var e=$('pw-wxb');if(!e)return;var m=null;try{m=window.claude?await window.claude.use('mcp'):null}catch(x){}
 if(!m){e.innerHTML='<p class="mu">Die Wettervorhersage ist in dieser Ansicht nicht verfügbar.</p>';return}
@@ -2468,10 +2460,10 @@ setInterval(function(){if(document.visibilityState==='visible'&&document.body.ge
 
 
 /* ---------- Neuaufbau v31: Analysen nach Themen, Saison gestrafft ---------- */
-var ATOP=[['leist','Leistung','',['a-ftpc','p-ftp','a-lvl','a-pdc','a-dur','a-ef']],['trn','Training','',['a-form','a-zw']],['koerp','Körper','',['p-wt','p-rec','a-fuel']],['einh','Einheiten','',[]],['abz','Abzeichen','🏅',['a-abz']]],ATS='leist';
+var ATOP=[['leist','Leistung','',['a-ftpc','a-lvl','a-pdc','a-dur','a-ef']],['trn','Training','',['a-form','a-zw']],['koerp','Körper','',['p-wt','p-rec','a-fuel']],['einh','Einheiten','',[]],['abz','Abzeichen','🏅',['a-abz']]],ATS='leist';
 try{ATS=localStorage.getItem('atop')||'leist'}catch(e){}ATS=({form:'trn',zon:'trn',einh:'leist'})[ATS]||ATS;if(!ATOP.some(function(x){return x[0]===ATS}))ATS='leist';
 (function(){var an=$('analyse'),sa=$('saison');if(!an||!sa)return;
-['p-wt','p-rec','a-fuel'].forEach(function(id){var e=$(id);if(e)an.appendChild(e)});var pf=$('p-ftp'),fc=$('a-ftpc');if(pf&&fc)fc.insertAdjacentElement('afterend',pf);var ps=$('p-season');if(ps)ps.classList.add('atop-off');
+['p-wt','p-rec','a-fuel'].forEach(function(id){var e=$(id);if(e)an.appendChild(e)});var ps=$('p-season');if(ps)ps.classList.add('atop-off');
 var ph=$('p-phases'),se=$('p-season');if(se&&ph)se.insertAdjacentElement('afterend',ph);
 ['a-load','a-vol','a-best','m-int','m-zones'].forEach(function(id){var e=$(id);if(e)e.classList.add('atop-off')});
 var cr=$('p-cramp');if(cr)cr.classList.add('atop-off');var kp=$('a-kpi');if(kp)kp.classList.add('atop-off');
@@ -2547,7 +2539,7 @@ try{r=await CT(m,'Strava','get_active_streak',{});if(r.payload&&r.payload.length
 try{r=await CT(m,'Strava','get_athlete_best_efforts',{});(r.payload&&r.payload.efforts||[]).forEach(function(q){var n=PT[q.best_effort_type];if(q.sport==='Ride'&&n){BR.forEach(function(b){if(b.n===n){b.v=q.value;b.d=q.date;b.id=q.activity_id}})}})}catch(e){}
 try{r=await CT(m,'Strava','get_athlete_profile',{});if(r.payload&&r.payload.weight&&!CF.weight&&!wtLast())W=r.payload.weight}catch(e){}
 try{r=await CT(m,'Strava','get_athlete_zones',{});var z=r.payload;if(z&&z.ftp){ZI.est=!!z.ftp_is_estimated;if(z.power_zones)ZI.pz=z.power_zones.map(function(q){return[q.min,q.max||0]});if(z.heart_rate_zones)ZI.hz=z.heart_rate_zones.map(function(q){return[q.min,q.max||0]});if(z.run_zones&&z.run_zones[1])ZI.rz=[z.run_zones[1].min,z.run_zones[1].max];if(z.sample_race_pace&&z.sample_race_pace.time)ZI.race=z.sample_race_pace.time;if(z.ftp!==FTP&&!CF.ftp){FTP=z.ftp;H.setFTP(FTP);H.live()}}}catch(e){}
-rf();rm();rg()}
+rf();rm()}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-k]');if(t&&!e.target.closest('a,button,textarea,input,label,summary,details'))open(t.getAttribute('data-k'))});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button[data-k]');if(b){e.preventDefault();open(b.getAttribute('data-k'))}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('sh').hidden){close();return}var t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('data-k')){e.preventDefault();open(t.getAttribute('data-k'))}});
@@ -4634,7 +4626,7 @@ function propHtml(pr,w){return propHtml_s0(pr,w)+'<p class="coask"><span class="
 var CATS=[['Kompakt',[['k-ready','Bereitschaft'],['k-sess','Einheit heute'],['k-check','Dein Tag'],['k-wx','Wetter zur Trainingszeit'],['k-week','Woche kompakt'],['k-morgen','Morgen'],['k-last','Letzte Einheit kompakt'],['k-list','Alle Einheiten (Liste)'],['k-form','Fitness · Ermüdung · Form'],['k-prog','Ötztaler-Prognose'],['k-goals','Ziele'],['k-season','Saison und Phase'],['k-ftp','FTP und W/kg'],['k-scn','Szenarien Ötztaler'],['k-coach','Coach'],['k-pace','Pacing Ötztaler'],['k-rb','Wochenrückblick'],['k-cramp','Krämpfe (Auswertung)'],['k-phase','Phasen zum Blättern'],['k-best','Bestleistungen'],['k-wt','Gewicht und W/kg']]],
 ['Heute und Plan',[['hd-b','Heute komplett'],['pl-wk','Woche komplett'],['d-last','Letzte Einheit mit Karte'],['weg-b','Weg zum Ziel'],['neu','Alle Einheiten']]],
 ['Analyse',[['a-form','Fitness, Ermüdung, Form (Verlauf)'],['a-kpi','Kennzahlen'],['a-load','Tägliche Belastung'],['a-vol','Wochenumfang'],['a-pdc','Leistungskurve'],['a-zw','Zonenverteilung'],['a-ef','Grundlage-Fortschritt'],['a-dur','Durability'],['a-best','Bestleistungen'],['a-lvl','Leistungsstufen'],['a-ftpc','FTP gemessen und geschätzt'],['m-int','Intervalle'],['m-zones','Zonen und Schwellen'],['a-fuel','Verpflegung und Schweiß']]],
-['Saison und Körper',[['p-season','Ticket und Rennen'],['p-curve','Fitness bis zu den Rennen'],['p-formc','Formziel je Phase'],['p-phases','Phasen und Wochenziele'],['p-report','Phasenbericht'],['p-ftp','FTP-Test'],['p-wt','Gewicht und W/kg'],['p-rec','Erholung'],['p-cramp','Krämpfe vermeiden']]]];
+['Saison und Körper',[['p-season','Ticket und Rennen'],['p-curve','Fitness bis zu den Rennen'],['p-formc','Formziel je Phase'],['p-phases','Phasen und Wochenziele'],['p-report','Phasenbericht'],['p-wt','Gewicht und W/kg'],['p-rec','Erholung'],['p-cramp','Krämpfe vermeiden']]]];
 var XCATS=[['Aktivität',[['x-head','Kopf und Werte'],['x-map','Karte'],['x-pro','Höhenprofil'],['x-sx','Verlauf'],['x-iv','Intervalle'],['x-fb','Bewertung und Feedback'],['x-fu','Verpflegung und Schweiß']]]];
 var NM={};CATS.concat(XCATS).forEach(function(c){c[1].forEach(function(x){NM[x[0]]=x[1]})});
 function it(id,w,h){return{id:id,w:w,h:h}}
@@ -4941,13 +4933,13 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  var ts=Number(b.getAttribute('data-cfh'));if(ARM!==ts){ARM=ts;b.textContent='Wirklich wiederherstellen? Nochmal tippen';setTimeout(function(){if(ARM===ts){ARM=0;b.textContent='Diesen Stand wiederherstellen'}},5000);return}
  ARM=0;restore(ts)},true);
 })();
-rpm();rm();rg();rf();lnk();rb();wx();plAct();dbinit();lp();
+rpm();rm();rf();lnk();rb();wx();plAct();dbinit();lp();
 if(window.__S)H.hook(window.__S);
 })();
 </script>
 <script>
 (function(){
-var CZ={},CZD={'analyse:a-load':1,'analyse:m-int':1,'analyse:m-zones':1,'saison:p-goal':1,'saison:p-ftp':1,'analyse:a-dur':1,'analyse:a-fuel':1},tm=0;
+var CZ={},CZD={'analyse:a-load':1,'analyse:m-int':1,'analyse:m-zones':1,'analyse:a-dur':1,'analyse:a-fuel':1},tm=0;
 try{CZ=JSON.parse(localStorage.getItem('cz1')||'{}')}catch(e){}
 function cz(){[].forEach.call(document.querySelectorAll('main section'),function(sec){var i=0;[].forEach.call(sec.children,function(c){if(!c.classList||!c.classList.contains('card'))return;var k=sec.id+':'+(c.id||i),h;i++;h=c.querySelector(':scope>h2');if(!h)return;c.setAttribute('data-cz',k);if(!h.querySelector('.tg'))h.insertAdjacentHTML('beforeend','<button type="button" class="tg" aria-label="Ein- oder ausklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>');var cl=k in CZ?CZ[k]:!!CZD[k];c.classList.toggle('cl',cl);h.querySelector('.tg').setAttribute('aria-expanded',String(!cl))})})}
 document.addEventListener('click',function(e){var h=e.target.closest&&e.target.closest('.card[data-cz]>h2');if(!h||e.target.closest('.ib'))return;e.stopPropagation();e.preventDefault();var c=h.parentNode,k=c.getAttribute('data-cz'),cl=!c.classList.contains('cl');CZ[k]=cl;try{localStorage.setItem('cz1',JSON.stringify(CZ))}catch(x){}c.classList.toggle('cl',cl);var b=h.querySelector('.tg');if(b)b.setAttribute('aria-expanded',String(!cl))},true);
