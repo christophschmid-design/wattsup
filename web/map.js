@@ -270,7 +270,7 @@
     el.innerHTML = '<div class="wm">' +
       '<div class="wm-seg" data-g="lay">' + Object.keys(LAYERS).map(function (k) { return '<button data-v="' + k + '"' + (k === lay ? ' class="on"' : '') + '>' + LAYERS[k].n + '</button>'; }).join('') + '</div>' +
       '<div class="wm-seg" data-g="mode">' + modes.map(function (m) { return '<button data-v="' + m[0] + '"' + (m[0] === mode ? ' class="on"' : '') + '>' + m[1] + '</button>'; }).join('') + '</div>' +
-      (opt.pick ? '<div class="wm-seg wm-pk" data-g="pick">' + opt.pick.map(function (x, k) { return '<button data-v="' + k + '"' + (k === opt.sel ? ' class="on"' : '') + ' style="' + (k === opt.sel ? 'background:' + x.c : 'box-shadow:inset 0 -3px 0 ' + x.c) + '">' + x.n + '</button>'; }).join('') + '</div>' : '') +
+      (opt.pick && opt.pick.length > 1 ? '<div class="wm-seg wm-pk" data-g="pick">' + opt.pick.map(function (x, k) { return '<button data-v="' + k + '"' + (k === opt.sel ? ' class="on"' : '') + ' style="' + (k === opt.sel ? 'background:' + x.c : 'box-shadow:inset 0 -3px 0 ' + x.c) + '">' + x.n + '</button>'; }).join('') + '</div>' : '') +
       '<div class="wm-box"' + (opt.h ? ' style="height:' + opt.h + 'px"' : '') + '><button class="wm-fs" title="Vollbild">⤢</button>' + (opt.onEdit ? '<button class="wm-ed" title="Route anpassen">✎ Anpassen</button>' : '') + (mob ? '<span class="wm-hint">Vollbild zum Verschieben</span>' : '') + '</div>' +
       '<div class="wm-leg"></div>' +
       (r.alt[0] != null ? '<div class="wm-pro"><svg></svg></div>' : '') +
