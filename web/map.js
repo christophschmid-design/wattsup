@@ -196,15 +196,16 @@
     if (opt.popup || opt.onLine) {
       var tol = matchMedia('(pointer:coarse)').matches ? 28 : 16;
       map.on('click', function (e) {
-        var cp = e.containerPoint, best = null, bd = tol;
+        var cp = e.containerPoint, best = null, bd = tol, near = [];
         Object.keys(PL).forEach(function (k) {
-          var ll = PL[k].ln.lat, prev = null;
-          for (var i = 0; i < ll.length; i++) { var p = map.latLngToContainerPoint(ll[i]); if (prev) { var d = L.LineUtil.pointToSegmentDistance(cp, prev, p); if (d < bd) { bd = d; best = k; } } prev = p; }
+          var ll = PL[k].ln.lat, prev = null, md = tol;
+          for (var i = 0; i < ll.length; i++) { var p = map.latLngToContainerPoint(ll[i]); if (prev) { var d = L.LineUtil.pointToSegmentDistance(cp, prev, p); if (d < md) md = d; if (d < bd) { bd = d; best = k; } } prev = p; }
+          if (md < tol) near.push([md, PL[k].ln.k]);
         });
         if (best == null) return;
         var bk = PL[best].ln.k;
         if (opt.popup) { var h = opt.popup(bk); if (h) L.popup({ maxWidth: 300, minWidth: 220, className: 'wm-pop' }).setLatLng(e.latlng).setContent(h).openOn(map); }
-        else opt.onLine(bk);
+        else opt.onLine(bk, near.sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; }));
       });
       box.style.cursor = 'pointer';
     }
