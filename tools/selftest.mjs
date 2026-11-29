@@ -115,6 +115,11 @@ async function runtimeCheck() {
   await pg.goto('file://' + DIST);
   await pg.waitForTimeout(12000);
   const bad = /\bNaN\b|\bundefined\b|\[object Object\]|Infinity/;
+  if (process.env.INSHOT) { for (const vp of [['tel', 390, 844], ['tab', 1280, 800]]) { await pg.setViewportSize({ width: vp[1], height: vp[2] }); for (const k of (process.env.INKEYS || 'ftp,ftpc,ftph,ftpx').split(',')) {
+      await pg.evaluate((k) => { document.querySelectorAll('.wu-tmpk').forEach((x) => x.remove()); const s = document.createElement('span'); s.className = 'wu-tmpk'; s.setAttribute('data-k', k); document.body.appendChild(s); s.click(); }, k); await pg.waitForTimeout(1200);
+      await pg.screenshot({ path: process.env.INSHOT + '/in-' + k + '-' + vp[0] + '.png', fullPage: false }); const full = await pg.evaluate(() => { const o = [...document.querySelectorAll('dialog[open],.ov,.sheet,#info,[role=dialog]')].filter((x) => x.offsetParent || x.open).map((x) => x.id || x.className); return o.join('|'); }); console.log(k, vp[0], full);
+      await pg.keyboard.press('Escape'); await pg.waitForTimeout(400); } }
+    await b.close(); return; }
   const look = async (where) => {
     const t = await pg.evaluate(() => {
       const vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && (r.width > 0 || r.height > 0); };
