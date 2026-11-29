@@ -261,7 +261,7 @@
   window.WU_RCL = RCL; window.WU_SCL = SCL;
   function show0(el, p, L, opt) {
     opt = opt || {};
-    var r = prep(p), cls = opt.ivs ? [] : climbs(r), mob = matchMedia('(pointer:coarse)').matches, IVC = '#ff2d55';
+    var r = prep(p), cls = opt.ivs ? [] : climbs(r), mob = matchMedia('(pointer:coarse)').matches && !(opt && opt.drag), IVC = '#ff2d55';
     var modes = MODES.concat([['road', 'Straßenart'], ['surf', 'Untergrund']]).filter(function (m) { return m[0] === 'plain' || m[0] === 'g' && r.alt[0] != null || m[0] === 'hr' && r.hr || m[0] === 'w' && r.w || m[0] === 'v' && r.v || m[0] === 'road' && p.road || m[0] === 'surf' && p.surf; });
     var lay = pref('lay', 'str'), mode = pref('mode', 'plain'); if (!modes.some(function (m) { return m[0] === mode; })) mode = 'plain';
     var up = 0, top = -1e9; for (var i = 1; i < r.n; i++) { if (r.alt[i] != null && r.alt[i - 1] != null && r.alt[i] > r.alt[i - 1]) up += r.alt[i] - r.alt[i - 1]; if (r.alt[i] != null) top = Math.max(top, r.alt[i]); }
