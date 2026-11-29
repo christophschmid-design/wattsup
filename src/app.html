@@ -3678,7 +3678,7 @@ function rtCmpHtml(key){var r=RT.res[key];if(!r||!r.R)return'<p class="mu">'+(RT
  var card='<div class="rtc" style="border-color:'+RCOL[sel]+'"><div class="rth"><b>'+(R.ed?'Eigene Route':'Route '+(sel+1))+(R.name&&!R.ed?' · '+E(R.name):'')+'</b><span class="rtsc '+(R.s.ges>=75?'ok':R.s.ges>=60?'wa':'bad')+'">'+R.s.ges+'</span></div>'
   +'<p class="rtk">'+f1(R.km)+' km · '+R.hm+' Hm · ca. '+hmS(R.est)+' h'+(R.asc?' · '+R.asc+'× '+f1(R.ckm)+' km / '+R.chm+' Hm, je ca. '+Math.round(R.tc/60)+' min':'')+'</p>'
   +'<div class="rtsh"><small>Straßenart</small>'+rtBar(sh&&sh.road,rtCM('road'),1)+'<small>Untergrund</small>'+rtBar(sh&&sh.surf,rtCM('surf'),1)+'</div>'
-  +rtIvHtml(R,r)+(R.adj&&realDay?'<div class="rtadj"><span>Vorschlag: <b>'+R.adj.r+'×'+R.adj.on+' min</b> statt '+R.adj.r0+'×'+R.adj.on0+' min, gleiche Zeit im Bereich.</span><button type="button" class="pbtn sm" data-rta="'+key+'|'+sel+'">Übernehmen</button></div>':'')
+  +rtIvHtml(R,r)+(R.adj&&realDay?'<div class="rtadj"><span>Nur nach deiner Bestätigung: <b>'+R.adj.r+'×'+R.adj.on+' min</b> statt '+R.adj.r0+'×'+R.adj.on0+' min, gleiche Zeit im Bereich.</span><button type="button" class="pbtn sm" data-rta="'+key+'|'+sel+'">Übernehmen</button></div>':'')
   +(R.notes&&R.notes.length?'<ul class="rtn">'+R.notes.map(function(n){return'<li>'+E(n)+'</li>'}).join('')+'</ul>':'')
   +'<details class="pd"><summary>Bewertung '+R.s.ges+' von 100 ›</summary><table class="pt">'+ks.map(function(k){var mx=rtSMax(k,r.ty);return'<tr><td>'+k+'</td><td>'+R.s[k]+(k==='Vorlieben'||k==='Abwechslung'?' (±'+mx+')':' / '+mx)+'</td></tr>'}).join('')+'</table>'+(r.ty==='int'?'<p class="mu" style="font-size:.76rem">Bei Intervallen und Test zählt fast nur die Strecke: Eignung der Intervallstrecke 70, Passung zur Vorgabe 20. Die Dauer ist eine Grenze: mehr als 15 % darüber oder 20 % darunter kommt nur mit Hinweis.</p>':'')+'</details>'
   +'<div class="row2"><button type="button" class="pbtn sm" data-rtg="'+key+'|'+sel+'">GPX speichern</button>'+(R.k==='loop'?'<span class="mu" style="font-size:.8rem">Anpassen: auf der Karte „✎ Anpassen“</span>':'')+'<span class="rtmsg" role="status"></span></div></div>';
@@ -3882,7 +3882,9 @@ async function rtClimbs(u,home){var P=u.pw*FTP,on=u.on||480,maxKm=rtBudgetKm(u),
  var out=[],tried=0;for(var i=0;i<C.length&&tried<12;i++){var x=C[i],cl=x.c,a=null,up=null,bk=null;tried++;try{a=await rtRoute([home,cl.a]);up=await rtRoute([cl.a].concat(cl.via||[]).concat([cl.b]));bk=await rtRoute([cl.a,home])}catch(e){continue}
   if(a.unp+up.unp+bk.unp>150)continue;var ppU=rtIvPrep(up.c),tcU=rtClimbT({km:up.km,hm:Math.max(cl.hm,up.hm*.9)},P)*60,notes=[],adj=null,reps=u.reps||1,onU=on,cov=1,o0=0,e0=up.c.length-1,best=null;
   if(tcU>=on*.95){var e1=rtIvEnd(up.c,ppU,0,P,on);if(e1>0)e0=e1}
-  else{if(u.test)continue;var on2=Math.floor(tcU/60)*60,reps2=Math.round(reps*on/Math.max(60,on2));if(on2<60||on2<on*.5){cov=.3;notes.push('Anstieg eigentlich zu kurz für '+Math.round(on/60)+'-min-Intervalle.')}else{cov=Math.abs(reps2*on2-reps*on)<=.1*reps*on?.8:.6;adj={r:reps2,on:on2/60,r0:reps,on0:on/60};reps=reps2;onU=on2}}
+  else{if(u.test)continue;var on2=Math.floor(tcU/60)*60,reps2=Math.round(reps*on/Math.max(60,on2));/* nie automatisch kürzen: Warnung, Kürzen nur als Vorschlag mit „Übernehmen“ */
+   notes.unshift('⚠️ Anstieg nur ca. '+Math.round(tcU/60)+' min lang, kürzer als ein Intervall ('+Math.round(on/60)+' min). Die Intervalle sind nicht gekürzt: jedes reicht bis oben, der Rest geht über den Gipfel hinaus.');
+   if(on2<60||on2<on*.5)cov=.3;else{cov=Math.abs(reps2*on2-reps*on)<=.1*reps*on?.8:.6;adj={r:reps2,on:on2/60,r0:reps,on0:on/60}}}
   var seg=up.c.slice(o0,e0+1),rs=function(s,a2,b2){return String(s||'').slice(a2,b2+1)},c=a.c.slice(),rc=a.rc,sc=a.sc,nf=a.nf,IVs=[];
   if(o0>0){c=c.concat(up.c.slice(0,o0));rc+=rs(up.rc,0,o0-1);sc+=rs(up.sc,0,o0-1);nf+=rs(up.nf,0,o0-1)}
   for(var r=0;r<reps;r++){var s1=c.length;c=c.concat(seg);rc+=rs(up.rc,o0,e0);sc+=rs(up.sc,o0,e0);nf+=rs(up.nf,o0,e0);IVs.push([s1,c.length-1]);
@@ -3892,7 +3894,7 @@ async function rtClimbs(u,home){var P=u.pw*FTP,on=u.on||480,maxKm=rtBudgetKm(u),
   var pp=rtIvPrep(c),IV=IVs.map(function(v,k){var q=rtIvQ(c,rc,sc,nf,pp,v[0],v[1],u);return{s:v[0],e:v[1],q:q.q,P:q.P,sig:q.sig,gm:q.gm,km:q.km,b:q.b,lab:String(k+1),turn:1}}),ivq=rtIvSum(IV,reps);
   var tA=rtTrackT(a.c,.65*FTP),tUp0=o0>0?rtTrackT(up.c.slice(0,o0+1),.65*FTP):0,tDesc=rtTrackT(seg.slice().reverse(),90),tDown=rtTrackT(up.c.slice(0,e0+1).reverse(),90),tB=rtTrackT(bk.c,.65*FTP),off=(u.off||180)/60;
   var est=tA+tUp0+reps*onU/60+(reps-1)*Math.max(tDesc,off)+tDown+tB;
-  if(reps>1)notes.push('Jedes Intervall beginnt am Fuß. Nach '+Math.round(onU/60)+' min umdrehen (ca. '+f1(ppU.d[e0]/1000)+' km ab Fuß), die Abfahrt zum Fuß ist die Pause'+(Math.abs(tDesc-off)>=1?': ca. '+Math.round(tDesc)+' statt '+Math.round(off)+' min.':'.'));
+  if(reps>1)notes.push('Jedes Intervall beginnt am Fuß. '+(tcU<on*.95?'Oben umdrehen':'Nach '+Math.round(onU/60)+' min umdrehen (ca. '+f1(ppU.d[e0]/1000)+' km ab Fuß)')+', die Abfahrt zum Fuß ist die Pause'+(Math.abs(tDesc-off)>=1?': ca. '+Math.round(tDesc)+' statt '+Math.round(off)+' min.':'.'));
   if(u.test){notes.push('Test: 5 min hart, 5 min locker, dann an der Markierung 20 min so gleichmäßig wie möglich Vollgas. FTP = 95 % der 20-min-Leistung.');if(e0<up.c.length-5)notes.push('Am Ende umdrehen. Wer ausfahren will, rollt stattdessen locker bis oben.')}
   if(tA<10)notes.push('Anfahrt kurz: vorher 10 min einrollen.');
   var km=rtKm(c),bo=0,bt=0;for(var z=1;z<c.length;z++){var dx=rtHav(c[z-1],c[z]),inI=IVs.some(function(v){return z>v[0]&&z<=v[1]});if(!inI){bt+=dx;if(rc[z]==='b')bo+=dx}}
