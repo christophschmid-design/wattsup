@@ -193,6 +193,12 @@
     (opt.pins || []).forEach(function (q) { L.circleMarker(q, { radius: 7, color: '#fff', weight: 3, fillColor: '#e03131', fillOpacity: 1 }).addTo(map); });
     (opt.marks || []).forEach(function (m) { L.circleMarker(m.q, { radius: 6, color: '#fff', weight: 2, fillColor: m.c || '#c2255c', fillOpacity: 1, interactive: false }).addTo(map); L.marker(m.q, { interactive: false, icon: L.divIcon({ className: '', html: '<div style="background:' + (m.c || '#c2255c') + ';color:#fff;font:700 11px/1.25 sans-serif;padding:3px 7px;border-radius:8px;border:2px solid #fff;white-space:nowrap;width:max-content;box-shadow:0 1px 5px rgba(0,0,0,.3)">' + m.t + '</div>', iconSize: [10, 10], iconAnchor: [-8, 30] }) }).addTo(map); });
     if (opt.onClick) map.on('click', function (e) { opt.onClick(e.latlng.lat, e.latlng.lng); });
+    /* v79: verschiebbare Punkte (Zeichnen): ziehen verschiebt, antippen entfernt */
+    (opt.drag || []).forEach(function (d) {
+      var m = L.marker(d.q, { draggable: true, autoPan: true, icon: L.divIcon({ className: '', html: '<div style="width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid ' + (d.c || '#1d6fe0') + ';box-shadow:0 1px 4px rgba(0,0,0,.4);font:800 9px/14px sans-serif;text-align:center;color:#123">' + (d.t || '') + '</div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(map);
+      m.on('dragend', function () { var ll = m.getLatLng(); if (opt.onDrag) opt.onDrag(d.k, ll.lat, ll.lng); });
+      m.on('click', function (e) { L.DomEvent.stopPropagation(e); if (opt.onDragTap) opt.onDragTap(d.k); });
+    });
     /* v70: Anstieg antippen mit großzügiger Trefferzone: nächstgelegene Linie im Umkreis von ca. 28 px (Finger) bzw. 16 px (Maus) */
     if (opt.popup || opt.onLine) {
       var tol = matchMedia('(pointer:coarse)').matches ? 28 : 16;
@@ -206,7 +212,7 @@
         if (best == null) return;
         var bk = PL[best].ln.k;
         if (opt.popup) { var h = opt.popup(bk); if (h) L.popup({ maxWidth: 300, minWidth: 220, className: 'wm-pop' }).setLatLng(e.latlng).setContent(h).openOn(map); }
-        else opt.onLine(bk, near.sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; }));
+        else opt.onLine(bk, near.sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; }), [e.latlng.lat, e.latlng.lng]);
       });
       box.style.cursor = 'pointer';
     }
