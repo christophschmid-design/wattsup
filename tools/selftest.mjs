@@ -165,29 +165,32 @@ async function runtimeCheck() {
   await pg.evaluate(() => { location.hash = '#routen'; }); await pg.waitForTimeout(1200);
   const db = await pg.evaluate(async () => {
     const o = {};
-    WU_RTMOD('plan'); await new Promise((r) => setTimeout(r, 150)); document.querySelector('[data-rtnew]').click(); await new Promise((r) => setTimeout(r, 300));
-    document.getElementById('rtf-go').click(); for (let i = 0; i < 80 && !Object.keys(WU_RT.res).some((k) => /^f:/.test(k)); i++) await new Promise((r) => setTimeout(r, 250));
-    await new Promise((r) => setTimeout(r, 1200));
-    const fk = Object.keys(WU_RT.res).filter((k) => /^f:/.test(k))[0]; o.free = fk ? WU_RT.res[fk].R.length : 0;
-    WU_RTMOD('cmp'); await new Promise((r) => setTimeout(r, 600)); o.cmp = !!document.querySelector('#rt-b .rtcmp table'); o.map = !!document.querySelector('#rt-amap .wm-box');
-    const b = document.querySelector('[data-rts="1"]'); if (b) b.click(); await new Promise((r) => setTimeout(r, 800));
+    const w = (ms) => new Promise((r) => setTimeout(r, ms)), DK = 'f:draft', dr = () => WU_RT.res[DK];
+    WU_RTMOD('plan'); await w(150); document.querySelector('[data-rtnew]').click(); await w(300);
+    document.getElementById('rtf-go').click(); for (let i = 0; i < 80 && !(dr() && dr().R && dr().R.length); i++) await w(250);
+    await w(1200);
+    const fk = dr() ? DK : null; o.free = fk ? WU_RT.res[fk].R.length : 0; o.dirty = WU_DRAFT().dm.dirty === 1 && WU_DRAFT().tours.length === 0;
+    WU_RTMOD('cmp'); await w(600); o.cmp = !!document.querySelector('#rt-b .rtcmp table'); o.map = !!document.querySelector('#rt-amap .wm-box');
+    const b = document.querySelector('.rtth[data-rts="1"]'); if (b) b.click(); await w(800);
     o.sel = !!document.querySelector('.rtth.on[data-rts="1"]');
     if (fk) { await WU_RTEDIT(fk, [[47.85, 13.1], [47.83, 13.15]], null); o.own = !!(WU_RT.res[fk].R[3] && WU_RT.res[fk].R[3].ed); }
-    document.querySelector('[data-rtnew]').click(); await new Promise((r) => setTimeout(r, 200));  document.getElementById('rtf-ty').value = 'ftp'; document.getElementById('rtf-go').click(); const n0 = Object.keys(WU_RT.res).filter((k) => /^f:/.test(k)).length;
-    for (let i = 0; i < 80 && Object.keys(WU_RT.res).filter((k) => /^f:/.test(k)).length <= n0; i++) await new Promise((r) => setTimeout(r, 250));
-    const ft = Object.keys(WU_RT.res).filter((k) => /^f:/.test(k) && WU_RT.res[k].title === 'FTP-Test')[0]; o.ftp = ft ? WU_RT.res[ft].R.length + ':' + WU_RT.res[ft].R.map((x) => x.k).join(',') : 'fehlt ' + WU_RT.err + ' ' + JSON.stringify(Object.keys(WU_RT.res).map((k) => WU_RT.res[k].title));
-    WU_RTMOD('plan'); await new Promise((r) => setTimeout(r, 150)); document.querySelector('[data-rtnew]').click(); await new Promise((r) => setTimeout(r, 300));
-    WU_RTMOD('verl'); await new Promise((r) => setTimeout(r, 200)); const ctx = () => { const c = document.querySelector('[data-rtfk].on') || document.querySelector('[data-rtfk]'); if (c) c.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }; ctx(); await new Promise((r) => setTimeout(r, 200)); const rb = document.querySelector('[data-rtren]'); if (rb) { rb.click(); await new Promise((r) => setTimeout(r, 200));  document.getElementById('rt-ren').value = 'Testname'; document.querySelector('[data-rtrens]').click(); await new Promise((r) => setTimeout(r, 200)); }
+    const sk = WU_SAVE('new', 'Erste Tour'); o.save = !!sk && WU_RT.res[sk].sv === 1 && WU_DRAFT().dm.dirty === 0 && WU_DRAFT().tours.length === 1;
+    WU_NEWTOUR(); await w(200); WU_RTMOD('plan'); await w(200); document.getElementById('rtf-ty').value = 'ftp'; document.getElementById('rtf-go').click();
+    for (let i = 0; i < 80 && !(dr() && dr().title === 'FTP-Test' && dr().R && dr().R.length); i++) await w(250);
+    const ft = dr() && dr().title === 'FTP-Test' ? DK : null; o.ftp = ft ? WU_RT.res[ft].R.length + ':' + WU_RT.res[ft].R.map((x) => x.k).join(',') : 'fehlt ' + WU_RT.err + ' ' + JSON.stringify(Object.keys(WU_RT.res).map((k) => WU_RT.res[k].title));
+    WU_RTV.ps = 'touren'; WU_RTMOD('plan'); await w(200); o.ask = (() => { const c = document.querySelector('.tl [data-rtfk]'); if (!c) return 'keine Liste'; c.click(); return !!document.querySelector('.rt2-dlg [data-rtask="drop"]'); })(); await w(150);
+    { const x = document.querySelector('[data-rtask="x"]'); if (x) x.click(); await w(150); }
+    WU_RTV.ps = 'touren'; WU_RTR(); await w(200); const ctx = () => { const c = document.querySelector('.tl [data-rtfm]'); if (c) c.click(); }; ctx(); await w(200); const rb = document.querySelector('[data-rtren]'); if (rb) { rb.click(); await w(200); document.getElementById('rt-ren').value = 'Testname'; document.querySelector('[data-rtrens]').click(); await w(200); }
     o.ren = Object.keys(WU_RT.res).some((k) => WU_RT.res[k].title === 'Testname');
-    WU_RTMOD('verl'); await new Promise((r) => setTimeout(r, 200)); const n1 = Object.keys(WU_RT.res).length; ctx(); await new Promise((r) => setTimeout(r, 200)); const db1 = document.querySelector('[data-rtdel]'); if (db1) { db1.click(); await new Promise((r) => setTimeout(r, 200)); document.querySelector('[data-rtdel]').click(); await new Promise((r) => setTimeout(r, 200)); }
-    o.del = Object.keys(WU_RT.res).length === n1 - 1;
+    WU_RTV.ps = 'touren'; WU_RTR(); await w(200); const n1 = Object.keys(WU_RT.res).length; ctx(); await w(200); const db1 = document.querySelector('[data-rtdel]'); if (db1) { db1.click(); await w(200); document.querySelector('[data-rtdel]').click(); await w(200); }
+    o.del = Object.keys(WU_RT.res).length === n1 - 1 && WU_DRAFT().tours.length === 0;
     await WU_RTHIST(); o.hist = Object.keys(WU_RT.hist).length;
-    WU_RTMOD('verl'); await new Promise((r) => setTimeout(r, 500)); o.verl = !!document.querySelector('.rtrate');
-    const t = document.querySelector('[data-rtr$="|1"]'); if (t) { t.click(); await new Promise((r) => setTimeout(r, 400)); }
-    const w = document.querySelector('[data-rtw$="|huegel"]'); if (w) { w.click(); await new Promise((r) => setTimeout(r, 400)); }
-    WU_RTMOD('plan'); await new Promise((r) => setTimeout(r, 150)); document.querySelector('[data-rtnew]').click(); await new Promise((r) => setTimeout(r, 300));
+    WU_RTV.rate = Object.keys(WU_RT.hist)[0]; WU_RTR(); await w(500); o.verl = !!document.querySelector('.rt2-dlg .rtrate');
+    const t = document.querySelector('[data-rtr$="|1"]'); if (t) { t.click(); await w(400); }
+    const w2 = document.querySelector('[data-rtw$="|huegel"]'); if (w2) { w2.click(); await w(400); }
+    WU_RTV.rate = null; WU_NEWTOUR(); WU_RTMOD('plan'); await w(300);
     document.getElementById('rtf-mn').value = '120'; document.getElementById('rtf-ty').value = 'int'; document.getElementById('rtf-reps').value = '3'; document.getElementById('rtf-on').value = '8'; document.getElementById('rtf-pw').value = '95';
-    const n2 = Object.keys(WU_RT.res).length; document.getElementById('rtf-go').click(); for (let i = 0; i < 120 && Object.keys(WU_RT.res).length <= n2; i++) await new Promise((r) => setTimeout(r, 250));
+    document.getElementById('rtf-go').click(); for (let i = 0; i < 120 && !(dr() && /^Intervalle/.test(dr().title || '') && dr().R && dr().R.length); i++) await w(250);
     const ik = Object.keys(WU_RT.res).filter((k) => /^Intervalle/.test(WU_RT.res[k].title || ''))[0]; o.fint = ik ? WU_RT.res[ik].R.map((x) => x.k + (x.iv && x.iv.some((v) => v.turn) ? '↩' : '') + ':' + x.s.ges + '/' + x.est).join(',') : 'fehlt';
     const r18 = WU_RT.res['2026-11-18']; o.int = r18 ? r18.R.map((x) => x.k + (x.iv && x.iv.some((v) => v.turn) ? '↩' : '') + ':' + x.s.ges).join(',') : 'fehlt';
     if (r18) { await WU_RTMORE('2026-11-18'); o.more = (WU_RT.res['2026-11-18'].ex || []).length; }
@@ -200,10 +203,10 @@ async function runtimeCheck() {
     o.filt = ((document.getElementById('rt-ancnt') || {}).textContent || '').match(/\d+ von \d+ Anstiegen/) ? document.getElementById('rt-ancnt').textContent : 'fehlt';
     o.chip = !!document.querySelector('[data-anfx="g"]');
     if (so) { so.value = '0'; so.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((r) => setTimeout(r, 300)); }
-    WU_RTMOD('verl'); await new Promise((r) => setTimeout(r, 400)); o.lern = !!document.getElementById('rt-lmap') && !!document.querySelector('.rtpw') && /Gemiedene Stellen/.test(document.getElementById('rt-b').textContent);
+    WU_RTMOD('verl'); await new Promise((r) => setTimeout(r, 300)); { const l = document.querySelector('[data-rtlrn]'); if (l) l.click(); } await new Promise((r) => setTimeout(r, 400)); o.lern = !!document.getElementById('rt-lmap') && !!document.querySelector('.rtpw') && /Gemiedene Stellen/.test(document.getElementById('rt-b').textContent); { const x = document.querySelector('[data-rtdlgx]'); if (x) x.click(); }
     return o;
   });
-  if (/false/.test(db.pop || 'false') || db.filt === 'fehlt' || !/climb↩/.test(db.fint || '') || !db.anst || !db.det || !db.chip || !db.ren || !db.del || !db.ftp || db.ftp === 'fehlt' || !db.cmp || !db.map || !db.sel || !db.own || !db.free || !db.verl || !db.lern) fail('Routen-Dashboard: ' + JSON.stringify(db)); else console.log('✓ Routen-Dashboard: ' + JSON.stringify(db));
+  if (/false/.test(db.pop || 'false') || db.filt === 'fehlt' || !/climb↩/.test(db.fint || '') || !db.anst || !db.det || !db.chip || !db.ren || !db.del || !db.ftp || db.ftp === 'fehlt' || !db.cmp || !db.map || !db.sel || !db.own || !db.free || !db.verl || !db.lern || !db.dirty || !db.save || db.ask !== true) fail('Routen-Dashboard: ' + JSON.stringify(db)); else console.log('✓ Routen-Dashboard: ' + JSON.stringify(db));
   await look('Routen-Dashboard');
   { const hm = await pg.evaluate(async () => { location.hash = '#routen'; await new Promise((r) => setTimeout(r, 300)); WU_RTV.mod = {}; WU_RTV.tab = 'anst'; WU_RTR(); await new Promise((r) => setTimeout(r, 1200));
       const i0 = document.querySelector('[data-anf="hm0"]'); if (!i0) return { ok: false, why: 'kein Schieber' }; const all = WU_RTFILT().l.length; i0.value = 288; i0.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((r) => setTimeout(r, 700));
@@ -240,13 +243,13 @@ async function runtimeCheck() {
       o.slim = !!document.getElementById('rt2') && !document.querySelector('.rt2-p') && !!document.querySelector('.rt2-wk'); o.mods = document.querySelectorAll('[data-rtmod],[data-rtmt]').length;
       const fk = Object.keys(WU_RT.res).filter((k) => /^f:/.test(k))[0]; if (fk) { WU_RTV.pm = 'f'; WU_RTV.f = fk; WU_RTMOD('plan'); await w(600); const bb = document.querySelector('[data-rtbig]'); if (bb) { bb.click(); await w(900); o.big = !!document.querySelector('.rt2-big #rt-map .wm-box'); const x = document.querySelector('[data-rtbigx]'); if (x) x.click(); await w(400); o.bigx = !document.querySelector('.rt2-big'); } o.routes = [...document.querySelectorAll('#rt-amap path')].length; }
       WU_RTV.mod = {}; WU_RTR(); await w(300); return o; });
-    if (!r2.slim || !(r2.mods >= 5) || r2.big === false || r2.bigx === false) fail('Routen Vollbildkarte: ' + JSON.stringify(r2)); else console.log('✓ Routen Vollbildkarte: ' + JSON.stringify(r2)); }
+    if (!r2.slim || !(r2.mods >= 4) || r2.big === false || r2.bigx === false) fail('Routen Vollbildkarte: ' + JSON.stringify(r2)); else console.log('✓ Routen Vollbildkarte: ' + JSON.stringify(r2)); }
   if (process.env.RDSHOT) { await pg.setViewportSize({ width: 1280, height: 800 }); await pg.evaluate(async () => { location.hash = '#routen'; await new Promise((r) => setTimeout(r, 300)); WU_RTV.mod = {}; WU_RTMOD('verl'); await new Promise((r) => setTimeout(r, 500)); document.querySelector('[data-rth]').click(); await new Promise((r) => setTimeout(r, 3000)); }); await pg.screenshot({ path: process.env.RDSHOT }); await pg.setViewportSize({ width: 390, height: 844 }); }
   { const rd = await pg.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const o = {}; location.hash = '#routen'; await w(300); WU_RTV.mod = {}; WU_RTMOD('verl'); await w(500);
       const b = document.querySelector('[data-rth]'); if (!b) return { why: 'keine Ausfahrt' }; b.click(); for (let i = 0; i < 40 && !document.querySelector('#rt2 .rt2-ride .rt2-rb') ; i++) await w(200); await w(1500);
       o.card = !!document.querySelector('.rt2-ride') && /Einheit ansehen/.test(document.querySelector('.rt2-ride').textContent); if (!document.querySelector('.rt2-pfh')) { WU_RTV.mt = 'prof'; WU_RTR(); await w(400); } o.prof = /Ausfahrt/.test((document.querySelector('.rt2-pfh') || {}).textContent || '');
       o.trk = [...document.querySelectorAll('#rt-amap path')].some((p) => p.getAttribute('stroke') === '#1b6b30');
-      document.querySelector('.rt2-tk').click(); await w(400); o.on = WU_RTTK().on; WU_RTMOD('verl'); await w(300); { const sl = document.querySelector('[data-rttkp]'); sl.value = 'y2026'; sl.dispatchEvent(new Event('change', { bubbles: true })); await w(300); const r = WU_RTTK(); o.year = r.range.join('…') + ':' + r.rides; const s2 = document.querySelector('[data-rttkp]'); s2.value = 'c'; s2.dispatchEvent(new Event('change', { bubbles: true })); await w(300); const f = document.querySelector('[data-rttkf]'), t2 = document.querySelector('[data-rttkt]'); f.value = '2026-03-01'; f.dispatchEvent(new Event('change', { bubbles: true })); await w(200); document.querySelector('[data-rttkt]').value = '2026-03-31'; document.querySelector('[data-rttkt]').dispatchEvent(new Event('change', { bubbles: true })); await w(300); const r2 = WU_RTTK(); o.cust = r2.range.join('…') + ':' + r2.rides; const s3 = document.querySelector('[data-rttkp]'); s3.value = 'm3'; s3.dispatchEvent(new Event('change', { bubbles: true })); await w(200); } document.querySelector('.rt2-tk').click(); await w(300); o.off = !WU_RTTK().on;
+      WU_RTMOD('verl'); await w(300); document.querySelector('[data-rttk]').click(); await w(400); o.on = WU_RTTK().on; WU_RTMOD('verl'); await w(300); { const sl = document.querySelector('[data-rttkp]'); sl.value = 'y2026'; sl.dispatchEvent(new Event('change', { bubbles: true })); await w(300); const r = WU_RTTK(); o.year = r.range.join('…') + ':' + r.rides; const s2 = document.querySelector('[data-rttkp]'); s2.value = 'c'; s2.dispatchEvent(new Event('change', { bubbles: true })); await w(300); const f = document.querySelector('[data-rttkf]'), t2 = document.querySelector('[data-rttkt]'); f.value = '2026-03-01'; f.dispatchEvent(new Event('change', { bubbles: true })); await w(200); document.querySelector('[data-rttkt]').value = '2026-03-31'; document.querySelector('[data-rttkt]').dispatchEvent(new Event('change', { bubbles: true })); await w(300); const r2 = WU_RTTK(); o.cust = r2.range.join('…') + ':' + r2.rides; const s3 = document.querySelector('[data-rttkp]'); s3.value = 'm3'; s3.dispatchEvent(new Event('change', { bubbles: true })); await w(200); } document.querySelector('[data-rttk]').click(); await w(300); o.off = !WU_RTTK().on;
       const x = document.querySelector('[data-rtridex]'); if (x) x.click(); await w(300); o.closed = !document.querySelector('.rt2-ride'); WU_RTV.mod = {}; WU_RTR(); return o; });
     if (rd.why || !rd.card || !rd.prof || !rd.trk || !rd.on || !rd.off || !rd.closed || !/^2026-01-01…2026-12-31:\d+$/.test(rd.year || '') || !/^2026-03-01…2026-03-31:\d+$/.test(rd.cust || '')) fail('Gefahrene Ausfahrt auf der Karte: ' + JSON.stringify(rd)); else console.log('✓ Gefahrene Ausfahrt auf der Karte: ' + JSON.stringify(rd)); }
   { const ld = await pg.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const o = {}; location.hash = '#routen'; await w(300); WU_RTV.mod = {}; WU_RTR(); await w(500);
@@ -282,7 +285,7 @@ async function runtimeCheck() {
   /* v64: zweiter Startort und Zusammenlegen */
   const v64 = await pg.evaluate(async () => {
     const o = {}, h0 = WU_RTST.home().join(','), d = Object.keys(WU_RT.res).filter((k) => /^\d{4}-/.test(k))[0];
-    WU_RTV.tab = 'plan'; WU_RTST.set('47.85500,13.38000', 'Mondsee'); WU_RTST.sw(1); await new Promise((r) => setTimeout(r, 300));
+    WU_RTV.tab = 'plan'; WU_RTV.ps = 'neu'; WU_RTV.stO = true; WU_RTST.set('47.85500,13.38000', 'Mondsee'); WU_RTST.sw(1); await new Promise((r) => setTimeout(r, 300));
     o.h2 = WU_RTST.home().join(',') === '47.855,13.38'; o.bar = document.querySelectorAll('.rtsts button').length; o.stash = d ? !WU_RT.res[d] || WU_RT.res[d].R[0].st === 'Mondsee' : true;
     WU_RTST.sw(0); await new Promise((r) => setTimeout(r, 300)); o.back = WU_RTST.home().join(',') === h0;
     const line = (a0, a1) => { const p = []; for (let la = a0; la <= a1 + 1e-9; la += 0.00045) p.push([la, 13.25, 500 + (la - a0) * 111320 * 0.06]); return p; };
@@ -293,7 +296,7 @@ async function runtimeCheck() {
     { by('tA').sf = 0.3; const q0 = WU_RTFILT([47.6, 13.0, 47.69, 13.1]); o.q0 = JSON.stringify(q0).slice(0, 200); o.bel = q0.g.indexOf('tA') >= 0 && q0.l.indexOf('tA') < 0 && q0.l.indexOf('tC') >= 0 && q0.v.indexOf('tC') < 0; by('tA').sf = 0; const q1 = WU_RTFILT([47.70, 13.2, 47.74, 13.3]); o.vis = q1.v.indexOf('tA') >= 0; }
     { const ids = ['tA', 'tC']; const before = Object.keys(WU_RT.res).length; await WU_RTROUND({ rnd: ids, ty: 'int', reps: 3, on: 2, pw: 95, auto: true, mn: 0 });
       const k = Object.keys(WU_RT.res).filter((x) => WU_RT.res[x].f && WU_RT.res[x].f.rnd).pop(), r = k && WU_RT.res[k];
-      o.rnd = !!r && r.R.length >= 1 && r.R[0].k === 'round' && (r.R[0].iv || []).length === 3 && Object.keys(WU_RT.res).length === before + 1;
+      o.rnd = !!r && r.R.length >= 1 && r.R[0].k === 'round' && (r.R[0].iv || []).length === 3 && (Object.keys(WU_RT.res).length === before + 1 || !!WU_RT.res['f:draft']);
       o.rndDbg = r ? [r.R.length, r.R[0].k, (r.R[0].iv || []).length, r.R[0].km, r.R[0].s.ges].join('|') : String(WU_RT.err || 'kein Ergebnis');
       const C = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ a: [47.7 + i * 0.02, 13.0], b: [47.705 + i * 0.02, 13.01] })), ord = WU_RSORD(C, [47.69, 13.0], 3);
       o.ord = ord.length === 3 && ord[0].c <= ord[1].c && ord[0].o.length === 7;
@@ -318,8 +321,8 @@ async function runtimeCheck() {
       WU_BKEND('c'); x = await idle(); c3 = WU_BKPTS(x.key); o.dr2 = x.f.end === 'c' && dd(c3[c3.length - 1], home) < 300;
       WU_BKUNDO(); x = await idle(); o.dr3 = !x.f.end && x.f.rnd.length === 3; WU_BKUNDO(); x = await idle(); o.dr4 = x.f.rnd.length === 2;
       o.drDbg = JSON.stringify([x.f, (WU_RT.res[x.key] || {}).R && WU_RT.res[x.key].R[0].it]);
-      { const mr = WU_MR().mr; o.mr1 = !!mr[x.key] && mr[x.key].f.rnd.length === 2 && mr[x.key].f.dr === 1; }
-      WU_RTPM({ pref: { mr: { 'f:fern1': { t: Date.now() + 1000, ti: 'Vom Handy', f: { bk: 1, rnd: ['tA'], ivs: [], auto: false, ty: 'ga', mn: 0 } } } }, hist: {} }); await new Promise((r) => setTimeout(r, 100));
+      { const m0 = WU_MR().mr; const sk = WU_SAVE('new', 'Gezeichnet Test'); const mr = WU_MR().mr; o.mr1 = !m0['f:draft'] && !!sk && !!mr[sk] && mr[sk].f.rnd.length === 2 && mr[sk].f.dr === 1 && mr[sk].sv === 1; if (sk) delete WU_RT.res[sk]; }
+      WU_RTPM({ pref: { mr: { 'f:fern1': { t: Date.now() + 1000, ti: 'Vom Handy', sv: 1, f: { bk: 1, rnd: ['tA'], ivs: [], auto: false, ty: 'ga', mn: 0 } } } }, hist: {} }); await new Promise((r) => setTimeout(r, 100));
       o.mr2 = !!WU_RT.res['f:fern1'] && WU_RT.res['f:fern1'].pend === 1 && WU_RT.res['f:fern1'].title === 'Vom Handy';
       WU_RTPM({ pref: { mr: { 'f:fern1': { t: Date.now() + 2000, x: 1 } } }, hist: {} }); await new Promise((r) => setTimeout(r, 100)); o.mr3 = !WU_RT.res['f:fern1'];
       { const T = []; for (let i = 0; i <= 200; i++) T.push([47.7 + i * 0.0005, 13.0, 500]); const W = WU_TRKWPS(T); o.wps = W.length >= 3 && W.length <= 6 && W[W.length - 1][0] === T[200][0]; }
