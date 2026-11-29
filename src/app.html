@@ -4022,10 +4022,10 @@ function rtNmDup(){var L=(RT.lib.climbs||[]).concat(RT.pref.mcl||[]),G={};L.forE
  Object.keys(G).forEach(function(k){var g=G[k];if(g.length<2)return;g.forEach(function(c){if(rtNmGen(c)&&c.pa&&String(c.name).indexOf(c.pa)<0)c.name+=' ab '+c.pa})});
  G={};L.forEach(function(c){var k=String(c.name||'').toLowerCase();(G[k]=G[k]||[]).push(c)});Object.keys(G).forEach(function(k){var g=G[k].filter(rtNmGen),nx=G[k].length-g.length;g.forEach(function(c,i){if(i+nx>0)c.name+=' ('+(i+nx+1)+')'})})}
 async function rtNmRun(){if(RTN2.on||!RT.lib||!window.WU_RGEO||!(window.WU_ROUTE_ON&&WU_ROUTE_ON()))return;var L=(RT.lib.climbs||[]).filter(function(c){return rtNmGen(c)&&!c.nmD});if(!L.length)return;RTN2.on=true;var lib=RT.lib;
- try{var geo=async function(p){for(var a=0;a<2;a++){try{var r=await WU_RGEO(+p[0].toFixed(4),+p[1].toFixed(4));await rtSlp(1100);return r||{}}catch(e){await rtSlp(2500)}}return{}};
-  for(var i=0;i<L.length&&RT.lib===lib;i++){var c=L[i];if(c.pa==null){RTN2.st='Ortsnamen für Anstiege: '+(i+1)+' von '+L.length;rtMqShow();var ra=await geo(c.a),rb=await geo(c.b);c.pa=ra.place||'';c.pb=rb.place||'';c.ra=ra.road||'';c.pp=rb.poi||''}}
+ try{var geo=async function(p){for(var a=0;a<2;a++){try{var r=await rtTo(WU_RGEO(+p[0].toFixed(4),+p[1].toFixed(4)),30000);await rtSlp(1100);return r||{}}catch(e){await rtSlp(2500)}}return{}};
+  for(var i=0;i<L.length&&RT.lib===lib;i++){var c=L[i];if(c.pa==null){RTN2.st='Ortsnamen für Anstiege: '+(i+1)+' von '+L.length;rtMqShow();var ra=await geo(c.a),rb=await geo(c.b);c.pa=ra.place||'';c.pb=rb.place||'';c.ra=ra.road||'';c.pp=rb.poi||'';if(i%10===9){delete RT.lib._set;await rtLibSave()}}}
   if(RT.lib!==lib)return;var K=L.filter(function(c){return c.nmS!=='ziel'});
-  for(var o=0;o<K.length;o+=50){RTN2.st='Claude benennt Anstiege …';rtMqShow();var B=K.slice(o,o+50),nm={};try{nm=await rtNmKi(B)}catch(e){}B.forEach(function(c,k){var n2=nm[k];c.name=n2||rtNmFb(c);c.nmS=n2?'ki':'ort'})}
+  for(var o=0;o<K.length;o+=50){RTN2.st='Claude benennt Anstiege …';rtMqShow();var B=K.slice(o,o+50),nm={};try{nm=await rtTo(rtNmKi(B),180000)}catch(e){}B.forEach(function(c,k){var n2=nm[k];c.name=n2||rtNmFb(c);c.nmS=n2?'ki':'ort'})}
   L.forEach(function(c){c.nmD=1;if(!c.name)c.name=rtNmFb(c)});rtNmDup();delete RT.lib._set;await rtLibSave(true)}
  finally{RTN2.on=false;RTN2.st='';await rtMergeRun();rtMqShow();if(RTV.tab==='anst'&&RT.lib===lib)rtAnUpd('list','map','det','keep')}}
 function rtAnStTx(){var lib=RT.lib||{},elig=(window.ACT||[]).filter(function(a){return a.sp==='Ride'&&a.km>15}).length,done=Object.keys(lib.seen||{}).length;if(!RTV.stl)return rtAnStShort(Math.min(done,elig),elig);
@@ -4489,11 +4489,13 @@ function rtGpSecHtml(T){if(!T.sec)return'';var by={};((RT.lib&&RT.lib.climbs)||[
 window.WU_RTGP=function(){return rtGpRun()};window.WU_RTGPOK=function(r,a,b){return rtGpConnOk(r,a,b)};window.WU_RTBUSY=function(){return RTM.on||RTRS.on||RTGP.on||RTBG.on};window.WU_RTGPOWN=function(){return rtGpOwn()};
 /* B3: eine Warteschlange für alle Hintergrundarbeiten an den Anstiegen. Immer nur eine Arbeit gleichzeitig, in fester Reihenfolge:
    Kartensuche, Namen, Belag, Straßensuche, Zusammenfassen, Sackgassen. Jede Arbeit meldet am Ende, welche danach nötig sind. */
+/* Zeitlimit für einzelne Schritte */
+function rtTo(p,ms){var t;return Promise.race([p,new Promise(function(_,rej){t=setTimeout(function(){rej(new Error('Zeitüberschreitung'))},ms)})]).finally(function(){clearTimeout(t)})}
 var RTBG={q:{},on:false,cur:''},RTBGO=['map','nm','sf','road','gp','de'];
 function rtBgF(n){return({map:rtMapScan,nm:rtNmRun,sf:rtSfRun,road:rtRoadScan,gp:rtGpRun,de:rtDeRun})[n]}
 function rtBg(){for(var i=0;i<arguments.length;i++)if(RTBGO.indexOf(arguments[i])>=0)RTBG.q[arguments[i]]=1;if(!RTBG.on)rtBgRun().catch(function(){})}
 async function rtBgRun(){if(RTBG.on)return;RTBG.on=true;try{for(;;){var n=RTBGO.filter(function(k){return RTBG.q[k]})[0];if(!n)break;delete RTBG.q[n];RTBG.cur=n;try{await rtBgF(n)()}catch(e){try{logErr('Routen','Hintergrund: '+n,e)}catch(x){}}await rtSlp(300)}}finally{RTBG.on=false;RTBG.cur=''}}
-window.WU_RTBG=function(){return{on:RTBG.on,cur:RTBG.cur,q:Object.keys(RTBG.q)}};
+window.WU_RTTO=rtTo;window.WU_RTBG=function(){return{on:RTBG.on,cur:RTBG.cur,q:Object.keys(RTBG.q)}};
 /* Kontext für den Coach */
 function coCtx(){var t=tod(),X=window.ACT||[],n=S?S.ct.length:0,ph=phaseOf(t),bw=bodyAt(t),kg=bw?bw.kg:W;
  var ak=X.filter(function(a){return a.day>=addD(t,-21)}).map(function(a){var p=PM[a.day],q=LOG[a.id]||{};return{datum:a.day,name:a.name,sport:sn(a.sp),minuten:Math.round(a.sec/60),km:a.km>0?Math.round(a.km):null,hm:a.hm>0?Math.round(a.hm):null,tss:Math.round(a.tss),np:a.np?Math.round(a.np):null,puls:a.ah||null,if:a.iff?Math.round(a.iff*100)/100:null,entkopplung_prozent:a.dc==null?null:a.dc,geplant:p?p[2]:null,rpe:q.rpe||null,notiz:q.note||null,kraempfe:q.kr&&q.kr.s?krSum(q.kr):null}});

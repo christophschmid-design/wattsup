@@ -41,7 +41,9 @@
   async function http(url, opt) {
     opt = opt || {};
     var r;
-    try { r = await wf(url, opt)(url, opt); } catch (e) { throw fail('network', 'Keine Verbindung (' + (e && e.message || e) + ')', { retryable: true }); }
+    /* Zeitlimit: eine Anfrage, die nie antwortet, darf die Hintergrundarbeiten nicht blockieren */
+    var lim = opt.to || (/overpass|\/roads|\/osm|maps\.mail\.ru/.test(url) ? 240000 : 90000), tm;
+    try { r = await Promise.race([wf(url, opt)(url, opt), new Promise(function (_, rej) { tm = setTimeout(function () { rej(new Error('Zeitüberschreitung nach ' + Math.round(lim / 1000) + ' s')); }, lim); })]); } catch (e) { throw fail('network', 'Keine Verbindung (' + (e && e.message || e) + ')', { retryable: true }); } finally { clearTimeout(tm); }
     var txt = await r.text(), js = null;
     try { js = txt ? JSON.parse(txt) : null; } catch (e) { }
     if (!r.ok) {
