@@ -4418,11 +4418,11 @@ async function rtDeOne(c){var P=rtClPts(c);if(P.length<2)return null;var b=P[P.l
   for(var z=0;z<r.c.length&&d<1500;z++){var dx=z?rtHav(r.c[z-1],r.c[z]):0;d+=dx;n++;if(rsHit(S,r.c[z]))h++;else{dd+=dx;var s2=String(r.sc||'')[z],t2=String(r.tk||'')[z];if(s2==='g'||s2==='u'||t2==='x')g+=dx}}
   if(n&&h/n>.6)continue;if(dd>0&&g/dd>.3){grav=true;continue}return 0}
  return any||grav?(grav?2:1):1}
-async function rtDeRun(){if(RTDE.on||!RT.lib||!(window.WU_ROUTE_ON&&WU_ROUTE_ON()))return;var lib=RT.lib,h=rtHome0()||rtHome();if(!h)return;RTDE.on=true;var n=0;
- try{while(RT.lib===lib){while(RTM.on||RTRS.on||RTGP.on)await rtSlp(5000);var L=(lib.climbs||[]).concat(RT.pref.mcl||[]).filter(function(c){return c.se==null&&!c.mg&&!c.gp&&rtClOk(c)});if(!L.length)break;
+async function rtDeRun(){if(RTDE.on||!RT.lib||!(window.WU_ROUTE_ON&&WU_ROUTE_ON()))return;var lib=RT.lib,h=rtHome0()||rtHome();if(!h)return;RTDE.on=true;var n=0,t0=Date.now(),more=false;
+ try{while(RT.lib===lib){while(RTM.on||RTRS.on||RTGP.on)await rtSlp(5000);if(Date.now()-t0>300000){more=true;break}var L=(lib.climbs||[]).concat(RT.pref.mcl||[]).filter(function(c){return c.se==null&&!c.mg&&!c.gp&&rtClOk(c)});if(!L.length)break;
    L.sort(function(a,b){return rtHav(h,a.b)-rtHav(h,b.b)});var c=L[0];try{var v=await rtDeOne(c);c.se=v==null?1:v}catch(e){c.se=null;await rtSlp(10000);if(++n>5)break;continue}n=0;
    RTDE.cnt=(RTDE.cnt||0)+1;if(RTDE.cnt%20===0)await rtLibSave()}}
- finally{RTDE.on=false;await rtLibSave(true);if(RT.pref.mcl&&RT.pref.mcl.some(function(c){return c.se!=null}))rtPrefSave();if(RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('list','det')}}
+ finally{RTDE.on=false;if(more)setTimeout(function(){rtBg('de')},1000);await rtLibSave(true);if(RT.pref.mcl&&RT.pref.mcl.some(function(c){return c.se!=null}))rtPrefSave();if(RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('list','det')}}
 window.WU_RTDE=function(c){return rtDeOne(c)};window.WU_RTCLEAN=function(l){return rtLibClean(l)};window.WU_RTSTORE=function(){return{html:rtStoreHtml(),ls:rtLsUse()}};
 /* v73: Gesamtanstiege. Abschnitte, die nur durch ein Zwischenstück von höchstens 5 km mit höchstens 100 Hm bergab getrennt sind
    (oder direkt aneinander anschließen bzw. sich überlappen), werden zu einem Gesamtanstieg zusammengefasst (c.sec = Abschnitte, Abschnitt c.gp = Gesamtanstieg).
@@ -4437,16 +4437,16 @@ function rtGpDirect(PA,PB){var sB=PB[0];if(rtHav(PA[PA.length-1],sB)<150)return{
 function rtGpConnOk(r,PA,PB){var c=r.c,L=0,dn=0,g=0,sc=String(r.sc||''),KA=new Set(),KB=new Set(),hA=0,hB=0,n=0;rsWalk(PA.map(function(q){return[q[0],q[1]]}),function(q){KA.add(rsKey(q))});rsWalk(PB.map(function(q){return[q[0],q[1]]}),function(q){KB.add(rsKey(q))});
  var T=rtGpLen(c);for(var i=1;i<c.length;i++){var dx=rtHav(c[i-1],c[i]);L+=dx;var dh=(c[i][2]||0)-(c[i-1][2]||0);if(dh<0)dn-=dh;if(sc[i]==='g'||sc[i]==='u')g+=dx;if(L>150&&L<T-150){n++;if(rsHit(KA,c[i]))hA++;if(rsHit(KB,c[i]))hB++}}
  if(L>5000||dn>100)return null;if(n>3&&(hA/n>.4||hB/n>.4))return null;return{L:L,g:g}}
-async function rtGpRun(){if(RTGP.on||!RT.lib||!(window.WU_ROUTE_ON&&WU_ROUTE_ON()))return;var lib=RT.lib;RTGP.on=true;var ch=false;
+async function rtGpRun(){if(RTGP.on||!RT.lib||!(window.WU_ROUTE_ON&&WU_ROUTE_ON()))return;var lib=RT.lib;RTGP.on=true;RTGP.t0=Date.now();RTGP.more=false;var ch=false;
  try{while(RTM.on||RTRS.on)await rtSlp(5000);if(RT.lib!==lib)return;var C=rtGpCand(),P={},gk=lib.gk=lib.gk||{};C.forEach(function(c){P[c.id]=rtGpP(c)});
   /* Kandidaten je Abschnitt: B beginnt höchstens 5 km nach dem Ende von A, höchstens 100 Hm tiefer, und endet mindestens 30 Hm höher */
   var succ={},calls=0;
-  for(var i=0;i<C.length;i++){if(RT.lib!==lib)return;var A=C[i],PA=P[A.id],tA=PA[PA.length-1],cand=[];
+  for(var i=0;i<C.length;i++){if(RT.lib!==lib)return;var A=C[i],PA=P[A.id],tA=PA[PA.length-1],cand=[],over=Date.now()-RTGP.t0>300000;
    for(var j=0;j<C.length;j++){if(i===j)continue;var B=C[j],PB=P[B.id],sB=PB[0];if(Math.abs(tA[0]-sB[0])>.05||Math.abs(tA[1]-sB[1])>.07)continue;var d=rtHav(tA,sB);if(d>5000)continue;
     if(PB[PB.length-1][2]<tA[2]+30||sB[2]<tA[2]-100)continue;if(rtHav(PB[PB.length-1],PA[0])<rtHav(tA,PA[0]))continue;cand.push({B:B,d:d,rd:A.rd&&A.rd===B.rd?0:1})}
    cand.sort(function(x,y){return x.rd-y.rd||x.d-y.d});
    for(var k=0;k<cand.length;k++){var B2=cand[k].B,PB2=P[B2.id],dj=rtGpDirect(PA,PB2);if(dj){succ[A.id]={B:B2,k:dj.k,c:[],d:cand[k].d,g:0};break}
-    var key=A.id+'>'+B2.id;if(gk[key]===undefined){if(cand[k].d<150)continue;RTGP.st='Abschnitte zusammenfassen: '+(i+1)+' von '+C.length;rtMqShow();var r=null;try{r=await rtMqRoute([[tA[0],tA[1]],[PB2[0][0],PB2[0][1]]])}catch(e){r=undefined}calls++;
+    var key=A.id+'>'+B2.id;if(gk[key]===undefined){if(cand[k].d<150)continue;if(over){RTGP.more=true;continue}RTGP.st='Abschnitte zusammenfassen: '+(i+1)+' von '+C.length;rtMqShow();var r=null;try{r=await rtMqRoute([[tA[0],tA[1]],[PB2[0][0],PB2[0][1]]])}catch(e){r=undefined}calls++;
      if(r===undefined)continue;var ok=r?rtGpConnOk(r,PA,PB2):null;gk[key]=ok?{p:rtEnc(r.c),g:Math.round(ok.g)}:0;ch=true;if(calls%25===0){delete lib._set;await rtLibSave()}}
     var v=gk[key];if(v){succ[A.id]={B:B2,k:PA.length-1,c:rtDec(v.p),d:cand[k].d,g:v.g||0};break}}}
   /* jeder Abschnitt hat höchstens einen Vorgänger: der nächstgelegene gewinnt */
@@ -4454,7 +4454,7 @@ async function rtGpRun(){if(RTGP.on||!RT.lib||!(window.WU_ROUTE_ON&&WU_ROUTE_ON(
   var byId={};C.forEach(function(c){byId[c.id]=c});var chains=[];
   C.forEach(function(c){if(pred[c.id]||!succ[c.id])return;var L=[c],seen={};seen[c.id]=1;var cur=c;while(succ[cur.id]&&!seen[succ[cur.id].B.id]){var nx=succ[cur.id].B;seen[nx.id]=1;L.push(nx);cur=nx}if(L.length>1)chains.push(L)});
   ch=rtGpApply(chains,succ,P)||ch}
- finally{RTGP.on=false;RTGP.st='';if(ch){delete RT.lib._set;await rtLibSave(true);rtPrefSave()}rtMqShow();if(ch&&RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('all','keep');rtBg('nm','de')}}
+ finally{RTGP.on=false;RTGP.st='';if(RTGP.more)setTimeout(function(){rtBg('gp')},1000);if(ch){delete RT.lib._set;await rtLibSave(true);rtPrefSave()}rtMqShow();if(ch&&RTV.tab==='anst'&&document.body.getAttribute('data-tab')==='routen')rtAnUpd('all','keep');rtBg('nm','de')}}
 /* Gesamtanstiege aus den Ketten bauen, bestehende fortschreiben, aufgelöste stilllegen */
 function rtGpApply(chains,succ,P){var lib=RT.lib,ch=false,T0=lib.climbs.filter(function(c){return c.sec}),used={};
  chains.forEach(function(L){var pts=[];for(var i=0;i<L.length;i++){var Pi=P[L[i].id],s=i?0:0,e=Pi.length-1;if(i<L.length-1&&succ[L[i].id])e=succ[L[i].id].k;var part=Pi.slice(s,e+1);if(pts.length&&rtHav(pts[pts.length-1],part[0])<5)part=part.slice(1);pts=pts.concat(part);
@@ -4495,7 +4495,7 @@ function rtTo(p,ms){var t;return Promise.race([p,new Promise(function(_,rej){t=s
 var RTBG={q:{},on:false,cur:''},RTBGO=['map','nm','sf','road','gp','de'];
 function rtBgF(n){return({map:rtMapScan,nm:rtNmRun,sf:rtSfRun,road:rtRoadScan,gp:rtGpRun,de:rtDeRun})[n]}
 function rtBg(){for(var i=0;i<arguments.length;i++)if(RTBGO.indexOf(arguments[i])>=0)RTBG.q[arguments[i]]=1;if(!RTBG.on)rtBgRun().catch(function(){})}
-async function rtBgRun(){if(RTBG.on)return;RTBG.on=true;try{for(;;){var W=RTBGO.filter(function(k){return RTBG.q[k]}),n=W.length>1&&W[0]===RTBG.last?W[1]:W[0];if(!n)break;delete RTBG.q[n];RTBG.cur=RTBG.last=n;try{await rtBgF(n)()}catch(e){try{logErr('Routen','Hintergrund: '+n,e)}catch(x){}}await rtSlp(300)}}finally{RTBG.on=false;RTBG.cur=''}}
+async function rtBgRun(){if(RTBG.on)return;RTBG.on=true;try{for(;;){var W=RTBGO.filter(function(k){return RTBG.q[k]}),lr=RTBG.lr=RTBG.lr||{},n=W.slice().sort(function(a,b){return(lr[a]||0)-(lr[b]||0)||RTBGO.indexOf(a)-RTBGO.indexOf(b)})[0];if(!n)break;delete RTBG.q[n];RTBG.cur=RTBG.last=n;lr[n]=Date.now();try{await rtBgF(n)()}catch(e){try{logErr('Routen','Hintergrund: '+n,e)}catch(x){}}await rtSlp(300)}}finally{RTBG.on=false;RTBG.cur=''}}
 window.WU_RTTO=rtTo;window.WU_RTBG=function(){return{on:RTBG.on,cur:RTBG.cur,q:Object.keys(RTBG.q)}};
 /* Kontext für den Coach */
 function coCtx(){var t=tod(),X=window.ACT||[],n=S?S.ct.length:0,ph=phaseOf(t),bw=bodyAt(t),kg=bw?bw.kg:W;
