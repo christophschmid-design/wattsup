@@ -197,7 +197,7 @@ async function runtimeCheck() {
     location.hash = '#routen'; await new Promise((r) => setTimeout(r, 300));
     WU_RTMOD('anst'); await new Promise((r) => setTimeout(r, 900));
     o.anst = !!document.getElementById('rt-amap') && !!document.querySelector('.rtan') && document.querySelectorAll('.rtan-r').length > 0;
-    { const r0 = document.querySelector('.rtan-r'); if (r0) { r0.click(); await new Promise((r) => setTimeout(r, 300)); } o.det = WU_RTAN().det && /Höhenmeter/.test(document.getElementById('rt-adet').textContent); }
+    { const r0 = document.querySelector('.rtan-r'); if (r0) { r0.click(); await new Promise((r) => setTimeout(r, 300)); } o.det = WU_RTAN().det && / Hm/.test(document.getElementById('rt-adet').textContent); }
     o.pop = WU_RT.lib.climbs.map((c) => (WU_RTPOP(c.id) || '').length > 200).join(',');
     const so = document.querySelector('[data-anf="g"]'); if (so) { so.value = '7'; so.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((r) => setTimeout(r, 500)); }
     o.filt = ((document.getElementById('rt-ancnt') || {}).textContent || '').match(/\d+ von \d+ Anstiegen/) ? document.getElementById('rt-ancnt').textContent : 'fehlt';
@@ -355,6 +355,7 @@ async function runtimeCheck() {
       const idle = async () => { for (let i = 0; i < 200; i++) { await new Promise((r) => setTimeout(r, 100)); const y = WU_BK(); if (!y.busy && y.key && WU_RT.res[y.key] && WU_RT.res[y.key].f.rnd.length === y.f.rnd.length && (WU_RT.res[y.key].f.end || '') === (y.f.end || '')) return; } };
       WU_BKPT(47.80, 13.30); await idle(); WU_BKPT(47.72, 13.25); await idle(); WU_BKADD('sC'); await idle(); WU_BKPT(47.80, 13.20); await idle(); WU_RTR(); await new Promise((r) => setTimeout(r, 2000)); });
     await pg.screenshot({ path: process.env.BKSHOT + '/draw-' + n + '.png' });
+    await pg.evaluate(async () => { WU_RTV.mod.anst = 1; WU_RTV.cs = 'sC'; WU_RTR(); await new Promise((r) => setTimeout(r, 1500)); }); await pg.screenshot({ path: process.env.BKSHOT + '/det-' + n + '.png' });
     await pg.evaluate(() => { const x = WU_BK(); if (x.key) delete WU_RT.res[x.key]; WU_RTV.bkm = 'a'; WU_RT.lib.climbs = WU_RT.lib.climbs.filter((c) => !/^s[AC]$/.test(c.id)); }); } }
   { const rd = await pg.evaluate(async () => { const ch = WU_RTCHAINS([{ type: 'way', tags: { ref: 'L108' }, geometry: [{ lat: 47.80, lon: 13.06 }, { lat: 47.81, lon: 13.07 }] }, { type: 'way', tags: { ref: 'L108' }, geometry: [{ lat: 47.82, lon: 13.08 }, { lat: 47.81, lon: 13.07 }] }, { type: 'way', tags: { name: 'X', surface: 'gravel' }, geometry: [{ lat: 47.8, lon: 13.0 }, { lat: 47.82, lon: 13.0 }] }]);
     await WU_RTROADS(); for (let k = 0; k < 40 && !(WU_RT.lib.rq && WU_RT.lib.rq.t.filter((t) => t.done).length > 5); k++) await new Promise((r) => setTimeout(r, 1000));
