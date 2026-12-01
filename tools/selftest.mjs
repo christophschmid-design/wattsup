@@ -313,7 +313,7 @@ async function runtimeCheck() {
       WU_RTMOD('prof', 1); WU_RTV.mt = 'prof'; WU_RTV.shh = 2; WU_RTMOD('prof', 1); await new Promise((r) => setTimeout(r, 200)); o.bkprofDbg = [document.body.getAttribute('data-tab'), document.querySelectorAll('.bk-band').length, document.querySelectorAll('.bk-turn').length, !!document.querySelector('.bk-blk')].join('|'); o.bkprof = document.querySelectorAll('.bk-band[data-bkdrop]').length === 2 && !!document.querySelector('.bk-blk') && document.querySelectorAll('.bk-turn').length >= 2;
       { const pc = WU_PFCUR(0.5); o.pfcur = !!pc && pc.cur && pc.map && / km · \d+ m$/.test(pc.tx || ''); o.pfcurDbg = JSON.stringify(pc); }
       { const rc = document.querySelector('.pfs rect[data-rthl]'); o.strips = !!rc; if (rc) { rc.dispatchEvent(new MouseEvent('click', { bubbles: true })); await new Promise((r) => setTimeout(r, 300)); o.strips = !!WU_RTV.hl; WU_RTV.hl = null; } }
-      WU_RTV.ivc.on = 40; o.bkshort = WU_BKIV('tC') === false; WU_RTV.ivc.on = 2;
+      WU_RTV.ivc.on = 40; o.bkshort = WU_BKIV('tC') === false; WU_RTV.ivc.on = 2; { const ok = WU_BKIV('tC'), y = WU_BK(); o.bkmulti = ok !== false && y.f.ivs.length === 2 && y.f.ivs.some((b) => b.c === 'tA') && y.f.ivs.some((b) => b.c === 'tC'); o.bkmultiDbg = JSON.stringify([ok, y.f.ivs]); }
       WU_BKADD('tC'); delete WU_RT.res[x.key]; WU_RTV.pm = 'new'; WU_RTV.bkd = null;
       /* Etappe 3: Zeichnen, schließen/enden, Zurück, Wieder fahren (Punkte), Meine Runden abgleichen */
       const home = WU_RTST.home(), dd = (p, q) => Math.hypot((p[0] - q[0]) * 111320, (p[1] - q[1]) * 74500);
@@ -340,7 +340,7 @@ async function runtimeCheck() {
     WU_RTLM(L1, R1); o.lm = Object.keys(L1.seen).length === 2 && L1.climbs.length === 2 && L1.climbs[0].n === 3 && L1.climbs[0].name === 'Gaisberg';
     return o;
   });
-  if (!v64.h2 || v64.bar !== 2 || !v64.back || !v64.part || !v64.ask || !v64.notC || !v64.stash || !v64.lm || !v64.pm || !v64.rnd || !v64.ord || !v64.bel || !v64.vis || !v64.bk1 || !v64.bk2 || !v64.bkiv0 || !v64.bkiv || !v64.bkprof || !v64.bkshort || !v64.pfcur || !v64.dr1 || !v64.dr2 || !v64.dr3 || !v64.dr4 || !v64.mr1 || !v64.mr2 || !v64.mr3 || !v64.wps || !v64.why || !v64.strips || !v64.efm || !v64.efh) fail('Startort/Zusammenlegen: ' + JSON.stringify(v64)); else console.log('✓ Startort/Zusammenlegen: ' + JSON.stringify(v64));
+  if (!v64.h2 || v64.bar !== 2 || !v64.back || !v64.part || !v64.ask || !v64.notC || !v64.stash || !v64.lm || !v64.pm || !v64.rnd || !v64.ord || !v64.bel || !v64.vis || !v64.bk1 || !v64.bk2 || !v64.bkmulti || !v64.bkiv0 || !v64.bkiv || !v64.bkprof || !v64.bkshort || !v64.pfcur || !v64.dr1 || !v64.dr2 || !v64.dr3 || !v64.dr4 || !v64.mr1 || !v64.mr2 || !v64.mr3 || !v64.wps || !v64.why || !v64.strips || !v64.efm || !v64.efh) fail('Startort/Zusammenlegen: ' + JSON.stringify(v64)); else console.log('✓ Startort/Zusammenlegen: ' + JSON.stringify(v64));
   if (process.env.BKSHOT) { for (const [w, h, n] of [[1280, 800, 'tab'], [390, 844, 'tel']]) { await pg.setViewportSize({ width: w, height: h });
     await pg.evaluate(async () => { const line = (a0, a1) => { const p = []; for (let la = a0; la <= a1 + 1e-9; la += 0.00045) p.push([la, 13.25, 500 + (la - a0) * 111320 * 0.06]); return p; };
       const mk = (id, a0, a1, nm) => { const p = line(a0, a1); return { id, a: [p[0][0], p[0][1]], b: [p[p.length - 1][0], p[p.length - 1][1]], via: [], km: (a1 - a0) * 111.32, hm: Math.round((a1 - a0) * 111320 * 0.06), g: 0.06, own: 1, n: 2, name: nm, pl: WU_RTENC(p) }; };
