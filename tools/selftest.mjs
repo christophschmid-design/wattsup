@@ -158,6 +158,8 @@ async function runtimeCheck() {
     await WU_RTLIB(); await WU_RTCALC(d); await WU_RTCALC(d2);
     return { a: (WU_RT.res[d] && WU_RT.res[d].R.length) || 0, b: (WU_RT.res[d2] && WU_RT.res[d2].R.length) || 0, zw: (WU_RT.res[d] && WU_RT.res[d].zw) || [] };
   });
+  { const sg = await pg.evaluate(async () => { const d = '2026-11-18', s1 = WU_RTSIG(d); WU_RT.pref.mr = Object.assign({}, WU_RT.pref.mr, { 'f:x': { t: 1, x: 1 } }); WU_RT.pref.ts = Date.now(); const s2 = WU_RTSIG(d); delete WU_RT.pref.mr['f:x']; const h0 = WU_RTQ().hit || 0, t0 = Date.now(); await WU_RTCALC(d); return [s1 === s2, (WU_RTQ().hit || 0) - h0, Date.now() - t0]; });
+    if (!sg[0] || !(sg[1] > 0)) fail('Routen: unnötige Neuberechnung / Zwischenspeicher ' + JSON.stringify(sg)); else console.log('✓ Routen: Touren-Speichern rechnet nichts neu, Neuberechnung aus Zwischenspeicher (' + sg[1] + ' Treffer, ' + sg[2] + ' ms)'); }
   if (!rt.a || !rt.b) fail('Routen: zu wenige Vorschläge (' + JSON.stringify(rt) + ')'); else console.log('✓ Routen: ' + rt.a + ' + ' + rt.b + ' Vorschläge, Zwift-Hinweis: ' + rt.zw.join(', '));
   const io = await pg.evaluate(() => { const d = '2026-11-19'; WU_IOSET(d, 'od'); const a = WU_PMGET(d)[2]; WU_IOSET(d, 'zw'); return [a, WU_PMGET(d)[2]]; });
   if (!/Ausfahrt draußen/.test(io[0]) || /draußen/.test(io[1])) fail('Schalter Zwift/Draußen: ' + JSON.stringify(io)); else console.log('✓ Schalter Zwift/Draußen: ' + io[0]);
