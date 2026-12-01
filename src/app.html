@@ -1003,6 +1003,17 @@ details.ftpx{border:1px solid var(--ln);border-radius:14px;padding:8px 12px;marg
 .whyd>summary{list-style:none;cursor:pointer}.whyd>summary::-webkit-details-marker{display:none}.whyd .wch{margin-left:6px;color:var(--mu);transition:transform .15s}.whyd[open] .wch{transform:rotate(180deg)}.whyx{margin:2px 0 8px 46px;font-size:.8rem}.whyx table{width:100%;border-collapse:collapse}.whyx th{font-size:.68rem;color:var(--mu);text-align:left;font-weight:600;padding:2px 4px}.whyx td{padding:4px;border-top:1px solid var(--ln)}.whyx td:nth-child(n+2),.whyx th:nth-child(n+2){text-align:right;white-space:nowrap}.whyx tr[data-k]{cursor:pointer}.whyx td.hi{color:var(--warn);font-weight:700}.whyx p{font-size:.72rem;margin:4px 0 0}
 .rt2-b:has(.pfst){height:auto;max-height:320px}.pfst{margin-top:4px}.pfs{display:flex;align-items:center;gap:6px}.pfs-l{flex:none;width:40px;font-size:.62rem;color:var(--mu);font-weight:700}.pfs-b{flex:1;height:8px;border-radius:3px;overflow:hidden;cursor:pointer}.pfs-b rect{cursor:pointer}.pfs-g{display:flex;flex-wrap:wrap;gap:0 2px;margin:1px 0 3px 46px;font-size:.66rem}
 .efd{margin:4px 0;font-size:.78rem}.efd>summary{list-style:none;cursor:pointer;padding:5px 8px;border-radius:9px;background:var(--bg2)}.efd>summary::-webkit-details-marker{display:none}.efd .wch{color:var(--mu)}.efd[open] .wch{display:inline-block;transform:rotate(180deg)}.efc{width:100%;height:46px;margin:4px 0}.eft{width:100%;border-collapse:collapse;font-size:.74rem}.eft th{font-size:.64rem;color:var(--mu);text-align:right;font-weight:600;padding:2px 4px}.eft th:first-child,.eft td:first-child{text-align:left}.eft td{text-align:right;padding:3px 4px;border-top:1px solid var(--ln)}.eft tr[data-k]{cursor:pointer}.eft tr.best td{font-weight:700}.ivpl{font-size:.82rem;padding:8px 10px;border-radius:10px;background:var(--bg2);margin:6px 0}
+/* Check: größere Tipp-Flächen (sichtbar nur wenig größer, Trefferfläche per unsichtbarem Rand) */
+.rtchip{min-height:30px;display:inline-flex;align-items:center}
+.rtsts button,.ioseg button,.icr button{min-height:32px}
+.pl-ok,.cxb,.lnk,.ib{position:relative}
+.pl-ok::after,.cxb::after,.lnk::after{content:'';position:absolute;inset:-9px -4px}
+.ib::after{content:'';position:absolute;inset:-6px}
+a[href*="strava.com"]{position:relative}a[href*="strava.com"]::after{content:'';position:absolute;inset:-9px -4px}
+#wt-kg{min-height:36px}
+.rt2-mv::after{content:'';position:absolute;left:-12px;right:-12px;top:0;bottom:-10px}
+.rt2-g{height:32px}.rt2-g::after{top:12px}
+.rt2-sh input[type=checkbox],.rt2-p input[type=checkbox],#co-srv,#cf-mood,#cf-ftps{width:20px;height:20px}
 </style>
 </head>
 <body>
