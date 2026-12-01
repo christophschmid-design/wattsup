@@ -366,6 +366,8 @@ async function runtimeCheck() {
     await WU_RTROADS(); for (let k = 0; k < 40 && !(WU_RT.lib.rq && WU_RT.lib.rq.t.filter((t) => t.done).length > 5); k++) await new Promise((r) => setTimeout(r, 1000));
     const q = WU_RT.lib.rq || { t: [] }; return { ch: ch.length === 1 && ch[0].k === 'L108' && ch[0].p.length === 3, tiles: q.t.length, inner: q.t.filter((t) => t.c === 'all').length, done: q.t.filter((t) => t.done).length }; });
     if (!rd.ch || rd.tiles < 40 || !rd.inner || !rd.done) fail('Straßensuche: ' + JSON.stringify(rd)); else console.log('✓ Straßensuche: ' + JSON.stringify(rd)); }
+  { const zt = await pg.evaluate(() => [WU_ZWOT('Zwift 60 min locker', 'Statt der 30/30 VO2max heute nur locker.'), WU_ZWOT('Zwift 30/30 VO2max', ''), WU_ZWOT('Zwift VO2max', '5×4 min VO2max'), WU_ZWOT('Zwift GLA 60 min', 'Sweet Spot morgen'), WU_SVNAME(19), WU_SVNAME(9)].join('|'));
+    if (zt !== 'ss|iv|iv|ss|Gewichtstraining am Abend|Gewichtstraining am Morgen') fail('Zwift-Workout aus dem Titel: ' + zt); else console.log('✓ Zwift-Workout aus dem Titel: ' + zt); }
   { const nt = await pg.evaluate(() => WU_SRCTEST()); if (!(nt[0] === nt[1] + 1)) fail('Glocke Datenquelle: ' + JSON.stringify(nt)); else console.log('✓ Glocke Datenquelle: ' + JSON.stringify(nt)); }
   /* v62: Anstiege aus der Karte */
   const mp = await pg.evaluate(async () => {

@@ -1047,7 +1047,8 @@
       var stale = (c.ivIds || []).filter(function (id) { return id.slice(3) >= today && ids.indexOf(id) < 0; });
       if (stale.length) await http(IVB + '/events/bulk-delete', { method: 'PUT', headers: ivHdr(), body: JSON.stringify(stale.map(function (id) { return { external_id: id }; })) });
       try { await ivSettings(d, force); } catch (e2) { setCfg({ ivSetMsg: 'Fehler: ' + ((e2 && e2.message) || e2) }); }
-      setCfg({ ivSig: sig, ivIds: ids, ivLast: now(), ivN: ev.length, ivAdjNow: (d.list[0] && d.list[0].date === today && d.list[0].adj) || '', ivErr: '' });
+      var ivH = {}; d.list.forEach(function (x) { ivH[x.date] = ivHash(x); });
+      setCfg({ ivH: ivH, ivSig: sig, ivIds: ids, ivLast: now(), ivN: ev.length, ivAdjNow: (d.list[0] && d.list[0].date === today && d.list[0].adj) || '', ivErr: '' });
       if (force) toast(ev.length ? ev.length + (ev.length === 1 ? ' Zwift-Einheit' : ' Zwift-Einheiten') + ' an intervals.icu übertragen.' : 'Keine Zwift-Einheiten in den nächsten 7 Tagen.' + (stale.length ? ' Alte Einträge entfernt.' : ''));
     } catch (e) {
       var m = e && e.status === 401 || e && e.status === 403 ? 'API-Schlüssel ungültig' : (!CAPN && e && e.code === 'network' ? 'Im Browser blockiert, bitte in der Android-App übertragen' : (e && e.message) || String(e));
@@ -1083,7 +1084,16 @@
   }
   setTimeout(zwFtpBanner, 3000);
   WU.ivSync = ivSync;
-  window.WU_IVSTAT = function (d) { var c = cfg(); if (!c.ivKey || c.ivOn === false) return null; var t0 = new Date(), td = t0.getFullYear() + '-' + ('0' + (t0.getMonth() + 1)).slice(-2) + '-' + ('0' + t0.getDate()).slice(-2); return { ok: (c.ivIds || []).indexOf('wu-' + d) >= 0, adj: d === td ? c.ivAdjNow || '' : '' }; };
+  /* Fingerabdruck einer übertragenen Einheit: Name und Workout */
+  function ivHash(x) { var t = String(x.name) + '|' + String(x.xml), h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h >>> 0); }
+  var ivCur = { t: 0, v: null };
+  function ivNow() { var c = cfg(); if (Date.now() - ivCur.t > 3000) { ivCur = { t: Date.now(), v: window.WU_IV ? window.WU_IV(c.ivAdj !== false) : null }; } return ivCur.v; }
+  window.WU_IVSTAT = function (d) {
+    var c = cfg(); if (!c.ivKey || c.ivOn === false) return null; var t0 = new Date(), td = t0.getFullYear() + '-' + ('0' + (t0.getMonth() + 1)).slice(-2) + '-' + ('0' + t0.getDate()).slice(-2);
+    var ok = (c.ivIds || []).indexOf('wu-' + d) >= 0, same = null;
+    if (c.ivH) { var cur = ivNow(), x = cur && cur.list.filter(function (y) { return y.date === d; })[0]; same = !!(x && c.ivH[d] === ivHash(x)); }
+    return { ok: ok, same: same, adj: d === td ? c.ivAdjNow || '' : '' };
+  };
   /* Stündliches Wetter für die Karte „Wetter und Kleidung“ */
   var HRC = {};
   window.WU_HOURLY = async function (d) {
@@ -1096,6 +1106,26 @@
   };
   setTimeout(function () { ivSync(false); }, 6000);
   setInterval(function () { if (document.visibilityState === 'visible') ivSync(false); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(function () { ivSync(false); }, 1500); });
+  /* Strava aufräumen: Zwift-Fahrten über intervals.icu heißen nur „Zwift - Intervals icu“, ohne Beschreibung.
+     Nur neue Fahrten der letzten 7 Tage, jede höchstens einmal; draußen bleibt der Name von Strava. */
+  var svBusy = false;
+  async function svTidy() {
+    if (svBusy || !window.ACT || !lg('wu_strava', null)) return; var c = cfg(); if (c.svTidyOff) return;
+    var done = lg('wu_svtidy', {}) || {}, lim = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    var todo = window.ACT.filter(function (a) { return a.sp === 'VirtualRide' && a.day >= lim && !done[a.id] && /^Zwift - Intervals icu\b/.test(a.name || ''); });
+    if (!todo.length) return; svBusy = true;
+    try {
+      var tk = await stToken();
+      for (var i = 0; i < todo.length && i < 5; i++) {
+        var a = todo[i];
+        try { await http(SV + '/api/v3/activities/' + a.id, { method: 'PUT', headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/x-www-form-urlencoded' }, body: qs({ name: 'Zwift - Intervals icu', description: '' }) }); a.name = 'Zwift - Intervals icu'; done[a.id] = 1; }
+        catch (e) { if (e && (e.status === 401 || e.status === 403)) { setCfg({ svTidyOff: 1, svTidyErr: 'Strava-Berechtigung zum Ändern fehlt' }); break; } if (e && e.status === 404) done[a.id] = 1; }
+      }
+    } catch (e) { } finally { ls('wu_svtidy', done); svBusy = false; }
+  }
+  setTimeout(svTidy, 20000); setInterval(function () { if (document.visibilityState === 'visible') svTidy(); }, 300000);
+  window.WU_SVTIDY = svTidy;
   try { localStorage.removeItem('ski1'); } catch (e) { }
 
   /* Sprung aus einer Benachrichtigung direkt in den passenden Dialog */
