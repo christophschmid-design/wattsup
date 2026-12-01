@@ -852,7 +852,7 @@
     }
     if (nOn('nPlan')) {
       var s = new Date(); s.setDate(s.getDate() + ((7 - s.getDay()) % 7)); s.setHours(19, 0, 0, 0); if (s.getTime() <= nowT) s.setDate(s.getDate() + 7);
-      list.push({ id: 200, title: 'Wochenplanung', body: 'Tippen, um die nächste Woche mit Claude zu planen.', schedule: { at: s, allowWhileIdle: true }, extra: { k: 'plan' }, smallIcon: 'ic_stat_wattsup' });
+      list.push({ id: 200, title: st.wkRev ? 'Wochenrückblick und Planung' : 'Wochenplanung', body: st.wkRev ? String(st.wkRev).slice(0, 150) + '. Tippen, um die nächste Woche zu planen.' : 'Tippen, um die nächste Woche mit Claude zu planen.', schedule: { at: s, allowWhileIdle: true }, extra: { k: 'plan' }, smallIcon: 'ic_stat_wattsup' });
     }
     if (nOn('nWeigh')) {
       var f = new Date(); f.setDate(f.getDate() + ((5 - f.getDay() + 7) % 7)); f.setHours(7, 0, 0, 0);

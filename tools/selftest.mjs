@@ -176,7 +176,7 @@ async function runtimeCheck() {
     const b = document.querySelector('.rtth[data-rts="1"]'); if (b) b.click(); await w(800);
     o.sel = !!document.querySelector('.rtth.on[data-rts="1"]');
     if (fk) { await WU_RTEDIT(fk, [[47.85, 13.1], [47.83, 13.15]], null); o.own = !!(WU_RT.res[fk].R[3] && WU_RT.res[fk].R[3].ed); }
-    const sk = WU_SAVE('new', 'Erste Tour'); o.save = !!sk && WU_RT.res[sk].sv === 1 && WU_DRAFT().dm.dirty === 0 && WU_DRAFT().tours.length === 1;
+    const sk = WU_SAVE('new', 'Erste Tour'); o.save = !!sk && WU_RT.res[sk].sv === 1 && WU_DRAFT().dm.dirty === 0 && WU_DRAFT().tours.length === 1; { const d = '2026-11-18'; if (!WU_PMGET(d) || !/Rennrad/.test(WU_PMGET(d)[2] || '')) WU_RTT('47.81000,13.04000', d, [d, 70, 'Rennrad Schwelle 3×12 min', '3×12 min bei 95 % FTP']); const h0 = WU_RTHTML(d), ok = WU_RTATT(sk, d), h1 = WU_RTHTML(d); o.att = /data-rttatt/.test(h0) && ok && /Tour: Erste Tour/.test(h1) && /data-rtdetach/.test(h1); o.attDbg = [/data-rttatt/.test(h0), ok, h1.slice(0, 160), JSON.stringify(WU_PMGET(d))].join('|'); }
     WU_NEWTOUR(); await w(200); WU_RTMOD('plan'); await w(200); document.getElementById('rtf-ty').value = 'ftp'; document.getElementById('rtf-go').click();
     for (let i = 0; i < 80 && !(dr() && dr().title === 'FTP-Test' && dr().R && dr().R.length); i++) await w(250);
     const ft = dr() && dr().title === 'FTP-Test' ? DK : null; o.ftp = ft ? WU_RT.res[ft].R.length + ':' + WU_RT.res[ft].R.map((x) => x.k).join(',') : 'fehlt ' + WU_RT.err + ' ' + JSON.stringify(Object.keys(WU_RT.res).map((k) => WU_RT.res[k].title));
@@ -208,7 +208,7 @@ async function runtimeCheck() {
     WU_RTMOD('verl'); await new Promise((r) => setTimeout(r, 300)); { const l = document.querySelector('[data-rtlrn]'); if (l) l.click(); } await new Promise((r) => setTimeout(r, 400)); o.lern = !!document.getElementById('rt-lmap') && !!document.querySelector('.rtpw') && /Gemiedene Stellen/.test(document.getElementById('rt-b').textContent); { const x = document.querySelector('[data-rtdlgx]'); if (x) x.click(); }
     return o;
   });
-  if (/false/.test(db.pop || 'false') || db.filt === 'fehlt' || !/climb↩/.test(db.fint || '') || !db.anst || !db.det || !db.chip || !db.ren || !db.del || !db.ftp || db.ftp === 'fehlt' || !db.cmp || !db.map || !db.sel || !db.own || !db.free || !db.verl || !db.lern || !db.dirty || !db.save || db.ask !== true) fail('Routen-Dashboard: ' + JSON.stringify(db)); else console.log('✓ Routen-Dashboard: ' + JSON.stringify(db));
+  if (/false/.test(db.pop || 'false') || db.filt === 'fehlt' || !/climb↩/.test(db.fint || '') || !db.anst || !db.det || !db.chip || !db.ren || !db.del || !db.ftp || db.ftp === 'fehlt' || !db.att || !db.cmp || !db.map || !db.sel || !db.own || !db.free || !db.verl || !db.lern || !db.dirty || !db.save || db.ask !== true) fail('Routen-Dashboard: ' + JSON.stringify(db)); else console.log('✓ Routen-Dashboard: ' + JSON.stringify(db));
   await look('Routen-Dashboard');
   { const hm = await pg.evaluate(async () => { location.hash = '#routen'; await new Promise((r) => setTimeout(r, 300)); WU_RTV.mod = {}; WU_RTV.tab = 'anst'; WU_RTR(); await new Promise((r) => setTimeout(r, 1200));
       const i0 = document.querySelector('[data-anf="hm0"]'); if (!i0) return { ok: false, why: 'kein Schieber' }; const all = WU_RTFILT().l.length; i0.value = 288; i0.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((r) => setTimeout(r, 700));
@@ -368,6 +368,8 @@ async function runtimeCheck() {
     await WU_RTROADS(); for (let k = 0; k < 40 && !(WU_RT.lib.rq && WU_RT.lib.rq.t.filter((t) => t.done).length > 5); k++) await new Promise((r) => setTimeout(r, 1000));
     const q = WU_RT.lib.rq || { t: [] }; return { ch: ch.length === 1 && ch[0].k === 'L108' && ch[0].p.length === 3, tiles: q.t.length, inner: q.t.filter((t) => t.c === 'all').length, done: q.t.filter((t) => t.done).length }; });
     if (!rd.ch || rd.tiles < 40 || !rd.inner || !rd.done) fail('Straßensuche: ' + JSON.stringify(rd)); else console.log('✓ Straßensuche: ' + JSON.stringify(rd)); }
+  { const bc = await pg.evaluate(async () => { const f = (n) => { const x = new Date(); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10); }; await WU_WT([[f(50), 76, 21], [f(30), 75.4, 20.2], [f(9), 74.8, 19.5]]); const P = WU_BODYC(), r = WU_WKREV(); return [P ? P.length : 0, typeof r.pl === 'number', !!document.querySelector('.bcp') || 'n']; });
+    if (!(bc[0] >= 3) || !bc[1]) fail('Körper-Verlauf/Wochenrückblick: ' + JSON.stringify(bc)); else console.log('✓ Körper-Verlauf (' + bc[0] + ' Punkte) und Wochenrückblick'); }
   { const zt = await pg.evaluate(() => [WU_ZWOT('Zwift 60 min locker', 'Statt der 30/30 VO2max heute nur locker.'), WU_ZWOT('Zwift 30/30 VO2max', ''), WU_ZWOT('Zwift VO2max', '5×4 min VO2max'), WU_ZWOT('Zwift GLA 60 min', 'Sweet Spot morgen'), WU_SVNAME(19), WU_SVNAME(9)].join('|'));
     if (zt !== 'ss|iv|iv|ss|Gewichtstraining am Abend|Gewichtstraining am Morgen') fail('Zwift-Workout aus dem Titel: ' + zt); else console.log('✓ Zwift-Workout aus dem Titel: ' + zt); }
   { const nt = await pg.evaluate(() => WU_SRCTEST()); if (!(nt[0] === nt[1] + 1)) fail('Glocke Datenquelle: ' + JSON.stringify(nt)); else console.log('✓ Glocke Datenquelle: ' + JSON.stringify(nt)); }
@@ -398,6 +400,17 @@ async function runtimeCheck() {
   if (process.env.ELOGOUT) { const el = await pg.evaluate(() => (window.ELOG || []).map((x) => x.src + ': ' + x.act + ' | ' + (x.msg || ''))); console.log('ELOG ' + el.length + '\n' + el.join('\n')); }
   if (errs.length) for (const e of [...new Set(errs)].slice(0, 5)) fail('Skriptfehler: ' + e.slice(0, 200));
   if (process.env.SHOTS) { await pg.setViewportSize({ width: 390, height: 844 }); for (const [h, f, k] of [['weg', 'saison'], ['saison', 'phasen'], ['analyse', 'f_leist', 'leist'], ['analyse', 'f_trn', 'trn'], ['analyse', 'f_koerp', 'koerp'], ['analyse', 'f_abz', 'abz'], ['einheiten', 'f_einh']]) { await pg.evaluate(([h, k]) => { location.hash = '#' + h; if (k) { const b = document.querySelector('#analyse [data-atop="' + k + '"]'); if (b) b.click(); } }, [h, k]); await pg.waitForTimeout(900); await pg.evaluate(() => window.scrollTo(0, 0)); await pg.screenshot({ path: process.env.SHOTS + '/' + f + '.png' }); } for (const k of ['rb1', 'rb2']) { await pg.setViewportSize({ width: 390, height: 3400 }); await pg.evaluate((k) => window.WU_OPEN(k), k); await pg.waitForTimeout(1000); await pg.evaluate(() => document.querySelectorAll('#sh details').forEach((d) => d.open = true)); await pg.waitForTimeout(300); await pg.screenshot({ path: process.env.SHOTS + '/' + k + '.png' }); await pg.evaluate(() => document.getElementById('shx').click()); } }
+  if (process.env.QSHOT) {
+    await pg.setViewportSize({ width: 390, height: 844 });
+    await pg.evaluate(() => { location.hash = '#analyse'; }); await pg.waitForTimeout(1200);
+    await pg.evaluate(() => { const b = document.querySelector('[data-atop="koerp"]'); if (b) b.click(); }); await pg.waitForTimeout(1200);
+    await pg.evaluate(() => { const e = document.querySelector('.bcp'); if (e) e.scrollIntoView(); }); await pg.waitForTimeout(400);
+    await pg.screenshot({ path: process.env.QSHOT + '/koerp.png' });
+    await pg.evaluate(() => { location.hash = '#plan'; }); await pg.waitForTimeout(1500);
+    await pg.screenshot({ path: process.env.QSHOT + '/woche.png' });
+    await pg.evaluate(() => { document.querySelectorAll('.wu-tmpk').forEach((x) => x.remove()); const s = document.createElement('span'); s.className = 'wu-tmpk'; s.setAttribute('data-k', 'p:' + (() => { const d = new Date('2026-11-21T12:00:00'); return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; })()); document.body.appendChild(s); s.click(); }); await pg.waitForTimeout(1500);
+    await pg.screenshot({ path: process.env.QSHOT + '/tag.png' });
+  }
   if (process.env.SWEEP) { const OUT = process.env.SWEEP, cerr = []; pg.on('console', (m) => { if (m.type() === 'error') cerr.push(m.text().slice(0, 200)); });
     const audit = () => pg.evaluate(() => { const W = innerWidth, H = innerHeight, vis = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && r.bottom > 0 && r.top < H * 3; }, nm = (e) => (e.id ? '#' + e.id : '') + '.' + String(e.className && e.className.baseVal != null ? e.className.baseVal : e.className || '').split(' ').filter(Boolean).slice(0, 2).join('.') + ' "' + (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '"';
       const inScroll = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (/(auto|scroll)/.test(s.overflowX) || p.classList.contains('leaflet-container')) return true; } return false; };
