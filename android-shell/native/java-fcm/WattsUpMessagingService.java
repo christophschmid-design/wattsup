@@ -25,6 +25,10 @@ public class WattsUpMessagingService extends MessagingService {
                 getSharedPreferences(WattsUpWidget.STORE, MODE_PRIVATE).edit().putString("wu_widget_act", o.toString()).apply();
                 WattsUpWidget.refresh(this);
             }
+            if (d != null && "wrated".equals(d.get("k")) && d.get("id") != null) {
+                WattsUpWidget.markDone(this, d.get("id"));
+                WattsUpWidget.refresh(this);
+            }
         } catch (Exception e) { /* Widget bleibt wie es ist */ }
     }
 }

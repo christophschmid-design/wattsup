@@ -110,6 +110,16 @@ public class WattsUpWidget extends AppWidgetProvider {
         write(c, LOCAL, "s", l);
     }
 
+    /** Auf einem anderen Gerät bewertet (stille Push-Nachricht): hier nicht mehr fragen. */
+    static void markDone(Context c, String k) {
+        try {
+            JSONObject l = local(c);
+            l.getJSONObject("rpe").put(k, -1);
+            if (k.matches("\\d+")) l.getJSONObject("rpe").put("p:" + today(), -1);
+            write(c, LOCAL, "s", l);
+        } catch (Exception e) { /* nichts */ }
+    }
+
     static PendingIntent btn(Context c, int req, String q, String k, String n, int v) {
         Intent i = new Intent(c, WattsUpWidget.class);
         i.setAction(TAP);
@@ -165,6 +175,8 @@ public class WattsUpWidget extends AppWidgetProvider {
                 String d = x.optString("day");
                 if (!(t.equals(d) || y.equals(d))) continue;
                 if (x.optString("k").startsWith("p:") && !t.equals(d)) continue;
+                // Geplante Einheit: nicht fragen, wenn heute schon eine Aktivität gemeldet wurde
+                if (x.optString("k").startsWith("p:")) { JSONObject ac0 = read(c, STORE, "wu_widget_act"); if (t.equals(ac0.optString("day")) && ac0.optString("id", "").length() > 0) continue; }
                 if (x.optLong("at", 0) > now) continue;
                 if (done != null && done.has(x.optString("k"))) continue;
                 rq = x;

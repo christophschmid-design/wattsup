@@ -179,6 +179,13 @@ export default {
       if (req.method !== 'POST') return new Response('method', { status: 405, headers: cors });
       const j = await req.json().catch(() => ({}));
       const a = String(j.a || ''), k = String(j.k || 'coach');
+      if (k === 'rated') {
+        /* auf einem Gerät bewertet: Widget am Handy still informieren */
+        const id = String(j.id || '');
+        if (!/^\d+$/.test(a) || !/^(\d+|p:\d{4}-\d{2}-\d{2})$/.test(id)) return new Response('bad', { status: 400, headers: cors });
+        try { await pushData(env, a, { k: 'wrated', id }); return Response.json({ ok: true }, { headers: cors }); }
+        catch (e) { return Response.json({ ok: false, error: e.message }, { status: 500, headers: cors }); }
+      }
       if (!/^\d+$/.test(a) || !/^(coach|plan)$/.test(k)) return new Response('bad', { status: 400, headers: cors });
       try {
         await push(env, a, String(j.t || 'WattsUp').slice(0, 60), String(j.b || '').slice(0, 220), { k });

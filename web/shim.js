@@ -1257,6 +1257,15 @@
     var r = await http(base + '/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: id, t: String(title || '').slice(0, 60), b: String(body || '').slice(0, 220), k: k || 'coach' }) });
     return !!(r && r.ok);
   };
+  /* Bewertung gespeichert: Widget am Handy still informieren (auch wenn auf Tablet oder Surface bewertet) */
+  window.WU_RATED = async function (aid) {
+    try {
+      var base = pushBase(); if (!/^https:\/\//.test(base)) return false;
+      var id = String(cfg().pushTopic || '').split('_')[1]; if (!id) { try { id = String((await athlete()).id); } catch (e) { return false; } }
+      var r = await http(base + '/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: id, k: 'rated', id: String(aid) }) });
+      return !!(r && r.ok);
+    } catch (e) { return false; }
+  };
   /* Stand für den Coach bei geschlossener App an den Worker; Schlüssel aus dem Claude-Schlüssel abgeleitet, damit alle Geräte denselben haben */
   window.WU_SRV = async function (snap) {
     var base = pushBase(), c = cfg(); if (!/^https:\/\//.test(base) || !c.aKey) return false;
