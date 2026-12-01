@@ -173,11 +173,16 @@
     setTimeout(function () { map.invalidateSize(); }, 200);
   };
   /* v58: mehrere Linien (z. B. Anstiegs-Sammlung), antippbar; optional Klick auf die Karte */
+  /* alte Karten (Element aus dem DOM entfernt) abbauen: Observer, Listener, Leaflet */
+  var WMK = [];
+  function wmGc() { WMK = WMK.filter(function (m) { if (document.body.contains(m.box)) return true; try { m.kill(); } catch (e) {} return false; }); }
+  window.WU_MAPGC = function () { wmGc(); return WMK.length; };
   window.WU_MAPLINES = async function (el, lines, opt) {
     if (!el) return; addCss(); opt = opt || {};
     var L; try { L = await loadLeaflet(); } catch (e) { el.innerHTML = '<p class="mu">Karte nicht verfügbar.</p>'; return; }
     var key = pref('lay', 'str');
     el.innerHTML = '<div class="wm"><div class="wm-seg" data-g="lay">' + Object.keys(LAYERS).map(function (k) { return '<button data-v="' + k + '"' + (k === key ? ' class="on"' : '') + '>' + LAYERS[k].n + '</button>'; }).join('') + '</div><div class="wm-box" style="height:' + (opt.h || 320) + 'px"></div>' + (opt.hint ? '<p class="mu" style="font-size:.78rem;margin:4px 0">' + opt.hint + '</p>' : '') + '</div>';
+    if (el._wmKill) { try { el._wmKill(); } catch (e) {} el._wmKill = null; } wmGc();
     var box = el.querySelector('.wm-box'), map = L.map(box, { scrollWheelZoom: true }), tl = null;
     function lay(k) { if (tl) map.removeLayer(tl); var d = LAYERS[k] || LAYERS.str; tl = L.tileLayer(d.u, d.o).addTo(map); }
     lay(key);
@@ -233,6 +238,8 @@
     if (window.ResizeObserver) { var ro = new ResizeObserver(refit); ro.observe(box); }
     if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) refit(); }); io.observe(box); }
     window.addEventListener('resize', refit);
+    var kill = function () { window.removeEventListener('resize', refit); if (ro) ro.disconnect(); if (io) io.disconnect(); map.remove(); };
+    el._wmKill = kill; WMK.push({ box: box, kill: kill });
     map.whenReady(refit); setTimeout(refit, 200); setTimeout(refit, 800); setTimeout(refit, 2000);
     /* v63: Anstieg hervorheben und hinzoomen, ohne die Karte neu aufzubauen */
     var cur = null, ends = null;

@@ -3815,7 +3815,7 @@ function rtIvHtml(R,res){if(!R.iv||!R.iv.length)return'';var c=rtDec(R.pl),d=[0]
 function rtFreeU(f){var u=f.ty==='ftp'?{mn:Math.max(60,f.mn),ty:'int',test:1,on:1200,reps:1,off:600,pw:1.05,key:true,prec:false}:f.ty==='int'?{mn:f.mn,ty:'int',pw:f.pw/100,on:f.on*60,reps:f.reps,off:Math.max(120,f.on*30),key:false,prec:false}:{mn:f.mn,ty:f.ty,pw:f.ty==='tempo'?.8:.65,on:f.ty==='tempo'?1200:0,reps:f.ty==='tempo'?2:0,off:300};if(f.dir!==''&&f.dir!=null)u.dir=Number(f.dir);return u}
 function rtFreeTitle(f){return f.ty==='ftp'?'FTP-Test':(f.ty==='int'?'Intervalle '+f.reps+'×'+f.on+' min':f.ty==='tempo'?'Tempo':'Grundlage')+' '+f.mn+' min'}
 function rtFormVals(){var g=function(id){var e=$(id);return e?e.value:''};return{mn:Math.max(30,Math.min(420,Number(g('rtf-mn'))||120)),ty:g('rtf-ty')||'ga',reps:Math.max(1,Number(g('rtf-reps'))||4),on:Math.max(1,Number(g('rtf-on'))||8),pw:Math.max(70,Math.min(130,Number(g('rtf-pw'))||95)),dir:g('rtf-dir')}}
-async function rtFreeCalc(fIn,keyIn){if(fIn&&fIn.rnd)return rtRoundCalc(fIn,keyIn);var f=fIn||rtFormVals(),home=rtHome();if(!fIn)RTV.ff=f;if(!keyIn){RTV.dm={of:null,dirty:1};rtDmSave();RTV.fitReq='route'}if(!home)return;var u=rtFreeU(f),old=keyIn&&RT.res[keyIn],key=keyIn||RTDK,title=old&&old.tn?old.title:rtFreeTitle(f);RT.cur=key;RTV.f=key;RTV.sel=0;RTV.view=null;rRoutes();
+async function rtFreeCalc(fIn,keyIn){if(fIn&&fIn.rnd)return rtRoundCalc(fIn,keyIn);var f=fIn||rtFormVals(),home=rtHome();if(!fIn)RTV.ff=f;if(!home)return;if(!keyIn){RTV.dm={of:null,dirty:1};rtDmSave();RTV.fitReq='route'}var u=rtFreeU(f),old=keyIn&&RT.res[keyIn],key=keyIn||RTDK,title=old&&old.tn?old.title:rtFreeTitle(f);RT.cur=key;RTV.f=key;RTV.sel=0;RTV.view=null;rRoutes();
  try{if(!RT.lib||RT.lib.v!==3||!(RT.lib.climbs||[]).length)await rtLibBuild();var R=await rtCalcCore(u,home);RT.res[key]={free:1,title:title,tn:old&&old.tn?1:0,f:f,ts:old?old.ts:Date.now(),tr:Date.now(),ty:u.ty,u:u,R:R};RT.err='';rtStore()}catch(e){RT.err=e&&e.message||String(e)}RT.cur=null;rRoutes()};
 /* Neue Seite „Gelernt“ */
 RT.pref.ev=RT.pref.ev||{};
@@ -3863,7 +3863,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(b.hasAttribute('data-rtren')){RTV.ren=g('data-rtren');RTV.menu=null;RTV.ps='touren';rRoutes();setTimeout(function(){var i=$('rt-ren');if(i){i.focus();i.select()}},50);return}
  if(b.hasAttribute('data-rtrenx')){RTV.ren=null;rRoutes();return}
  if(b.hasAttribute('data-rtrens')){var k=g('data-rtrens'),v=(($('rt-ren')||{}).value||'').trim();if(v&&RT.res[k]){RT.res[k].title=v;RT.res[k].tn=1;if(RTV.dm.of===k&&RT.res[RTDK]){RT.res[RTDK].title=v;RT.res[RTDK].tn=1}rtStore()}RTV.ren=null;rRoutes();return}
- if(b.hasAttribute('data-rtre')){var x=RT.res[g('data-rtre')];RTV.pm='f';RTV.f=g('data-rtre');if(x&&x.f)rtFreeCalc(x.f,g('data-rtre'));return}
+ if(b.hasAttribute('data-rtre')){var rk=g('data-rtre'),x=RT.res[rk];if(!x||!x.f)return;if(x.sv){var xf=x.f;rtOpenTour(rk);if(xf.bk)rtBkSet(xf);else{RTV.dm.dirty=1;rtDmSave();rtFreeCalc(xf,RTDK)}return}RTV.pm='f';RTV.f=rk;rtFreeCalc(x.f,rk);return}
  if(b.hasAttribute('data-rtld')){var y=RT.res[g('data-rtld')];if(y&&y.f&&y.f.rnd){RTV.menu=null;RTV.sel2=y.f.rnd.slice();rsSave();RTV.rsf={ty:y.f.ty,reps:y.f.reps||4,on:y.f.on||8,pw:y.f.pw||95};RTV.sela=y.f.auto!==false;RTV.selm=true;RTV.selp=true;RTV.tab='anst';rRoutes();return}RTV.pm='new';if(y&&y.f){RTV.ff=Object.assign({},y.f);rRoutes();window.scrollTo({top:0,behavior:'smooth'})}return}
  if(b.hasAttribute('data-rtwa')){var a=g('data-rtwa').split('|'),w=RT.pref.w=RT.pref.w||{},nv=Math.max(-3,Math.min(3,(Number(w[a[0]])||0)+Number(a[1])));w[a[0]]=nv;rtEv(a[0],'von dir '+(Number(a[1])>0?'erhöht':'gesenkt'),Number(a[1]));rtPrefSave();rRoutes();return}
  if(b.hasAttribute('data-rtlc')){var c=g('data-rtlc');RTV.lc=RTV.lc===c?null:c;rRoutes();setTimeout(function(){var m=$('rt-lmap');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})},120);return}
@@ -3912,9 +3912,9 @@ async function rtClimbs(u,home){var P=u.pw*FTP,on=u.on||480,maxKm=rtBudgetKm(u),
  C.forEach(function(x){var r=x.tc/on;x.pre=(u.test?(r>=1?3:0):r>=1&&r<=1.8?3:(r>=.9&&r<1)||(r>1.8&&r<=3)?2:1)+rtGradeFit(u,x.c.g)+(x.c.fav?1.5:0)+(x.c.own?.3:x.c.n?0:.6)-(rec[x.c.id]?.8:0)-Math.min(1.5,x.dh*1.25/maxKm)});C.sort(function(a,b){return b.pre-a.pre});
  var out=[],tried=0;for(var i=0;i<C.length&&tried<12;i++){var x=C[i],cl=x.c,a=null,up=null,bk=null;tried++;try{a=await rtRoute([home,cl.a]);up=await rtRoute([cl.a].concat(cl.via||[]).concat([cl.b]));bk=await rtRoute([cl.a,home])}catch(e){continue}
   if(a.unp+up.unp+bk.unp>150)continue;var ppU=rtIvPrep(up.c),tcU=rtClimbT({km:up.km,hm:Math.max(cl.hm,up.hm*.9)},P)*60,notes=[],adj=null,reps=u.reps||1,onU=on,cov=1,o0=0,e0=up.c.length-1,best=null;
-  if(tcU>=on*.95){var e1=rtIvEnd(up.c,ppU,0,P,on);if(e1>0)e0=e1}
-  else{if(u.test)continue;var on2=Math.floor(tcU/60)*60,reps2=Math.round(reps*on/Math.max(60,on2));/* nie automatisch kürzen: Warnung, Kürzen nur als Vorschlag mit „Übernehmen“ */
-   notes.unshift('⚠️ Anstieg nur ca. '+Math.round(tcU/60)+' min lang, kürzer als ein Intervall ('+Math.round(on/60)+' min). Die Intervalle sind nicht gekürzt: jedes reicht bis oben, der Rest geht über den Gipfel hinaus.');
+  var e1=tcU>=on*.95?rtIvEnd(up.c,ppU,0,P,on):-1,shortC=!(e1>0);if(e1>0)e0=e1;if(shortC)tcU=Math.min(tcU,on*.94);
+  if(shortC){if(u.test)continue;var on2=Math.floor(tcU/60)*60,reps2=Math.round(reps*on/Math.max(60,on2));/* nie automatisch kürzen: Warnung, Kürzen nur als Vorschlag mit „Übernehmen“ */
+   notes.unshift('⚠️ Anstieg nur ca. '+Math.round(tcU/60)+' min lang, kürzer als ein Intervall ('+Math.round(on/60)+' min). Nichts automatisch gekürzt: Du fährst bis oben und drehst um, jedes Intervall endet damit schon am Gipfel. Kürzere Intervalle nur über „Übernehmen“.');
    if(on2<60||on2<on*.5)cov=.3;else{cov=Math.abs(reps2*on2-reps*on)<=.1*reps*on?.8:.6;adj={r:reps2,on:on2/60,r0:reps,on0:on/60}}}
   var seg=up.c.slice(o0,e0+1),rs=function(s,a2,b2){return String(s||'').slice(a2,b2+1)},c=a.c.slice(),rc=a.rc,sc=a.sc,nf=a.nf,IVs=[];
   if(o0>0){c=c.concat(up.c.slice(0,o0));rc+=rs(up.rc,0,o0-1);sc+=rs(up.sc,0,o0-1);nf+=rs(up.nf,0,o0-1)}
@@ -3925,7 +3925,7 @@ async function rtClimbs(u,home){var P=u.pw*FTP,on=u.on||480,maxKm=rtBudgetKm(u),
   var pp=rtIvPrep(c),IV=IVs.map(function(v,k){var q=rtIvQ(c,rc,sc,nf,pp,v[0],v[1],u);return{s:v[0],e:v[1],q:q.q,P:q.P,sig:q.sig,gm:q.gm,km:q.km,b:q.b,lab:String(k+1),turn:1}}),ivq=rtIvSum(IV,reps);
   var tA=rtTrackT(a.c,.65*FTP),tUp0=o0>0?rtTrackT(up.c.slice(0,o0+1),.65*FTP):0,tDesc=rtTrackT(seg.slice().reverse(),90),tDown=rtTrackT(up.c.slice(0,e0+1).reverse(),90),tB=rtTrackT(bk.c,.65*FTP),off=(u.off||180)/60;
   var est=tA+tUp0+reps*onU/60+(reps-1)*Math.max(tDesc,off)+tDown+tB;
-  if(reps>1)notes.push('Jedes Intervall beginnt am Fuß. '+(tcU<on*.95?'Oben umdrehen':'Nach '+Math.round(onU/60)+' min umdrehen (ca. '+f1(ppU.d[e0]/1000)+' km ab Fuß)')+', die Abfahrt zum Fuß ist die Pause'+(Math.abs(tDesc-off)>=1?': ca. '+Math.round(tDesc)+' statt '+Math.round(off)+' min.':'.'));
+  if(reps>1)notes.push('Jedes Intervall beginnt am Fuß. '+(shortC?'Oben umdrehen':'Nach '+Math.round(onU/60)+' min umdrehen (ca. '+f1(ppU.d[e0]/1000)+' km ab Fuß)')+', die Abfahrt zum Fuß ist die Pause'+(Math.abs(tDesc-off)>=1?': ca. '+Math.round(tDesc)+' statt '+Math.round(off)+' min.':'.'));
   if(u.test){notes.push('Test: 5 min hart, 5 min locker, dann an der Markierung 20 min so gleichmäßig wie möglich Vollgas. FTP = 95 % der 20-min-Leistung.');if(e0<up.c.length-5)notes.push('Am Ende umdrehen. Wer ausfahren will, rollt stattdessen locker bis oben.')}
   if(tA<10)notes.push('Anfahrt kurz: vorher 10 min einrollen.');
   var km=rtKm(c),bo=0,bt=0;for(var z=1;z<c.length;z++){var dx=rtHav(c[z-1],c[z]),inI=IVs.some(function(v){return z>v[0]&&z<=v[1]});if(!inI){bt+=dx;if(rc[z]==='b')bo+=dx}}
@@ -4316,7 +4316,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    Verbindungen möglichst ohne doppelten Weg, Art wählbar (Grundlage, Tempo, Intervalle, FTP-Test), bis zu 3 Varianten als freie Planung. */
 RTV.sel2=[];try{RTV.sel2=JSON.parse(localStorage.getItem('rtsel1')||'[]')||[]}catch(e){}RTV.sela=true;RTV.rsf=RTV.rsf||{ty:'ga',reps:4,on:8,pw:95};
 function rsSave(){try{localStorage.setItem('rtsel1',JSON.stringify(RTV.sel2))}catch(e){}}
-function rsCl(id){return rtClAll(true).filter(function(c){return c.id===id})[0]}
+function rsCl(id){var A=rtClAll(true),f=function(i){return A.filter(function(c){return c.id===i})[0]},c=f(id);if(c)return c;
+ /* zusammengelegt (mg) oder zu einem Gesamtanstieg gefasst (gp): auf den behaltenen Anstieg umleiten */
+ var L=((RT.lib&&RT.lib.climbs)||[]).concat(RT.pref.mcl||[]),by={};L.forEach(function(x){by[x.id]=x});var x=by[id];for(var n=0;x&&n<6;n++){var nx=x.mg||x.gp;if(!nx)break;c=f(nx);if(c)return c;x=by[nx]}return undefined}
 function rsList(){return RTV.sel2.map(rsCl).filter(Boolean)}
 function rsToggle(id){var i=RTV.sel2.indexOf(id);if(i>=0)RTV.sel2.splice(i,1);else{if(RTV.sel2.length>=10){rsMsg('Höchstens 10 Anstiege pro Tour.');return}RTV.sel2.push(id)}rsSave();
  [].forEach.call(document.querySelectorAll('.rtan-r'),function(r){var k=RTV.sel2.indexOf(r.getAttribute('data-anr')),b=r.querySelector('.rtsel');if(b){b.textContent=k>=0?String(k+1):'';b.classList.toggle('on',k>=0)}});
@@ -4391,20 +4393,20 @@ async function rsBuild(C,ord,UP,home,u,f){var c=[],rc='',sc='',nf='',S=new Set()
  else{s={Rundweg:Math.round(50*Math.max(0,1-4*ov)),Verkehr:Math.round(25*Math.max(0,1-3*ps)),Belag:Math.round(15*un),'Kürze':Math.round(10*sh)}}
  s.ges=Object.keys(s).reduce(function(a2,k){return a2+s[k]},0);
  return{k:'round',name:ord.filter(function(i){return!C[i].pt}).map(function(i){return C[i].name}).join(' → ')||'Gezeichnet',c:c,rc:rc,sc:sc,nf:nf,iv:IV.length?IV:null,ivq:ivq,via:[],wp:[],km:km,hm:rtHm(c),est:est,ps:ps,pMax:pMax,nw:rtNew(c),unp:unp,ov:ov,dbl:dbl,notes:notes,s:s,ord:ord.map(function(i){return C[i].id}),cs:CS,ib:IB,it:IT}}
-async function rtRoundCalc(f,keyIn){var home=f.st||rtHome(),C=(f.rnd||[]).map(rtBkItem).filter(Boolean);if(!home||!C.length)return;var u=rsU(f),old=keyIn&&RT.res[keyIn],CL=C.filter(function(c){return!c.pt}),
+async function rtRoundCalc(f,keyIn){if(f.bk&&f._g!==RTV.bkg)return;var home=f.st||rtHome(),miss=[],C=(f.rnd||[]).map(function(id){var c=rtBkItem(id);if(!c)miss.push(id);return c}).filter(Boolean),key0=keyIn||RTDK,ofK=RTV.dm.of;if(!home||!C.length){if(RT.cur===key0)RT.cur=null;if(RTV.bkp&&RTV.bkp.k===key0)RTV.bkp=null;if(f.bk){RTV.bkErr=1;RT.err=!home?'Kein Startpunkt gesetzt.':'Die Anstiege dieser Tour sind auf diesem Gerät nicht (mehr) vorhanden.'}rRoutes();return}var u=rsU(f),old=keyIn&&RT.res[keyIn],CL=C.filter(function(c){return!c.pt}),
  key=keyIn||RTDK,title=old&&old.tn?old.title:f.ti?f.ti:CL.length?rtClShort(CL[0].name)+(CL.length>1?' + '+(CL.length-1)+' Anstieg'+(CL.length>2?'e':''):''):'Gezeichnet';
- var stale=function(){return f.bk&&f._g!==RTV.bkg};if(!keyIn&&!f.bk){RTV.dm={of:null,dirty:1};rtDmSave();RTV.fitReq='route'}RT.cur=key;if(!f.bk)RTV.tab='plan';RTV.pm='f';RTV.f=key;RTV.sel=0;RTV.view=null;rsTxt('Tour: Anstiege werden berechnet …');
+ var stale=function(){return f.bk&&f._g!==RTV.bkg},own=RTV.calcN=(RTV.calcN||0)+1;if(!keyIn&&!f.bk){RTV.dm={of:null,dirty:1};rtDmSave();RTV.fitReq='route'}RT.cur=key;if(!f.bk)RTV.tab='plan';RTV.pm='f';RTV.f=key;RTV.sel=0;RTV.view=null;rsTxt('Tour: Anstiege werden berechnet …');
  try{var UP=[];for(var i=0;i<C.length;i++){if(stale())throw{st:1};if(C[i].pt){UP.push({r:{c:[[C[i].a[0],C[i].a[1],0]],rc:'',sc:'',nf:'',km:0,unp:0,pMax:0},w:{o:0,e:0,q:0,tc:0}});continue}rsTxt('Tour: Anstieg '+(i+1)+' von '+C.length+' („'+C[i].name+'“) …');var up=await rtRouteM([C[i].a].concat(C[i].via||[]).concat([C[i].b])),w=u.ty==='ga'?{o:0,e:up.c.length-1,q:0,tc:rtTrackT(up.c,.65*FTP)*60}:rsWin(up,u);UP.push({r:up,w:w})}
   var ords=f.auto===false?[{o:C.map(function(_,i){return i})}]:rsOrders(C,home,3),R=[];
   for(var k=0;k<ords.length;k++){rsTxt('Tour: Variante '+(k+1)+' von '+ords.length+' …');try{R.push(await rsBuild(C,ords[k].o,UP,home,u,f))}catch(e){}}
   if(stale())throw{st:1};if(!R.length)throw new Error('Der Routenplaner konnte keine Runde berechnen.');
   /* Sackgasse: Abfahrt fährt den Anstieg zurück */
-  R.forEach(function(o){o.notes=o.notes.filter(Boolean)});R.sort(function(a,b){return b.s.ges-a.s.ges});
+  R.forEach(function(o){o.notes=o.notes.filter(Boolean);if(miss.length)o.notes.unshift('⚠️ '+miss.length+' Anstieg'+(miss.length>1?'e':'')+' der Tour gibt es auf diesem Gerät nicht mehr (zusammengelegt oder gelöscht) – nicht in der Route enthalten.')});R.sort(function(a,b){return b.s.ges-a.s.ges});
   if(!(old&&old.tn)&&!f.ti&&R[0])title+=' · '+Math.round(R[0].km)+' km';var f2=Object.assign({},f);delete f2._g;var b0=(f.ivs||[])[0],u2=b0?{ty:'int',reps:b0.reps,on:b0.on*60,pw:(b0.lo+b0.hi)/200}:{ty:u.ty,test:u.test,reps:u.reps,on:u.on,pw:u.pw};
-  RT.res[key]={free:1,title:title,tn:old&&old.tn?1:0,f:f2,ts:old?old.ts:Date.now(),tr:Date.now(),ty:u.ty==='int'||b0?'rndi':'rnd',u:u2,R:R.map(function(o){var p=rtPack(o);p.dbl=o.dbl;p.ord=o.ord;p.cs=o.cs;p.ib=o.ib;p.it=o.it;if(p.iv)p.iv.forEach(function(v,k){var w=o.iv&&o.iv[k];v.turn=w&&w.turn?1:0;if(w&&w.cb)v.cb=w.cb});return p})};RT.err='';if(RTV.bkp&&RTV.bkp.k===key)RTV.bkp=null;
+  RT.res[key]={free:1,title:title,tn:old&&old.tn?1:0,f:f2,ts:old?old.ts:Date.now(),tr:Date.now(),ty:u.ty==='int'||b0?'rndi':'rnd',u:u2,R:R.map(function(o){var p=rtPack(o);p.dbl=o.dbl;p.ord=o.ord;p.cs=o.cs;p.ib=o.ib;p.it=o.it;if(p.iv)p.iv.forEach(function(v,k){var w=o.iv&&o.iv[k];v.turn=w&&w.turn?1:0;if(w&&w.cb)v.cb=w.cb});return p})};RT.err='';RTV.bkErr=0;if(RTV.bkp&&RTV.bkp.k===key)RTV.bkp=null;
   /* geöffnete Tour von einem anderen Gerät: erstes Rechnen gleich in die gespeicherte Tour übernehmen */
-  var of0=RTV.dm.of&&RT.res[RTV.dm.of];if(key===RTDK&&of0&&of0.pend&&!RTV.dm.dirty){var o2=JSON.parse(JSON.stringify(RT.res[key]));o2.sv=1;o2.title=of0.title;o2.tn=of0.tn;o2.ts=of0.ts;RT.res[RTV.dm.of]=o2}rtStore()}
- catch(e){if(e&&e.st)return;RT.err=e&&e.message||String(e)}RT.cur=null;RT.libSt='';rRoutes()}
+  var of0=RTV.dm.of&&RT.res[RTV.dm.of];if(key===RTDK&&of0&&of0.pend&&!RTV.dm.dirty&&RTV.dm.of===ofK){var o2=JSON.parse(JSON.stringify(RT.res[key]));o2.sv=1;o2.title=of0.title;o2.tn=of0.tn;o2.ts=of0.ts;RT.res[RTV.dm.of]=o2}rtStore()}
+ catch(e){if(e&&e.st){if(RT.cur===key&&RTV.calcN===own&&!RTV.bkp){RT.cur=null;RT.libSt='';rRoutes()}return}RT.err=e&&e.message||String(e);if(f.bk){RTV.bkErr=1;if(RTV.bkp&&RTV.bkp.k===key)RTV.bkp=null}}RT.cur=null;RT.libSt='';rRoutes()}
 /* Leiste unten und Planungsfeld */
 function rsBar(){var b=$('rt-selbar');if(!b)return;var L=rsList();document.body.classList.toggle('rtselon',!!(L.length||RTV.selm));if(!L.length&&!RTV.selm){b.innerHTML='';b.hidden=true;return}b.hidden=false;
  var km=L.reduce(function(a,c){return a+c.km},0),hm=L.reduce(function(a,c){return a+c.hm},0),f=RTV.rsf,home=rtHome(),ord=L.length&&RTV.sela&&home?rsOrders(L,home,1)[0].o.map(function(i){return L[i]}):L;
@@ -4644,7 +4646,7 @@ function rRoutes(){var c=$('rt-b');if(!c)return;rtTitleFix();if(document.body.ge
  if(RTTK.on&&!RTTK.c)rtTkCache().then(function(){if(rtRtOn())rtAnUpd('map','keep');rtTkLoad()});
  if(wide){h+='<div class="rt2-mb" role="toolbar" aria-label="Module">'+rtMods().map(function(m){return'<button type="button" data-rtmod="'+m[0]+'" aria-pressed="'+rtModOn(m[0])+'" title="'+m[1]+'" aria-label="'+m[1]+'"><span class="mi" aria-hidden="true">'+m[2]+'</span><span class="ml">'+m[1]+'</span></button>'}).join('')+(Object.keys(RTP).length||Object.keys(RTC).some(function(k){return RTC[k]})?'<button type="button" data-rtposx="1" title="Module wieder an ihren Platz">↺ Anordnen</button>':'')+'</div>';
   var FL='';if(rtModOn('plan')){var sp=rtSecP('plan','rt2-l','Planen',rtModBody('plan',df));if(RTP.plan)FL+=sp;else h+=sp}
-  var R=rtRideHtml()+'<div class="card rtan-d" id="rt-adet"></div>';['cmp','anst','verl'].forEach(function(k){if(rtModOn(k)){var sk=rtSecP(k,'',RTMODS.filter(function(m){return m[0]===k})[0][1],rtModBody(k,df));if(RTP[k])FL+=sk;else R+=sk}});
+  var R=rtRideHtml()+'<div class="card rtan-d" id="rt-adet"></div>';delete M.verl;['cmp','anst'].forEach(function(k){if(rtModOn(k)){var sk=rtSecP(k,'',RTMODS.filter(function(m){return m[0]===k})[0][1],rtModBody(k,df));if(RTP[k])FL+=sk;else R+=sk}});
   h+='<div class="rt2-r">'+R+'</div>';
   if(rtModOn('prof'))h+=rtSecP('prof','rt2-b','Profil',rtModBody('prof',df));h+=FL}
  else{var mt=RTV.mt||(M.plan?'plan':null)||'plan',sh=RTV.shh||0;if(mt==='cmp'&&!rtCmpAvail())mt=RTV.mt='plan';
@@ -4802,7 +4804,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(b.hasAttribute('data-bkblk')){if(Date.now()-(RTV.bkDrop||0)<400)return;RTV.bkArm=!RTV.bkArm;b.setAttribute('aria-pressed',RTV.bkArm);var s=b.parentNode.querySelector('.bk-tx');if(s)s.textContent=RTV.bkArm?'Jetzt einen Anstieg im Profil antippen.':'Auf einen Anstieg ziehen.';return}
  if(b.hasAttribute('data-bkdrop')){if(RTV.bkArm)rtBkIv(b.getAttribute('data-bkdrop'));else rtAnSel(b.getAttribute('data-bkdrop'),true);return}
  if(b.hasAttribute('data-bkday')){var d=b.getAttribute('data-bkday'),u=PM[d]&&rtUnit(d,PM[d]);RTV.bkDay=d;RTV.bkDayIv=!!(u&&u.ty==='int'&&u.on>=120);if(RTV.bkDayIv){var pw=Math.round(u.pw*100);Object.assign(RTV.ivc,{reps:u.reps||1,on:Math.max(1,Math.round(u.on/60)),lo:Math.max(50,pw-5),hi:pw+5,pz:Math.round((u.off||0)/60)});rtIvcSave()}
-  RTV.bkd=rtBkNew();RTV.pm='new';RTV.mod.plan=1;RTV.mt='plan';rRoutes()}},true);
+  RTV.bkg++;clearTimeout(RTV.bkT);if(RT.cur===RTDK)RT.cur=null;RTV.bkp=null;RTV.bkErr=0;RTV.dm={of:null,dirty:0};rtDmSave();RTV.bkd=rtBkNew();RTV.pm='new';RTV.mod.plan=1;RTV.mt='plan';rRoutes()}},true);
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute('data-bkc'))return;var k=t.getAttribute('data-bkc'),c=RTV.ivc,v=k==='end'?t.value:Number(t.value);
  if(k!=='end'){if(!isFinite(v))return;var lim={reps:[1,12],on:[1,40],lo:[50,150],hi:[50,150],pz:[0,30]}[k];v=Math.max(lim[0],Math.min(lim[1],Math.round(v)))}c[k]=v;if(c.hi<c.lo){if(k==='lo')c.hi=c.lo;else c.lo=c.hi}rtIvcSave();
  var f=rtBkF(),b0=f&&(f.ivs||[])[0];if(!b0)return;if(rtBkShort(b0.c,c)){var cl=rsCl(b0.c);rtBkMsg('„'+(cl?cl.name:'Anstieg')+'“ ist für '+c.on+' min zu kurz: Block bleibt wie vorher.');return}f=JSON.parse(JSON.stringify(f));f.ivs=[Object.assign({c:b0.c},c)];rtBkSet(f)});
@@ -4849,7 +4851,7 @@ function rtOcc(){var r2=$('rt2');if(!r2)return{l:0,t:0,r:0,b:0};var B=r2.getBoun
  document.addEventListener('pointermove',function(e){if(!D)return;var dx=e.clientX-D.x0,dy=e.clientY-D.y0;if(!D.on){if(Math.abs(dx)+Math.abs(dy)<TH)return;D.on=true;free();D.b=D.s.getBoundingClientRect()}
   var B=D.B;if(D.rs){var w=Math.max(260,Math.min(B.right-D.b.left-4,D.b.width+dx)),h=Math.max(120,Math.min(B.bottom-D.b.top-4,D.b.height+dy));D.s.style.width=w+'px';D.s.style.height=h+'px';D.s.style.maxHeight='none'}
   else{var w2=D.s.offsetWidth,x=Math.max(0,Math.min(B.width-w2,D.b.left-B.left+dx)),y=Math.max(0,Math.min(B.height-40,D.b.top-B.top+dy));D.s.style.left=x+'px';D.s.style.top=y+'px'}});
- function up(e){if(!D)return;var d=D;D=null;if(!d.on){if(!d.rs&&e.type==='pointerup'){RTC[d.k]=RTC[d.k]?0:1;rtPosSave();rRoutes()}return}var s=d.s,o={x:Math.round(parseFloat(s.style.left)||0),y:Math.round(parseFloat(s.style.top)||0),w:Math.round(s.offsetWidth)};
+ function up(e){if(!D)return;var d=D;D=null;if(d.on&&(!d.s.isConnected||d.s.offsetWidth<200)){rRoutes();return}if(!d.on){if(!d.rs&&e.type==='pointerup'){RTC[d.k]=RTC[d.k]?0:1;rtPosSave();rRoutes()}return}var s=d.s,o={x:Math.round(parseFloat(s.style.left)||0),y:Math.round(parseFloat(s.style.top)||0),w:Math.round(s.offsetWidth)};
   var old=RTP[d.k];if(d.rs)o.h=Math.round(s.offsetHeight);else if(old&&old.h)o.h=old.h;RTP[d.k]=o;rtPosSave();rtLay()}
  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rtposx],[data-rtcol]');if(!b)return;e.preventDefault();if(b.hasAttribute('data-rtcol')){RTC[b.getAttribute('data-rtcol')]=0;rtPosSave();rRoutes();return}RTP={};RTC={};rtPosSave();rRoutes()},true);
@@ -4910,18 +4912,20 @@ function rtTrkWps(P){var n=P.length;if(n<3)return[];var d=[0],i;for(i=1;i<n;i++)
  out=make(gap);while(out.length>60&&gap<20000){gap*=1.5;out=make(gap).filter(function(q,k,a){return k%Math.ceil(a.length/60)===0||k===a.length-1})}return out.slice(-60)}
 async function rtAgain(id){var a=rtAct(id);if(!a)return;var e=null;try{e=await rtTkGet(id)}catch(x){}if(!e){RTV.agErr='Keine GPS-Spur für diese Ausfahrt.';rRoutes();return}
  var P=rtDec(e),W=rtTrkWps(P);if(W.length<2)return;var f={bk:1,dr:1,rnd:W.map(function(q){return rtPid(q[0],q[1])}),st:[+P[0][0].toFixed(5),+P[0][1].toFixed(5)],end:'e',ivs:[],auto:false,ty:'ga',mn:0,ti:'Wieder: '+String(a.name||'Ausfahrt').slice(0,40),src:String(id)};
- RTV.hs=null;RTV.hch=null;RTV.fitReq='route';RTV.pm='new';RTV.bkd=rtBkNew();RTV.bkm='d';RTV.mod.plan=1;RTV.mt='plan';if((RTV.shh||0)<1)RTV.shh=1;rtBkSet(f)}
+ RTV.hs=null;RTV.hch=null;RTV.fitReq='route';RTV.dm={of:null,dirty:0};rtDmSave();RTV.bkErr=0;RTV.pm='new';RTV.bkd=rtBkNew();RTV.bkm='d';RTV.mod.plan=1;RTV.mt='plan';if((RTV.shh||0)<1)RTV.shh=1;rtBkSet(f)}
 /* Meine Runden auf allen Geräten: Rezept (Kette, Intervalle, Titel) im selben Abgleich wie die Vorlieben */
 function rtMrF(f){var o=JSON.parse(JSON.stringify(f));delete o._g;return o}
-function rtMrSync(){var P=RT.pref,mr=P.mr=P.mr||{},ch=0,now=Date.now();
- Object.keys(RT.res).forEach(function(k){var x=RT.res[k];if(!/^f:/.test(k)||k===RTDK||!x||!x.sv||!x.f||!x.f.bk||x.pend)return;var o=mr[k],f=JSON.stringify(rtMrF(x.f));if(!o||o.x||JSON.stringify(o.f)!==f||o.ti!==x.title){mr[k]={t:now,ti:x.title,tn:x.tn?1:0,f:JSON.parse(f),pin:o&&o.pin?1:0,ts:x.ts||now,sv:1};x.sy=now;ch=1}});
- Object.keys(mr).forEach(function(k){if(mr[k].x&&now-mr[k].t>90*864e5){delete mr[k];ch=1}});
- var live=Object.keys(mr).filter(function(k){return!mr[k].x}).sort(function(a,b){return((mr[a].pin||0)-(mr[b].pin||0))||(mr[a].t-mr[b].t)});while(live.length>100){var k0=live.shift();if(mr[k0].pin)break;mr[k0]={t:now,x:1};delete RT.res[k0];ch=1}
+/* JSON mit sortierten Schlüsseln: Vergleich unabhängig von der Reihenfolge im Speicher */
+function rtCj(v){return JSON.stringify(v,function(k,x){if(x&&typeof x==='object'&&!Array.isArray(x)){var o={};Object.keys(x).sort().forEach(function(q){o[q]=x[q]});return o}return x})}
+function rtMrSync(){var P=RT.pref,mr=P.mr=P.mr||{},ch=0,now=Date.now(),gone=0;
+ Object.keys(RT.res).forEach(function(k){var x=RT.res[k];if(!/^f:/.test(k)||k===RTDK||!x||!x.sv||!x.f||!x.f.bk||x.pend)return;var o=mr[k],f=rtCj(rtMrF(x.f));if(o&&o.x){delete RT.res[k];gone=1;return}if(!o||rtCj(o.f)!==f||o.ti!==x.title){mr[k]={t:now,ti:x.title,tn:x.tn?1:0,f:JSON.parse(f),pin:o&&o.pin?1:0,ts:x.ts||now,sv:1};x.sy=now;ch=1}});
+ if(gone){try{localStorage.setItem('rt1',JSON.stringify(RT.res))}catch(e){}}Object.keys(mr).forEach(function(k){if(mr[k].x&&now-mr[k].t>400*864e5){delete mr[k];ch=1}});
+ var live=Object.keys(mr).filter(function(k){return!mr[k].x}).sort(function(a,b){return((mr[a].pin||0)-(mr[b].pin||0))||(mr[a].t-mr[b].t)});while(live.length>300){var k0=live.shift();if(mr[k0].pin)break;mr[k0]={t:now,x:1};delete RT.res[k0];ch=1}
  if(ch)rtPrefSave();return ch}
 function rtMrApply(){var mr=(RT.pref||{}).mr||{},ch=0;Object.keys(mr).forEach(function(k){var o=mr[k],x=RT.res[k];if(o.x){if(x){delete RT.res[k];ch=1}return}if(!o.sv)return;
-  if(!x||(o.t>(x.sy||0)&&(JSON.stringify(o.f)!==JSON.stringify(rtMrF(x.f||{}))||o.ti!==x.title))){RT.res[k]={free:1,title:o.ti||'Tour',tn:o.tn?1:0,f:o.f,ts:o.ts||o.t,tr:0,ty:'rnd',R:[],pend:1,sy:o.t,sv:1};ch=1}});
+  if(!x||(o.t!==(x.sy||0)&&(rtCj(o.f)!==rtCj(rtMrF(x.f||{}))||o.ti!==x.title))){RT.res[k]={free:1,title:o.ti||'Tour',tn:o.tn?1:0,f:o.f,ts:o.ts||o.t,tr:0,ty:'rnd',R:[],pend:1,sy:o.t,sv:1};ch=1}});
  if(ch){try{localStorage.setItem('rt1',JSON.stringify(RT.res))}catch(e){}if(rtRtOn())rRoutes()}return ch}
-function rtMrDel(k){var mr=RT.pref.mr=RT.pref.mr||{};if(mr[k]&&!mr[k].x){mr[k]={t:Date.now(),x:1};rtPrefSave()}}
+function rtMrDel(k){var mr=RT.pref.mr=RT.pref.mr||{};if(!mr[k]||!mr[k].x){mr[k]={t:Date.now(),x:1};rtPrefSave()}}
 function rtMrPin(k){var mr=RT.pref.mr=RT.pref.mr||{};if(!mr[k])rtMrSync();if(!mr[k])return;mr[k].pin=mr[k].pin?0:1;mr[k].t=Date.now();rtPrefSave();RTV.menu=null;rRoutes()}
 /* Bedienung */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bkm],[data-bkundo],[data-bkend],[data-bkpdel],[data-bksug],[data-rtagain],[data-rtpin]');if(!b)return;e.preventDefault();e.stopPropagation();
@@ -4951,8 +4955,8 @@ function rtSaveDraft(mode,name){var d=rtDraft();if(!d||!d.R||!d.R.length)return 
  o.sv=1;delete o.pend;o.ts=mode==='upd'&&RT.res[k]?RT.res[k].ts:Date.now();if(name&&name!==d.title){o.title=name;o.tn=1}else if(mode==='upd'&&RT.res[k]&&RT.res[k].tn){o.title=RT.res[k].title;o.tn=1}
  RT.res[k]=o;d.title=o.title;d.tn=o.tn;RTV.dm={of:k,dirty:0};rtDmSave();RTV.svO=0;rtStore();return k}
 /* Tour öffnen: Kopie in den Entwurf */
-function rtOpenTour(k){var x=RT.res[k];if(!x)return;RTV.fitReq='route';var o=JSON.parse(JSON.stringify(x));delete o.sv;RT.res[RTDK]=o;RTV.dm={of:k,dirty:0};rtDmSave();RTV.pm='f';RTV.f=RTDK;RTV.ps='neu';RTV.sel=0;RTV.hs=null;RTV.mod.plan=1;RTV.mt='plan';if((RTV.shh||0)<1)RTV.shh=1;RTV.bkp=null;RTV.aview=null;rtStore();rRoutes()}
-function rtNewTour(){if(RT.res[RTDK]){delete RT.res[RTDK];rtStore()}RTV.bkp=null;RTV.bkd=rtBkNew();RTV.dm={of:null,dirty:0};rtDmSave();RTV.pm='new';RTV.ps='neu';RTV.svO=0;if(RT.cur===RTDK)RT.cur=null;RTV.bkg++;rRoutes()}
+function rtOpenTour(k){var x=RT.res[k];if(!x)return;RTV.fitReq='route';var o=JSON.parse(JSON.stringify(x));delete o.sv;RT.res[RTDK]=o;RTV.dm={of:k,dirty:0};rtDmSave();RTV.pm='f';RTV.f=RTDK;RTV.ps='neu';RTV.sel=0;RTV.hs=null;RTV.mod.plan=1;RTV.mt='plan';if((RTV.shh||0)<1)RTV.shh=1;RTV.bkg++;clearTimeout(RTV.bkT);if(RT.cur===RTDK)RT.cur=null;RTV.bkp=null;RTV.bkErr=0;RTV.aview=null;rtStore();rRoutes()}
+function rtNewTour(){if(RT.res[RTDK]){delete RT.res[RTDK];rtStore()}clearTimeout(RTV.bkT);RTV.bkErr=0;RTV.bkp=null;RTV.bkd=rtBkNew();RTV.dm={of:null,dirty:0};rtDmSave();RTV.pm='new';RTV.ps='neu';RTV.svO=0;if(RT.cur===RTDK)RT.cur=null;RTV.bkg++;rRoutes()}
 /* Rückfrage bei ungespeichertem Entwurf: Klick abfangen, nach der Entscheidung denselben Knopf erneut auslösen */
 var RTASKSEL='[data-rtfk],[data-rtnew],[data-rtagain],[data-bkday],[data-rtnewt],#rtf-go,[data-rsgo],[data-rtld]';
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(RTASKSEL);if(!b||RTV._bp||!$('rt2'))return;
@@ -4963,7 +4967,8 @@ window.addEventListener('click',function(e){var b=e.target.closest&&e.target.clo
  if(rtDirty()&&!keep){e.preventDefault();e.stopImmediatePropagation();var a=null,v=null;['data-rtfk','data-rtnew','data-rtagain','data-bkday','data-rtnewt','data-rsgo','data-rtld'].forEach(function(n){if(!a&&b.hasAttribute(n)){a=n;v=b.getAttribute(n)}});
   RTV.ask={sel:a?'['+a+'="'+String(v).replace(/"/g,'\\"')+'"]':'#'+b.id};rRoutes();return}
  if(go()){e.preventDefault();e.stopImmediatePropagation()}},true);
-function rtAskDone(act){var q=RTV.ask;RTV.ask=null;if(act==='x'){rRoutes();return}if(act==='save')rtSaveDraft(RTV.dm.of?'upd':'new');RTV.dm.dirty=0;rtDmSave();rRoutes();
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rtbkre]');if(!b)return;e.preventDefault();var r=RT.res[RTDK];RTV.bkErr=0;RT.err='';if(r&&r.f)rtBkSet(r.f,1);else rRoutes()},true);
+function rtAskDone(act){var q=RTV.ask;RTV.ask=null;if(act==='x'){RTV.askBusy=0;rRoutes();return}if(act==='save'){if(RT.cur===RTDK||RTV.bkp){RTV.ask=q;RTV.askBusy=1;rRoutes();return}if(!rtSaveDraft(RTV.dm.of?'upd':'new')){RTV.ask=q;RTV.askBusy=1;rRoutes();return}}RTV.askBusy=0;RTV.dm.dirty=0;rtDmSave();rRoutes();
  setTimeout(function(){var el=q&&document.querySelector(q.sel);if(!el)return;RTV._bp=1;try{if(el.hasAttribute('data-rtfk'))rtOpenTour(el.getAttribute('data-rtfk'));else if(el.hasAttribute('data-rtnewt'))rtNewTour();else el.click()}finally{RTV._bp=0}},30)}
 /* Hilfetexte: einmal als Tipp, danach über ⓘ */
 var RTTIP={};try{RTTIP=JSON.parse(localStorage.getItem('rttip1')||'{}')||{}}catch(e){}
@@ -4986,12 +4991,12 @@ function rtPlanMod(D,F){var on=window.WU_ROUTE&&window.WU_ROUTE_ON&&WU_ROUTE_ON(
   var P=rCmpParts(key);if(r.R.length>1)h+='<div class="pl-rs">'+r.R.map(function(x,i){return'<button type="button" data-rts="'+i+'" class="'+(i===sel?'on':'')+'" style="--c:'+RCOL[i]+'"><b>'+(x.ed?'Eigene':'Route '+(i+1))+'</b><small>'+f1(x.km)+' km · '+x.s.ges+'</small></button>'}).join('')+'</div>';
   return h+rtWarnHtml(R,key)+(typeof P==='string'?'':P.top)+'<div class="row2"><button type="button" class="pbtn sm sec" data-bkday="'+key+'">Selbst zusammenstellen</button></div>'}
  /* Entwurf */
- var isBk=!!rtBkF(),dirty=rtDirty(),of=RTV.dm.of&&RT.res[RTV.dm.of];if(isBk&&r&&r.pend&&!busy&&!RTV.bkp){var pf=r.f;setTimeout(function(){rtBkSet(pf,1)},0)}
+ var isBk=!!rtBkF(),dirty=rtDirty(),of=RTV.dm.of&&RT.res[RTV.dm.of];if(isBk&&r&&r.pend&&!busy&&!RTV.bkp&&!RTV.bkErr){var pf=r.f;setTimeout(function(){rtBkSet(pf,1)},0)}
  h+='<div class="pl-h"><span class="pl-t"><b>'+E(r&&r.title||'Neue Tour')+'</b>'+(dirty?' <i class="pl-dirty">• ungespeichert</i>':of?' <i class="pl-sav">✓ gespeichert</i>':'')+'</span></div><div class="pl-h2"><span class="pl-s">'+(R&&!busy?rtSum(R):'')+'</span><span class="pl-a">'+rtStChip()
   +(R&&!busy?'<button type="button" class="pl-ic'+(dirty?' hot':'')+'" data-rtsave="1" title="Speichern" aria-label="Speichern">💾</button><button type="button" class="pl-ic" data-rtg="'+key+'|'+sel+'" title="GPX speichern" aria-label="GPX speichern">⤓</button><button type="button" class="pl-ic" data-rtbig="1" title="Karte im Detail" aria-label="Karte im Detail">⤢</button>':'')
   +'<button type="button" class="pl-ic" data-rtnewt="1" title="Neue Tour" aria-label="Neue Tour">＋</button>'+info+'</span></div>'+stb;
  if(RTV.svO&&R)h+='<div class="pl-sv"><input class="ta" id="rt-svn" maxlength="60" value="'+E(r.title||'')+'" aria-label="Name der Tour">'+(of?'<button type="button" class="pbtn sm" data-rtsvm="upd">Änderungen speichern</button><button type="button" class="pbtn sm sec" data-rtsvm="new">Als neue Tour</button>':'<button type="button" class="pbtn sm" data-rtsvm="new">Speichern</button>')+'<button type="button" class="pbtn sm sec" data-rtsvx="1">Abbrechen</button></div>';
- if(isBk){if(r&&r.pend)return h+'<p class="mu">Tour wird berechnet …</p>';h+=rtBkHtml()}
+ if(isBk){if(r&&r.pend)return h+(RTV.bkErr&&!busy?'<div class="card hc errc" role="alert"><p><b>⚠️ Tour konnte nicht berechnet werden'+(RT.err?': '+E(RT.err):'')+'</b></p><button type="button" class="pbtn sm" data-rtbkre="1">Nochmal versuchen</button></div>':'<p class="mu">Tour wird berechnet …</p>');h+=rtBkHtml()}
  else{if(busy)return h+'<p class="mu">'+(RT.libSt||'Routen werden berechnet …')+'</p>';if(RT.err&&!r)return h+rtErrCard('Berechnung fehlgeschlagen: '+RT.err,'rtfree');
   if(r&&r.R&&r.R.length>1)h+='<div class="pl-rs">'+r.R.map(function(x,i){return'<button type="button" data-rts="'+i+'" class="'+(i===sel?'on':'')+'" style="--c:'+RCOL[i]+'"><b>Route '+(i+1)+'</b><small>'+f1(x.km)+' km · '+x.s.ges+'</small></button>'}).join('')+'</div>'}
  if(!R)return h;h+=rtWarnHtml(R,key);
@@ -5009,7 +5014,7 @@ function rtRideList(ks,unr){var h='<div class="rt2-tkc"><label class="rtck"><inp
 /* Vergleich: Tabelle und Karte zur Route (mit Straßenart/Untergrund zum Markieren) */
 function rtCmpMod(){var r=rtKeyRes();if(!r)return'<p class="mu">Noch keine Route. Wähle oben einen Tag oder plane unter „Frei“.</p>';var P=rCmpParts(rtKey());if(typeof P==='string')return P;return(r.R.length>1?P.table:'')+P.card}
 /* Fenster über der Karte: Rückfrage, Bewertung, Vorlieben */
-function rtDlgHtml(){if(RTV.ask){var d=rtDraft();return'<div class="rt2-dlg" role="dialog" aria-modal="true" aria-label="Ungespeicherte Änderungen"><div class="rt2-dlgc"><p><b>Ungespeicherte Änderungen</b></p><p class="mu" style="font-size:.84rem">„'+E(d&&d.title||'Neue Tour')+'“ ist nicht gespeichert.</p><div class="row2"><button type="button" class="pbtn sm" data-rtask="save">'+(RTV.dm.of?'Änderungen speichern':'Speichern')+'</button><button type="button" class="pbtn sm sec" data-rtask="drop">Verwerfen</button><button type="button" class="pbtn sm sec" data-rtask="x">Abbrechen</button></div></div></div>'}
+function rtDlgHtml(){if(RTV.ask){var d=rtDraft();return'<div class="rt2-dlg" role="dialog" aria-modal="true" aria-label="Ungespeicherte Änderungen"><div class="rt2-dlgc"><p><b>Ungespeicherte Änderungen</b></p><p class="mu" style="font-size:.84rem">„'+E(d&&d.title||'Neue Tour')+'“ ist nicht gespeichert.</p>'+(RTV.askBusy?'<p class="mu" style="font-size:.8rem">⏳ '+(RT.cur===RTDK||RTV.bkp?'Die Tour wird noch berechnet – Speichern geht gleich wieder.':'Noch keine fertige Route zum Speichern.')+'</p>':'')+'<div class="row2"><button type="button" class="pbtn sm" data-rtask="save"'+(RT.cur===RTDK||RTV.bkp?' disabled':'')+'>'+(RTV.dm.of?'Änderungen speichern':'Speichern')+'</button><button type="button" class="pbtn sm sec" data-rtask="drop">Verwerfen</button><button type="button" class="pbtn sm sec" data-rtask="x">Abbrechen</button></div></div></div>'}
  if(RTV.rate&&RT.hist[RTV.rate])return'<div class="rt2-dlg" role="dialog" aria-label="Ausfahrt bewerten"><div class="rt2-dlgc"><button type="button" class="rt2-x" data-rtdlgx="1" aria-label="Schließen">✕</button>'+rtRateHtml(RTV.rate)+'</div></div>';
  if(RTV.lrnD)return'<div class="rt2-dlg" role="dialog" aria-label="Was die App gelernt hat"><div class="rt2-dlgc wide"><button type="button" class="rt2-x" data-rtdlgx="1" aria-label="Schließen">✕</button><h2 class="rtsubh" style="margin-top:0">Was die App gelernt hat</h2>'+rtLearnHtml()+'</div></div>';return''}
 /* Ebenen-Knopf: Kartenart, Meine Spuren, gelernte Stellen */
@@ -5035,7 +5040,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(b.hasAttribute('data-rttips')){RTV.tips=!RTV.tips;rRoutes();return}
  if(b.hasAttribute('data-rtsto')){RTV.stO=!RTV.stO;rRoutes();return}
  if(b.hasAttribute('data-rtfm')){var k=g('data-rtfm'),r0=b.getBoundingClientRect(),mh=f2h(k);RTV.mpos={x:Math.max(8,Math.min(innerWidth-258,r0.right-250)),y:innerHeight-r0.bottom-20>=mh?r0.bottom+4:Math.max(10,r0.top-mh-4)};RTV.menu=k;RTV.delc=null;rRoutes();return}
- if(b.hasAttribute('data-rtdup')){var s0=RT.res[g('data-rtdup')];if(s0){var nk='f:'+Date.now()+Math.random().toString(36).slice(2,6),o=JSON.parse(JSON.stringify(s0));o.title=s0.title+' (Kopie)';o.tn=1;o.ts=Date.now();o.sv=1;RT.res[nk]=o;rtStore()}RTV.menu=null;rRoutes();return}
+ if(b.hasAttribute('data-rtdup')){var s0=RT.res[g('data-rtdup')];if(s0){var nk='f:'+Date.now()+Math.random().toString(36).slice(2,6),o=JSON.parse(JSON.stringify(s0));o.title=s0.title+' (Kopie)';o.tn=1;o.ts=Date.now();o.sv=1;delete o.sy;if(o.pend&&o.f&&o.f.bk){var mr=RT.pref.mr=RT.pref.mr||{},tn=Date.now();mr[nk]={t:tn,ti:o.title,tn:1,f:o.f,pin:0,ts:o.ts,sv:1};o.sy=tn;rtPrefSave()}RT.res[nk]=o;rtStore()}RTV.menu=null;rRoutes();return}
  if(b.hasAttribute('data-rtlrn')){RTV.lrnD=1;rRoutes();return}
  if(b.hasAttribute('data-rtdlgx')){RTV.rate=null;RTV.lrnD=0;rRoutes();return}
  if(b.hasAttribute('data-rtlay')){RTV.layO=!RTV.layO;rRoutes();return}
@@ -5123,11 +5128,12 @@ function rtEfMatch(p,CL){var loc=p.location,D=p.distance,T=p.time,Wt=p.watts,H=p
 function rtEfList(id){return((RT.lib&&RT.lib.ef)||{})[id]||[]}
 function rtEfBest(E){var b=null;E.forEach(function(e){if(!b||e[1]<b[1])b=e});return b}
 /* Hintergrund-Job: Ausfahrten nachtragen, neue Ausfahrten auswerten */
-async function rtEfRun(){var lib=RT.lib;if(!lib||!window.claude||!lib.climbs)return;var m=null;try{m=await window.claude.use('mcp')}catch(e){}if(!m)return;
+async function rtEfRun(){var lib=RT.lib;if(!lib||!window.claude||!lib.climbs){rtBgLater(['ef'],120000);return}if(rlOn()){rtBgLater(['ef'],16*60000);return}var m=null;try{m=await window.claude.use('mcp')}catch(e){}if(!m){rtBgLater(['ef'],300000);return}
+ var EFF=RTEF.fail=RTEF.fail||{},q15=RTEF.q=(RTEF.q||[]).filter(function(t){return Date.now()-t<15*60000});if(q15.length>=30){rtBgLater(['ef'],15*60000);return}
  var seen=lib.efSeen=lib.efSeen||{},R=(window.ACT||[]).filter(function(a){return a.sp==='Ride'&&(a.km||0)>=8&&!seen[a.id]}).sort(function(a,b){return a.day<b.day?1:-1});RTEF.left=R.length;if(!R.length)return;
- var t0=Date.now(),n=0,ch=0,wait=false,more=false,best=[],CL=rtClAll(true);
- for(var i=0;i<R.length;i++){if(Date.now()-t0>240000||n>=20){more=true;break}var a=R[i],p=null;RTEF.st=(i+1)+' von '+R.length;
-  try{p=(await rtTo(CT(m,'Strava','get_activity_streams',{activity_id:String(a.id),resolution:2000,streams:['location','altitude','distance','time','watts','heart_rate']}),60000)).payload}catch(e){if(e&&e.code==='rate_limited'){wait=true;break}seen[a.id]=1;ch=1;continue}
+ var t0=Date.now(),n=0,ch=0,wait=false,more=false,nerr=0,best=[],CL=rtClAll(true);
+ for(var i=0;i<R.length;i++){if(Date.now()-t0>240000||n>=15||q15.length>=30){more=true;break}if(rlOn()){wait=true;break}var a=R[i],p=null;RTEF.st=(i+1)+' von '+R.length;
+  q15.push(Date.now());try{p=(await rtTo(CT(m,'Strava','get_activity_streams',{activity_id:String(a.id),resolution:2000,streams:['location','altitude','distance','time','watts','heart_rate']}),60000)).payload}catch(e){if(isRL(e)){wait=true;break}/* nur nach 3 Fehlschlägen überspringen; bei Netzfehlern Durchgang abbrechen */EFF[a.id]=(EFF[a.id]||0)+1;if(EFF[a.id]>=3){seen[a.id]=1;ch=1}if(++nerr>=2){wait=true;break}continue}
   seen[a.id]=1;n++;ch=1;RTEF.left=R.length-i-1;
   if(p&&p.location){var kg=rtKgOn(a.day);rtEfMatch(p,CL).forEach(function(e){var L=(lib.ef=lib.ef||{})[e.id]=lib.ef[e.id]||[];if(L.some(function(x){return String(x[5])===String(a.id)&&Math.abs(x[1]-e.sec)<5}))return;var ob=rtEfBest(L);
    L.push([a.day,Math.round(e.sec),e.w,e.hr,kg,String(a.id)]);L.sort(function(x,y){return x[0]<y[0]?-1:1});while(L.length>30)L.shift();
@@ -5135,7 +5141,7 @@ async function rtEfRun(){var lib=RT.lib;if(!lib||!window.claude||!lib.climbs)ret
   await rtSlp(2500)}
  RTEF.st='';if(ch){try{await rtLibSave(true)}catch(e){}}if(best.length)try{hToast('🏅 Neue Bestzeit '+best[0]+(best.length>1?' und '+(best.length-1)+' weitere':''))}catch(e){}
  if(ch&&rtRtOn()){rtAnUpd('list','det','keep')}
- if(wait)rtBgLater(['ef'],15*60000);else if(more)rtBgLater(['ef'],60000)}
+ if(wait)rtBgLater(['ef'],15*60000);else if(more)rtBgLater(['ef'],q15.length>=30?15*60000:120000)}
 /* Anzeige im Anstiegs-Detail */
 function rtEfHtml(c){var EF=rtEfList(c.id);if(!EF.length)return'<p class="rtan-mt">Noch keine komplette Fahrt erfasst'+(RTEF.left?' (Nachtragen läuft)':'')+'.</p>';
  var b=rtEfBest(EF),last=EF[EF.length-1],first=EF[0],dl=function(d){return new Date(d+'T12:00').toLocaleDateString('de-AT',{day:'numeric',month:'numeric',year:'2-digit'})},wkg=function(e){return e[2]&&e[4]?e[2]/e[4]:null};
