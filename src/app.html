@@ -3711,7 +3711,7 @@ function rtCmpHtml(key){var r=RT.res[key];if(!r||!r.R)return'<p class="mu">'+(RT
  var sh=rtShares(R),ks=Object.keys(R.s).filter(function(k){return k!=='ges'}),realDay=/^\d{4}-/.test(key);
  var card='<div class="rtc" style="border-color:'+RCOL[sel]+'"><div class="rth"><b>'+(R.ed?'Eigene Route':'Route '+(sel+1))+(R.name&&!R.ed?' · '+E(R.name):'')+'</b><span class="rtsc '+(R.s.ges>=75?'ok':R.s.ges>=60?'wa':'bad')+'">'+R.s.ges+'</span></div>'
   +'<p class="rtk">'+f1(R.km)+' km · '+R.hm+' Hm · ca. '+hmS(R.est)+' h'+(R.asc?' · '+R.asc+'× '+f1(R.ckm)+' km / '+R.chm+' Hm, je ca. '+Math.round(R.tc/60)+' min':'')+'</p>'
-  +'<div class="rtsh"><small>Straßenart</small>'+rtBar(sh&&sh.road,rtCM('road'),1,'road')+'<small>Untergrund</small>'+rtBar(sh&&sh.surf,rtCM('surf'),1,'surf')+'</div>'
+  +(rtRtOn()?'':'<div class="rtsh"><small>Straßenart</small>'+rtBar(sh&&sh.road,rtCM('road'),1,'road')+'<small>Untergrund</small>'+rtBar(sh&&sh.surf,rtCM('surf'),1,'surf')+'</div>')
   +rtIvHtml(R,r)+(R.adj&&realDay?'<div class="rtadj"><span>Nur nach deiner Bestätigung: <b>'+R.adj.r+'×'+R.adj.on+' min</b> statt '+R.adj.r0+'×'+R.adj.on0+' min, gleiche Zeit im Bereich.</span><button type="button" class="pbtn sm" data-rta="'+key+'|'+sel+'">Übernehmen</button></div>':'')
   +(R.notes&&R.notes.length?'<ul class="rtn">'+R.notes.map(function(n){return'<li>'+E(n)+'</li>'}).join('')+'</ul>':'')
   +'<details class="pd"><summary>Bewertung '+R.s.ges+' von 100 ›</summary><table class="pt">'+ks.map(function(k){var mx=rtSMax(k,r.ty);return'<tr><td>'+k+'</td><td>'+R.s[k]+(k==='Vorlieben'||k==='Abwechslung'?' (±'+mx+')':' / '+mx)+'</td></tr>'}).join('')+'</table>'+(r.ty==='int'?'<p class="mu" style="font-size:.76rem">Bei Intervallen und Test zählt fast nur die Strecke: Eignung der Intervallstrecke 70, Passung zur Vorgabe 20. Die Dauer ist eine Grenze: mehr als 15 % darüber oder 20 % darunter kommt nur mit Hinweis.</p>':'')+'</details>'
@@ -4608,7 +4608,9 @@ function rtKeyRes(){var k=rtKey(),r=k&&RT.res[k];if(!r||!r.R||!r.R.length)return
 function rtDF(){var D=rtDays();Object.keys(RT.res).forEach(function(d){if(/^\d{4}-/.test(d)&&d>=iso(new Date())&&D.indexOf(d)<0&&PM[d]&&rtIsOut(PM[d][2]))D.push(d)});D.sort();
  var MR=(RT.pref&&RT.pref.mr)||{},pn=function(k){return MR[k]&&MR[k].pin?1:0},F=Object.keys(RT.res).filter(function(k){return/^f:/.test(k)}).sort().reverse().sort(function(a,b){return pn(b)-pn(a)});if(RT.cur&&/^f:/.test(RT.cur)&&F.indexOf(RT.cur)<0)F.unshift(RT.cur);return{D:D,F:F}}
 var RTMODS=[['plan','Planen','🧭'],['cmp','Vergleich','⚖️'],['prof','Profil','📈'],['anst','Anstiege','⛰️']];
-function rtModOn(k){var M=RTV.mod;if(k==='prof')return M.prof===1||M.prof==null&&(!!RTV.hs||!!rtKeyRes()&&!!M.plan);return!!M[k]}
+function rtCmpAvail(){var r=rtKeyRes();return!!(r&&r.R&&r.R.length>1)}
+function rtMods(){return RTMODS.filter(function(m){return m[0]!=='cmp'||rtCmpAvail()})}
+function rtModOn(k){var M=RTV.mod;if(k==='cmp'&&!rtCmpAvail())return false;if(k==='prof')return M.prof===1||M.prof==null&&(!!RTV.hs||!!rtKeyRes()&&!!M.plan);return!!M[k]}
 function rCmpParts(key){RTV._parts=1;try{return rtCmpHtml(key)}finally{RTV._parts=0}}
 /* Planungsfeld */
 /* Höhenprofil der gewählten Route mit Intervallstrecken */
@@ -4638,13 +4640,13 @@ function rRoutes(){var c=$('rt-b');if(!c)return;rtTitleFix();if(document.body.ge
  var st='<button type="button" class="rt2-st mu" id="rt-mqst" data-anstl="1" aria-expanded="'+!!RTV.stl+'" hidden></button>';
  var h='<div class="rt2'+(wide?' wide':' tel')+'" id="rt2"><div class="rt2-map"><div id="rt-amap"></div></div>'+wk+st+rtLayHtml();
  if(RTTK.on&&!RTTK.c)rtTkCache().then(function(){if(rtRtOn())rtAnUpd('map','keep');rtTkLoad()});
- if(wide){h+='<div class="rt2-mb" role="toolbar" aria-label="Module">'+RTMODS.map(function(m){return'<button type="button" data-rtmod="'+m[0]+'" aria-pressed="'+rtModOn(m[0])+'" title="'+m[1]+'" aria-label="'+m[1]+'"><span class="mi" aria-hidden="true">'+m[2]+'</span><span class="ml">'+m[1]+'</span></button>'}).join('')+(Object.keys(RTP).length||Object.keys(RTC).some(function(k){return RTC[k]})?'<button type="button" data-rtposx="1" title="Module wieder an ihren Platz">↺ Anordnen</button>':'')+'</div>';
+ if(wide){h+='<div class="rt2-mb" role="toolbar" aria-label="Module">'+rtMods().map(function(m){return'<button type="button" data-rtmod="'+m[0]+'" aria-pressed="'+rtModOn(m[0])+'" title="'+m[1]+'" aria-label="'+m[1]+'"><span class="mi" aria-hidden="true">'+m[2]+'</span><span class="ml">'+m[1]+'</span></button>'}).join('')+(Object.keys(RTP).length||Object.keys(RTC).some(function(k){return RTC[k]})?'<button type="button" data-rtposx="1" title="Module wieder an ihren Platz">↺ Anordnen</button>':'')+'</div>';
   var FL='';if(rtModOn('plan')){var sp=rtSecP('plan','rt2-l','Planen',rtModBody('plan',df));if(RTP.plan)FL+=sp;else h+=sp}
   var R=rtRideHtml()+'<div class="card rtan-d" id="rt-adet"></div>';['cmp','anst','verl'].forEach(function(k){if(rtModOn(k)){var sk=rtSecP(k,'',RTMODS.filter(function(m){return m[0]===k})[0][1],rtModBody(k,df));if(RTP[k])FL+=sk;else R+=sk}});
   h+='<div class="rt2-r">'+R+'</div>';
   if(rtModOn('prof'))h+=rtSecP('prof','rt2-b','Profil',rtModBody('prof',df));h+=FL}
- else{var mt=RTV.mt||(M.plan?'plan':null)||'plan',sh=RTV.shh||0;
-  h+='<section class="rt2-sh h'+sh+'" aria-label="Module"><button type="button" class="rt2-g" data-rtsh="1" aria-label="Leiste größer oder kleiner"></button><div class="rt2-tabs" role="tablist">'+RTMODS.map(function(m){return'<button type="button" role="tab" data-rtmt="'+m[0]+'" aria-selected="'+(m[0]===mt)+'">'+m[1]+'</button>'}).join('')+'</div>'
+ else{var mt=RTV.mt||(M.plan?'plan':null)||'plan',sh=RTV.shh||0;if(mt==='cmp'&&!rtCmpAvail())mt=RTV.mt='plan';
+  h+='<section class="rt2-sh h'+sh+'" aria-label="Module"><button type="button" class="rt2-g" data-rtsh="1" aria-label="Leiste größer oder kleiner"></button><div class="rt2-tabs" role="tablist">'+rtMods().map(function(m){return'<button type="button" role="tab" data-rtmt="'+m[0]+'" aria-selected="'+(m[0]===mt)+'">'+m[1]+'</button>'}).join('')+'</div>'
    +rtRideHtml()+'<div class="card rtan-d" id="rt-adet"></div><div class="rt2-sb">'+(sh?rtModBody(mt,df):rtPeek())+'</div></section>'}
  if(RTV.menu&&RT.res[RTV.menu])h+=rtFkMenu(RTV.menu);
  c.innerHTML=h+rtDlgHtml()+'</div>';rtFit2();rtLay();rtLoadShow();
@@ -5002,7 +5004,7 @@ function rtRideList(ks,unr){var h='<div class="rt2-tkc"><label class="rtck"><inp
  h+=(unr?'<p class="mu" style="font-size:.76rem;margin:4px 0">'+unr+' noch unbewertet: Ausfahrt antippen, dann „Bewerten“.</p>':'')+'<div class="rthl">'+ks.slice(0,40).map(function(id){var x=RT.hist[id];return'<button type="button" data-rth="'+id+'" class="'+(id===RTV.hs?'on':'')+'"><span><b>'+rtDayLab(x.d)+'</b> · '+E(String(x.n||'').slice(0,30))+'</span><small>'+f1(x.km||0)+' km · '+rtMatchTxt(x)+(x.v?' · '+(x.v>0?'👍':'👎'):'')+'</small></button>'}).join('')+'</div>';
  return h+'<button type="button" class="pl-lnk" data-rtlrn="1">Was die App gelernt hat ›</button>'}
 /* Vergleich: Tabelle und Karte zur Route (mit Straßenart/Untergrund zum Markieren) */
-function rtCmpMod(){var r=rtKeyRes();if(!r)return'<p class="mu">Noch keine Route. Wähle oben einen Tag oder plane unter „Frei“.</p>';var P=rCmpParts(rtKey());if(typeof P==='string')return P;return(r.R.length>1?P.table:'')+P.card+(RTV.hl?'<p class="mu" style="font-size:.74rem">Markiert: '+E(rtCM(RTV.hl.t)[RTV.hl.v]?rtCM(RTV.hl.t)[RTV.hl.v][0]:'')+' · nochmal tippen hebt auf</p>':'<p class="mu" style="font-size:.74rem">Straßenart oder Untergrund antippen: die Abschnitte werden auf der Karte markiert.</p>')}
+function rtCmpMod(){var r=rtKeyRes();if(!r)return'<p class="mu">Noch keine Route. Wähle oben einen Tag oder plane unter „Frei“.</p>';var P=rCmpParts(rtKey());if(typeof P==='string')return P;return(r.R.length>1?P.table:'')+P.card}
 /* Fenster über der Karte: Rückfrage, Bewertung, Vorlieben */
 function rtDlgHtml(){if(RTV.ask){var d=rtDraft();return'<div class="rt2-dlg" role="dialog" aria-modal="true" aria-label="Ungespeicherte Änderungen"><div class="rt2-dlgc"><p><b>Ungespeicherte Änderungen</b></p><p class="mu" style="font-size:.84rem">„'+E(d&&d.title||'Neue Tour')+'“ ist nicht gespeichert.</p><div class="row2"><button type="button" class="pbtn sm" data-rtask="save">'+(RTV.dm.of?'Änderungen speichern':'Speichern')+'</button><button type="button" class="pbtn sm sec" data-rtask="drop">Verwerfen</button><button type="button" class="pbtn sm sec" data-rtask="x">Abbrechen</button></div></div></div>'}
  if(RTV.rate&&RT.hist[RTV.rate])return'<div class="rt2-dlg" role="dialog" aria-label="Ausfahrt bewerten"><div class="rt2-dlgc"><button type="button" class="rt2-x" data-rtdlgx="1" aria-label="Schließen">✕</button>'+rtRateHtml(RTV.rate)+'</div></div>';
