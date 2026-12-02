@@ -412,6 +412,8 @@ async function runtimeCheck() {
       const left = document.body.getAttribute('data-tab') === 'heute'; location.hash = '#routen'; const r = document.querySelector('nav a[data-t="routen"]'); if (r) r.click(); await w(1200);
       return { dirty, asked, left, clean: WU_RTV.pm === 'new' && !WU_DRAFT().dm.dirty && !WU_RTV.hs }; });
     if (!lv.asked || !lv.left || !lv.clean) fail('Routen verlassen/leer starten: ' + JSON.stringify(lv)); else console.log('✓ Routen: Rückfrage beim Verlassen, Neustart leer'); }
+  { const st = await pg.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); location.hash = '#heute'; await w(400); WU_RTV.left = true; WU_RTV.pm = null; WU_RTV.d = null; WU_RTV.tab = null; WU_RTV.dm = { of: null, dirty: 1 }; delete WU_RT.res['f:draft']; location.hash = '#routen'; await w(900); return { pm: WU_RTV.pm, d: WU_RTV.d }; });
+    if (st.pm !== 'new' || st.d) fail('Routen-Start mit Tagesplänen nicht leer: ' + JSON.stringify(st)); else console.log('✓ Routen: Start leer trotz Tagesplänen'); }
   if (process.env.SLPSHOT) {
     await pg.setViewportSize({ width: 412, height: 915 }); await pg.emulateMedia({ colorScheme: 'dark' }); await pg.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
     await pg.evaluate(async () => { const t = new Date(); t.setHours(0, 41, 0, 0); const P = [[0,14,2],[14,22,3],[36,9,2],[45,18,3],[63,21,2],[84,12,1],[96,4,0],[100,26,2],[126,15,3],[141,23,2],[164,16,1],[180,14,0],[194,27,2],[221,9,3],[230,24,2],[254,18,1],[272,5,0],[277,31,2],[308,22,1],[330,13,2],[343,0,2]].filter((x) => x[1] > 0);

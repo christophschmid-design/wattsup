@@ -4803,11 +4803,11 @@ function rRoutes0(){var c=$('rt-b');if(!c)return;rtTitleFix();if(document.body.g
  if(RTV.left){RTV.left=false;RTV.mod={};RTV.cs=null;RTV.mt=null;RTV.shh=0;RTV.big=0;var tm=addD(iso(new Date()),1),d0=D.filter(function(d){return d<=tm&&!(RT.res[d]&&RT.res[d].sig===rtSig(d,PM[d]))})[0];
   /* Routen startet immer leer: neue Tour, nichts markiert (außer ein Tag wurde gezielt geöffnet oder eine ungespeicherte Tour liegt noch vor) */
   if(!RTV.tab){RTV.hs=null;RTV.hl=null;RTV.hlFit=0;RTV.aview=null;RTV.uview=null;RTV.bkIns=null;RTV.bkRen=null;rtPopHide();RTV.st='tour';RTV.ps='neu';
-   if(rtDirty()){RTV.pm='f';RTV.f=RTDK}else{if(RT.res[RTDK]){delete RT.res[RTDK];rtStore()}RTV.dm={of:null,dirty:0};rtDmSave();rtUrClr();RTV.pm='new';RTV.bkd=rtBkNew();RTV.bkm='a';RTV.d=null;RTV.fitReq='home'}RTV.mod.plan=1}}
+   if(rtDirty()&&(RT.res[RTDK]||RT.cur===RTDK)){RTV.pm='f';RTV.f=RTDK}else if(rtDirty()){RTV.pm='new';RTV.d=null;RTV.fitReq='home'}else{if(RT.res[RTDK]){delete RT.res[RTDK];rtStore()}RTV.dm={of:null,dirty:0};rtDmSave();rtUrClr();RTV.pm='new';RTV.bkd=rtBkNew();RTV.bkm='a';RTV.d=null;RTV.fitReq='home'}RTV.mod.plan=1}}
  M=RTV.mod;
  if(RTV.tab){var t=RTV.tab;RTV.tab=null;if(t==='frei'){RTV.pm='new';t='plan'}if(t==='lern'||t==='verl'){RTV.ps='fahrten';t='plan'}M[t]=1;RTV.mt=t;if(t==='anst')RTV.ps='neu';RTV.st=t==='anst'?'anst':RTV.ps==='fahrten'||RTV.ps==='touren'?'meine':'tour';if(t!=='anst'&&RTV.st==='tour')RTV.ps='neu';if(RTV.shh<1)RTV.shh=1}
  if(!rtHome()){c.innerHTML='<div class="card hc">'+rtSetHtml()+'</div>';return}
- if(RTV.pm==='d'&&!D.length)RTV.pm=null;if(RTV.pm==='f'){RTV.f=RTDK;if(!RT.res[RTDK]&&RT.cur!==RTDK)RTV.pm=null}if(!RTV.pm){RTV.pm=D.length?'d':RT.res[RTDK]?'f':'new';RTV.f=RTDK}
+ if(RTV.pm==='d'&&!D.length)RTV.pm=null;if(RTV.pm==='f'){RTV.f=RTDK;if(!RT.res[RTDK]&&RT.cur!==RTDK)RTV.pm=null}if(!RTV.pm){RTV.pm=RT.res[RTDK]&&rtDirty()?'f':'new';RTV.f=RTDK}
  if(RTV.pm==='d'&&(!RTV.d||D.indexOf(RTV.d)<0))RTV.d=D[0];
  M.plan=1;if(RTV.ps==='touren'||RTV.ps==='fahrten')RTV.st='meine';else if(RTV.st==='meine')RTV.st='tour';var stb=rtSt();
  var wide=rtAnWide(),el=$('rt-amap'),view=el&&el._wmView&&!RTV.aview?el._wmView():null;
