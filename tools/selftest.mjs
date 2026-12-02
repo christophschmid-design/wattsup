@@ -460,6 +460,10 @@ async function runtimeCheck() {
     }
     fs.writeFileSync(OUT + '/report.json', JSON.stringify({ rep, cerr: [...new Set(cerr)].slice(0, 30), errs: [...new Set(errs)].slice(0, 30) }, null, 1)); console.log('SWEEP fertig: ' + rep.length + ' Ansichten');
   }
+  { await pg.evaluate(() => { WU_WDSET('Routen: Kartensuche'); window.__wdStop = 1; const t = performance.now(); while (performance.now() - t < 6500) { } location.reload(); });
+    await pg.waitForTimeout(9000);
+    const wd = await pg.evaluate(() => ({ h: WU_WD().hang, sk: WU_WDSKIP('Routen: Kartensuche'), other: WU_WDSKIP('Routen: Belag') }));
+    if (!wd.h || wd.h.c !== 'Routen: Kartensuche' || !wd.sk || wd.other) fail('Wächter: Hänger nicht erkannt ' + JSON.stringify(wd)); else console.log('✓ Wächter: Hänger erkannt, Arbeit pausiert'); }
   await b.close();
 }
 
