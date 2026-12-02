@@ -460,7 +460,8 @@ async function runtimeCheck() {
     }
     fs.writeFileSync(OUT + '/report.json', JSON.stringify({ rep, cerr: [...new Set(cerr)].slice(0, 30), errs: [...new Set(errs)].slice(0, 30) }, null, 1)); console.log('SWEEP fertig: ' + rep.length + ' Ansichten');
   }
-  { await pg.evaluate(() => { setTimeout(() => { WU_WDSET('Routen: Kartensuche'); window.__wdStop = 1; const t = performance.now(); while (performance.now() - t < 6500) { } location.reload(); }, 50); });
+  await pg.route('https://wd.test/block', async (r) => { await new Promise((ok) => setTimeout(ok, 6500)); await r.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, body: 'x' }); });
+  { await pg.evaluate(() => { setTimeout(() => { WU_WDSET('Routen: Kartensuche'); window.__wdStop = 1; const x = new XMLHttpRequest(); x.open('GET', 'https://wd.test/block', false); try { x.send(); } catch (e) { } location.reload(); }, 50); });
     await pg.waitForTimeout(9000);
     const wd = await Promise.race([new Promise((r) => setTimeout(() => r({ to: 1 }), 15000)), pg.evaluate(() => ({ h: WU_WD().hang, sk: WU_WDSKIP('Routen: Kartensuche'), other: WU_WDSKIP('Routen: Belag') }))]);
     if (!wd.h || wd.h.c !== 'Routen: Kartensuche' || !wd.sk || wd.other) fail('Wächter: Hänger nicht erkannt ' + JSON.stringify(wd)); else console.log('✓ Wächter: Hänger erkannt, Arbeit pausiert'); }
