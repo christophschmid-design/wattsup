@@ -1076,7 +1076,7 @@ a[href*="strava.com"]{position:relative}a[href*="strava.com"]::after{content:'';
 .whyxw{margin:-2px 0 8px 46px;font-size:.78rem}@media (max-width:600px){.whyxw{margin-left:0}}.whyxw .whyx{padding:6px 0 2px}.whyxw table{font-size:.76rem}
 .slp svg{width:100%;height:auto;display:block}.slp p{margin:4px 0 0;font-size:.76rem}
 .eta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:.8rem;margin:2px 0 4px}.eta b{font-weight:700}.eta span{color:var(--mu);font-size:.74rem}
-</style>
+.rt-stash{margin:6px 0;font-size:13px;color:var(--mu,#8a99aa)}.rt-stash .lnk{background:none;border:0;padding:6px 4px;color:var(--ac,#5aa2ff);font:inherit;font-weight:600;cursor:pointer}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -2626,7 +2626,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 if(b.hasAttribute('data-hx')){var q=b.getAttribute('data-hx').split('|');if(q[0]==='why')HX.why=!HX.why;else if(q[0]==='mob')HX.mob=!HX.mob;else{var d=q[1],on=!(HX.fuel[d]!=null?HX.fuel[d]:fuelAuto(d));HX.fuel[d]=on;var cd=b.closest('.hses'),st=cd&&cd.querySelector('.hst');if(st){var fx=cd.querySelector('.hfuel');if(fx)fx.remove();if(on&&PM[d])st.insertAdjacentHTML('afterend',fuelHtml(PM[d],d));b.classList.toggle('on',on);return}}rH();return}
 if(b.hasAttribute('data-go')){go(b.getAttribute('data-go'));return}
 var v=Number(b.getAttribute('data-do'));DOFF=b.hasAttribute('data-dabs')||v===0?v:Math.max(-60,Math.min(13,DOFF+v));rH();window.scrollTo(0,0)},true);
-function go(t){try{history.replaceState(null,'','#'+t)}catch(x){location.hash=t}H.show();window.scrollTo(0,0);try{tabRefresh(t)}catch(x){}if(t==='routen')setTimeout(rRoutes,30);}
+function go(t){if(t!=='routen'){try{RTV.left=true}catch(x){}}try{history.replaceState(null,'','#'+t)}catch(x){location.hash=t}H.show();window.scrollTo(0,0);try{tabRefresh(t)}catch(x){}if(t==='routen')setTimeout(rRoutes,30);}
 window.WU_GO=go;
 
 /* ---------- Reiter Weg ---------- */
@@ -4803,11 +4803,11 @@ function rRoutes0(){var c=$('rt-b');if(!c)return;rtTitleFix();if(document.body.g
  if(RTV.left){RTV.left=false;RTV.mod={};RTV.cs=null;RTV.mt=null;RTV.shh=0;RTV.big=0;var tm=addD(iso(new Date()),1),d0=D.filter(function(d){return d<=tm&&!(RT.res[d]&&RT.res[d].sig===rtSig(d,PM[d]))})[0];
   /* Routen startet immer leer: neue Tour, nichts markiert (außer ein Tag wurde gezielt geöffnet oder eine ungespeicherte Tour liegt noch vor) */
   if(!RTV.tab){RTV.hs=null;RTV.hl=null;RTV.hlFit=0;RTV.aview=null;RTV.uview=null;RTV.bkIns=null;RTV.bkRen=null;rtPopHide();RTV.st='tour';RTV.ps='neu';
-   if(rtDirty()&&(RT.res[RTDK]||RT.cur===RTDK)){RTV.pm='f';RTV.f=RTDK}else if(rtDirty()){RTV.pm='new';RTV.d=null;RTV.fitReq='home'}else{if(RT.res[RTDK]){delete RT.res[RTDK];rtStore()}RTV.dm={of:null,dirty:0};rtDmSave();rtUrClr();RTV.pm='new';RTV.bkd=rtBkNew();RTV.bkm='a';RTV.d=null;RTV.fitReq='home'}RTV.mod.plan=1}}
+   if(rtDirty()&&RT.res[RTDK]){try{localStorage.setItem('rt_stash',JSON.stringify(RT.res[RTDK]))}catch(e){}}{if(RT.res[RTDK]){delete RT.res[RTDK];rtStore()}if(RT.cur===RTDK)RT.cur=null;RTV.dm={of:null,dirty:0};rtDmSave();rtUrClr();RTV.pm='new';RTV.bkd=rtBkNew();RTV.bkm='a';RTV.d=null;RTV.f=RTDK;RTV.sel=0;RTV.view=null;RTV.fitReq='home'}RTV.mod.plan=1}}
  M=RTV.mod;
  if(RTV.tab){var t=RTV.tab;RTV.tab=null;if(t==='frei'){RTV.pm='new';t='plan'}if(t==='lern'||t==='verl'){RTV.ps='fahrten';t='plan'}M[t]=1;RTV.mt=t;if(t==='anst')RTV.ps='neu';RTV.st=t==='anst'?'anst':RTV.ps==='fahrten'||RTV.ps==='touren'?'meine':'tour';if(t!=='anst'&&RTV.st==='tour')RTV.ps='neu';if(RTV.shh<1)RTV.shh=1}
  if(!rtHome()){c.innerHTML='<div class="card hc">'+rtSetHtml()+'</div>';return}
- if(RTV.pm==='d'&&!D.length)RTV.pm=null;if(RTV.pm==='f'){RTV.f=RTDK;if(!RT.res[RTDK]&&RT.cur!==RTDK)RTV.pm=null}if(!RTV.pm){RTV.pm=RT.res[RTDK]&&rtDirty()?'f':'new';RTV.f=RTDK}
+ if(RTV.pm==='d'&&!D.length)RTV.pm=null;if(RTV.pm==='f'){RTV.f=RTDK;if(!RT.res[RTDK]&&RT.cur!==RTDK)RTV.pm=null}if(!RTV.pm){RTV.pm='new';RTV.f=RTDK}
  if(RTV.pm==='d'&&(!RTV.d||D.indexOf(RTV.d)<0))RTV.d=D[0];
  M.plan=1;if(RTV.ps==='touren'||RTV.ps==='fahrten')RTV.st='meine';else if(RTV.st==='meine')RTV.st='tour';var stb=rtSt();
  var wide=rtAnWide(),el=$('rt-amap'),view=el&&el._wmView&&!RTV.aview?el._wmView():null;
@@ -5159,6 +5159,9 @@ function rtClShort(n){n=String(n||'');var i=n.indexOf(' → ');return i>0?n.slic
 var RTDK='f:draft';RTV.ps='neu';RTV.dm={of:null,dirty:0};try{Object.assign(RTV.dm,JSON.parse(localStorage.getItem('rtdm1')||'{}'))}catch(e){}
 function rtDmSave(){try{localStorage.setItem('rtdm1',JSON.stringify(RTV.dm))}catch(e){}}
 function rtDraft(){return RT.res[RTDK]||null}
+function rtStash(){try{return JSON.parse(localStorage.getItem('rt_stash')||'null')}catch(e){return null}}
+function rtStashHtml(){var o=rtStash();if(!o||!o.R||!o.R[0])return'';var R=o.R[0];return'<p class="rt-stash">Ungespeicherte Tour von zuletzt ('+f1(R.km)+' km) <button type="button" class="lnk" data-rtstash="open">Öffnen</button> · <button type="button" class="lnk" data-rtstash="drop">Verwerfen</button></p>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rtstash]');if(!b)return;e.preventDefault();var o=rtStash();try{localStorage.removeItem('rt_stash')}catch(x){}if(b.getAttribute('data-rtstash')==='open'&&o){RT.res[RTDK]=o;rtStore();RTV.dm={of:null,dirty:1};rtDmSave();RT.cur=RTDK;RTV.pm='f';RTV.f=RTDK;RTV.sel=0;RTV.view=null;RTV.fitReq='route'}rRoutes()},true);
 function rtDirty(){return!!(RTV.dm.dirty&&(rtDraft()||RT.cur===RTDK))}
 function rtTours(){var MR=(RT.pref&&RT.pref.mr)||{};return Object.keys(RT.res).filter(function(k){return/^f:/.test(k)&&k!==RTDK&&RT.res[k]&&RT.res[k].sv}).sort(function(a,b){var pa=MR[a]&&MR[a].pin?1:0,pb=MR[b]&&MR[b].pin?1:0;return pb-pa||(RT.res[b].ts||0)-(RT.res[a].ts||0)})}
 /* einmalig: alle automatisch gespeicherten Frei-Planungen weg (auf allen Geräten), Tages-Routen bleiben */
@@ -5201,7 +5204,7 @@ function rtPlanMod(D,F){var on=window.WU_ROUTE&&window.WU_ROUTE_ON&&WU_ROUTE_ON(
  if(rtSt()!=='meine')seg='';if(ps==='touren')return seg+rtTourList();if(ps==='fahrten')return seg+rtRideList(ks,unr);
  var h=seg+(on?'':rtErrCard('Routen gibt es nur in der App mit eingerichtetem Push-Dienst.',null)),info='<button type="button" class="pl-ic" data-rttips="1" aria-pressed="'+!!RTV.tips+'" title="Hilfe">ⓘ</button>';
  var stb=RTV.stO&&rtHome0()?rtStartBar():'';
- if(RTV.pm==='new'){h+='<div class="pl-h"><b class="pl-t">Neue Tour</b><span class="pl-a">'+rtUrHtml()+rtStChip()+info+'</span></div>'+stb+rtBkHtml();if(!D.length)h+=rtTip('nod','Keine Draußen-Radeinheit in den nächsten 8 Tagen. Stell eine Einheit auf „Draußen“ oder plane hier frei.');return h+'<details class="bk-auto"><summary>Oder automatisch vorschlagen (Dauer, Art, Richtung)</summary>'+rtFreeForm()+'</details>'}
+ if(RTV.pm==='new'){h+='<div class="pl-h"><b class="pl-t">Neue Tour</b><span class="pl-a">'+rtUrHtml()+rtStChip()+info+'</span></div>'+rtStashHtml()+stb+rtBkHtml();if(!D.length)h+=rtTip('nod','Keine Draußen-Radeinheit in den nächsten 8 Tagen. Stell eine Einheit auf „Draußen“ oder plane hier frei.');return h+'<details class="bk-auto"><summary>Oder automatisch vorschlagen (Dauer, Art, Richtung)</summary>'+rtFreeForm()+'</details>'}
  var key=rtKey(),r=RT.res[key],sel=r&&r.R&&r.R.length?Math.min(RTV.sel,r.R.length-1):0,R=r&&r.R&&r.R[sel],busy=RT.cur===key;
  if(RTV.pm==='d'){var ok=r&&r.sig===rtSig(key,PM[key]);h+='<div class="pl-h"><span class="pl-t"><b>'+rtDayLab(key)+'</b> '+E(String(PM[key]&&PM[key][2]||'').replace(/🔑\s*/,'').replace(/^Ausfahrt draußen:\s*/,'').slice(0,40))+'</span></div><div class="pl-h2"><span class="pl-s">'+(ok&&R?rtSum(R):'')+'</span><span class="pl-a">'+rtStChip()+(ok&&R?'<button type="button" class="pl-ic" data-rtg="'+key+'|'+sel+'" title="GPX speichern" aria-label="GPX speichern">⤓</button><button type="button" class="pl-ic" data-rtbig="1" title="Karte im Detail" aria-label="Karte im Detail">⤢</button>':'')+info+'</span></div>'+stb;
   if(!ok)return h+(busy?'<p class="mu">'+(RT.libSt||'Routen werden berechnet …')+'</p>':RT.err&&!RT.busy?rtErrCard('Berechnung fehlgeschlagen: '+RT.err,'rtrun'):'<p class="mu">Routen werden gleich berechnet …</p>');
