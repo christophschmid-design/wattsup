@@ -917,14 +917,16 @@
     var c = cfg();
     if (!HC) { if (force) toast('Diese App-Version kann Health Connect noch nicht lesen. Bitte zuerst aktualisieren.'); return; }
     var d4 = new Date(); d4.setHours(4, 0, 0, 0); if (d4.getTime() > now()) d4.setDate(d4.getDate() - 1);
-    var quiet = force === 'q', now1 = force === 'now' || quiet; if (now1) { if (!c.hcOk || c.hcOn === false) { if (!quiet) toast('Health Connect ist noch nicht verbunden: Menü → Health Connect.'); return; } force = false; }
+    var quiet = force === 'q', now1 = force === 'now' || quiet; if (now1) { if (!c.hcOk || c.hcOn === false) { if (!quiet) toast('Health Connect ist noch nicht verbunden: Menü → Health Connect.'); return; } force = false;
+      /* einmalig: Puls (für den Schlaf-Verlauf) nachträglich erlauben lassen, nur nach Tippen auf „jetzt holen“ */
+      if (!quiet && !c.hcHrAsk) { setCfg({ hcHrAsk: 1 }); try { await HC.requestAuthorization({ read: ['weight', 'bodyFat', 'sleep', 'restingHeartRate', 'heartRateVariability', 'heartRate'], write: [] }); } catch (e) { } } }
     if (!now1 && !force && (!c.hcOk || c.hcOn === false || (now() - (c.hcLast || 0) < 10 * 60000 && (c.hcLast || 0) > d4.getTime()))) return;
     hcBusy = true;
     try {
       var av = await HC.isAvailable();
       if (!av || !av.available) { if (force) toast('Health Connect ist auf diesem Handy nicht verfügbar' + (av && av.reason ? ': ' + av.reason : '.')); return; }
       if (force) {
-        var st = null; try { st = await HC.requestAuthorization({ read: ['weight', 'bodyFat', 'sleep', 'restingHeartRate', 'heartRateVariability'], write: [] }); } catch (e) { }
+        var st = null; try { st = await HC.requestAuthorization({ read: ['weight', 'bodyFat', 'sleep', 'restingHeartRate', 'heartRateVariability', 'heartRate'], write: [] }); } catch (e) { }
         if (!st || (st.readAuthorized || []).indexOf('weight') < 0) {
           /* Manche Versionen melden den Status ungenau: Lesen trotzdem versuchen */
           try { await HC.readSamples({ dataType: 'weight', startDate: new Date(now() - 864e5).toISOString(), endDate: new Date().toISOString(), limit: 1 }); }
@@ -969,7 +971,7 @@
     if (!HC) { show(); return; }
     try { var av = await HC.isAvailable(); row('Health Connect', (av.available ? 'verfügbar' : 'nicht verfügbar') + (av.reason ? ' (' + av.reason + ')' : ''), !!av.available); } catch (e) { row('Health Connect', 'Fehler: ' + (e.message || e), false); }
     row('In WattsUp verbunden', c.hcOk ? 'ja, seit ' + new Date(c.hcOk).toLocaleString('de-AT') + (c.hcScope === 2 ? '' : ' (nur Gewicht, bitte neu verbinden)') : 'nein', !!c.hcOk);
-    var types = [['weight', 'Gewicht', 'kg'], ['bodyFat', 'Körperfett', '%'], ['sleep', 'Schlaf', ''], ['restingHeartRate', 'Ruhepuls', 'bpm'], ['heartRateVariability', 'HRV', 'ms']];
+    var types = [['weight', 'Gewicht', 'kg'], ['bodyFat', 'Körperfett', '%'], ['sleep', 'Schlaf', ''], ['restingHeartRate', 'Ruhepuls', 'bpm'], ['heartRateVariability', 'HRV', 'ms'], ['heartRate', 'Puls in der Nacht', 'bpm']];
     if (HC.checkAuthorization) {
       try { var au = await HC.checkAuthorization({ read: types.map(function (t) { return t[0]; }), write: [] }); var ok = au.readAuthorized || []; row('Freigaben', types.map(function (t) { return t[1] + (ok.indexOf(t[0]) >= 0 ? ' ✓' : ' ✗'); }).join(', ')); } catch (e) { row('Freigaben', 'nicht abfragbar: ' + (e.message || e)); }
     }
@@ -986,8 +988,8 @@
     show();
   }
   /* Schlaf, Ruhepuls, HRV */
-  async function hcRead(type, days) {
-    try { var r = await HC.readSamples({ dataType: type, startDate: new Date(now() - days * 864e5).toISOString(), endDate: new Date().toISOString(), limit: 1000, ascending: true }); return (r && r.samples) || []; } catch (e) { return []; }
+  async function hcRead(type, days, lim, desc) {
+    try { var r = await HC.readSamples({ dataType: type, startDate: new Date(now() - days * 864e5).toISOString(), endDate: new Date().toISOString(), limit: lim || 1000, ascending: !desc }); return (r && r.samples) || []; } catch (e) { return []; }
   }
   function stg(x) { return String(x.stage || x.sleepState || x.type || x.state || '').toLowerCase(); }
   function mins(a, b) { return Math.max(0, (new Date(b) - new Date(a)) / 60000); }
@@ -999,6 +1001,11 @@
       var end = x.endDate || x.startDate; if (!end) return;
       var o = O(dayOf(end)), segs = Array.isArray(x.stages) && x.stages.length ? x.stages : (x.sleepState ? [x] : null);
       if (segs) {
+        /* Verlauf der Nacht: Phasen mit Minuten ab Einschlafen (0 wach, 1 REM, 2 leicht, 3 tief) */
+        var t0 = null; segs.forEach(function (g) { var a = new Date(g.startDate || g.start || g.startTime).getTime(); if (a && (t0 == null || a < t0)) t0 = a; });
+        if (t0 != null) { if (o.s0 == null || t0 < o.s0) { var sh = o.s0 != null ? Math.round((o.s0 - t0) / 60000) : 0; o.seg = (o.seg || []).map(function (q) { return [q[0] + sh, q[1], q[2]]; }); o.s0 = t0; }
+          segs.forEach(function (g) { var a = new Date(g.startDate || g.start || g.startTime).getTime(), b = new Date(g.endDate || g.end || g.endTime).getTime(), k = stg(g); if (!a || !b || b <= a || /inbed|in_bed/.test(k)) return; var c = /awake|out/.test(k) ? 0 : /rem/.test(k) ? 1 : /deep/.test(k) ? 3 : 2; (o.seg = o.seg || []).push([Math.round((a - o.s0) / 60000), Math.max(1, Math.round((b - a) / 60000)), c]); });
+          o.seg.sort(function (x, y) { return x[0] - y[0]; }); if (o.seg.length > 300) o.seg = o.seg.slice(0, 300); }
         segs.forEach(function (g) {
           var a = g.startDate || g.start || g.startTime, b = g.endDate || g.end || g.endTime, m = a && b ? mins(a, b) : 0, k = stg(g);
           if (/awake|out/.test(k)) o.awake = (o.awake || 0) + m;
@@ -1007,6 +1014,12 @@
         });
       } else { o.sl = (o.sl || 0) + mins(x.startDate, x.endDate); }
     });
+    /* Puls in der Nacht (5-Minuten-Mittel), nur für die letzten Nächte mit Phasen */
+    try {
+      var hrS = await hcRead('heartRate', 1.2, 5000, true), pts = [];
+      hrS.forEach(function (x) { var L = Array.isArray(x.samples) && x.samples.length ? x.samples : [x]; L.forEach(function (q) { var t = new Date(q.time || q.startDate || x.startDate).getTime(), v = q.beatsPerMinute != null ? q.beatsPerMinute : q.value; if (t && v > 25 && v < 220) pts.push([t, v]); }); });
+      Object.keys(out).forEach(function (d) { var o = out[d]; if (!o.seg || !o.s0) return; var end = 0; o.seg.forEach(function (q) { end = Math.max(end, q[0] + q[1]); }); var B = {}; pts.forEach(function (p) { var m = (p[0] - o.s0) / 60000; if (m < 0 || m > end) return; var k = Math.floor(m / 5) * 5; (B[k] = B[k] || []).push(p[1]); }); var hr = Object.keys(B).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return [k, Math.round(B[k].reduce(function (a, b) { return a + b; }, 0) / B[k].length)]; }); if (hr.length >= 4) o.hr = hr; });
+    } catch (e) { }
     var rh = await hcRead('restingHeartRate', 35), rb = {};
     rh.forEach(function (x) { var d = dayOf(x.startDate); if (x.value > 25 && x.value < 120) rb[d] = rb[d] == null ? x.value : Math.min(rb[d], x.value); });
     Object.keys(rb).forEach(function (d) { O(d).rhr = Math.round(rb[d]); });

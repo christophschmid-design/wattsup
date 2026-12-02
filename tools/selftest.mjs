@@ -404,6 +404,20 @@ async function runtimeCheck() {
   if (process.env.ELOGOUT) { const el = await pg.evaluate(() => (window.ELOG || []).map((x) => x.src + ': ' + x.act + ' | ' + (x.msg || ''))); console.log('ELOG ' + el.length + '\n' + el.join('\n')); }
   if (errs.length) for (const e of [...new Set(errs)].slice(0, 5)) fail('Skriptfehler: ' + e.slice(0, 200));
   if (process.env.SHOTS) { await pg.setViewportSize({ width: 390, height: 844 }); for (const [h, f, k] of [['weg', 'saison'], ['saison', 'phasen'], ['analyse', 'f_leist', 'leist'], ['analyse', 'f_trn', 'trn'], ['analyse', 'f_koerp', 'koerp'], ['analyse', 'f_abz', 'abz'], ['einheiten', 'f_einh']]) { await pg.evaluate(([h, k]) => { location.hash = '#' + h; if (k) { const b = document.querySelector('#analyse [data-atop="' + k + '"]'); if (b) b.click(); } }, [h, k]); await pg.waitForTimeout(900); await pg.evaluate(() => window.scrollTo(0, 0)); await pg.screenshot({ path: process.env.SHOTS + '/' + f + '.png' }); } for (const k of ['rb1', 'rb2']) { await pg.setViewportSize({ width: 390, height: 3400 }); await pg.evaluate((k) => window.WU_OPEN(k), k); await pg.waitForTimeout(1000); await pg.evaluate(() => document.querySelectorAll('#sh details').forEach((d) => d.open = true)); await pg.waitForTimeout(300); await pg.screenshot({ path: process.env.SHOTS + '/' + k + '.png' }); await pg.evaluate(() => document.getElementById('shx').click()); } }
+  if (process.env.SLPSHOT) {
+    await pg.setViewportSize({ width: 412, height: 915 }); await pg.emulateMedia({ colorScheme: 'dark' }); await pg.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    await pg.evaluate(async () => { const t = new Date(); t.setHours(0, 41, 0, 0); const P = [[0,14,2],[14,22,3],[36,9,2],[45,18,3],[63,21,2],[84,12,1],[96,4,0],[100,26,2],[126,15,3],[141,23,2],[164,16,1],[180,14,0],[194,27,2],[221,9,3],[230,24,2],[254,18,1],[272,5,0],[277,31,2],[308,22,1],[330,13,2],[343,0,2]].filter((x) => x[1] > 0);
+      const hr = []; for (let m = 0; m < 343; m += 5) hr.push([m, Math.round(58 - 6 * Math.sin(Math.min(1, m / 120) * 1.4) + (m > 170 && m < 200 ? 9 : 0) + (m > 300 ? 4 : 0) + (m % 15 === 0 ? 1 : 0))]);
+      const d = t.toISOString().slice(0, 10), loc = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+      await WU_REC([{ d: loc, sl: 343, deep: 75, rem: 89, light: 179, awake: 23, st: true, rhr: 62, hrv: 35, s0: t.getTime(), seg: P, hr }]); location.hash = '#heute'; });
+    await pg.waitForTimeout(2500);
+    await pg.evaluate(() => { const w0 = [...document.querySelectorAll('button,a,[role=button]')].filter((x) => /Warum\?/.test(x.textContent))[0]; if (w0) w0.click(); }); await pg.waitForTimeout(800);
+    await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-whyi]')][0]; if (b) b.click(); const w = document.querySelector('.why'); if (w) w.scrollIntoView(); window.scrollBy(0, -90); });
+    await pg.waitForTimeout(600); await pg.screenshot({ path: process.env.SLPSHOT + '/schlaf.png' });
+    await pg.evaluate(() => { const b = [...document.querySelectorAll('[data-whyi]')]; b.forEach((x, i) => { if (i) x.click(); }); });
+    await pg.waitForTimeout(400); await pg.evaluate(() => { const w = document.querySelectorAll('.whyxw:not([hidden])'); if (w[1]) w[1].scrollIntoView({ block: 'center' }); });
+    await pg.waitForTimeout(400); await pg.screenshot({ path: process.env.SLPSHOT + '/belastung.png' });
+  }
   if (process.env.QSHOT) {
     await pg.setViewportSize({ width: 390, height: 844 });
     await pg.evaluate(() => { location.hash = '#analyse'; }); await pg.waitForTimeout(1200);
