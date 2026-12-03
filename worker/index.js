@@ -241,16 +241,16 @@ export default {
     if (url.pathname === '/roads') {
       const S = Number(url.searchParams.get('s')), W = Number(url.searchParams.get('w')), N = Number(url.searchParams.get('n')), E = Number(url.searchParams.get('e')), cl = url.searchParams.get('c') === 'all' ? 'all' : 'main';
       if (![S, W, N, E].every(isFinite) || N <= S || E <= W || N - S > .6 || E - W > .9) return new Response('bad', { status: 400, headers: cors });
-      const bb = [S, W, N, E].map(function (x) { return x.toFixed(3); }).join(','), ck = new Request('https://wattsup-cache.invalid/roads?bb=' + bb + '&c=' + cl + '&v=1'), cache = caches.default;
+      const bb = [S, W, N, E].map(function (x) { return x.toFixed(3); }).join(','), ck = new Request('https://wattsup-cache.invalid/roads?bb=' + bb + '&c=' + cl + '&v=2'), cache = caches.default;
       let r = await cache.match(ck);
       if (!r) {
         const q = '[out:json][timeout:180];(way(' + bb + ')[highway~"^(primary|secondary|tertiary)$"];' + (cl === 'all' ? 'way(' + bb + ')[highway~"^(unclassified|residential)$"][name];' : '') + ');out tags geom;';
         let up = null, why = [];
         for (const ep of ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']) {
-          try { const x = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'WattsUp-Trainingsapp (privat)', 'Referer': 'https://christophschmid-design.github.io/wattsup/' }, body: 'data=' + encodeURIComponent(q) }); if (x.ok) { up = x; break; } why.push(new URL(ep).host + ' ' + x.status); } catch (e) { why.push(new URL(ep).host + ' ' + String(e && e.message || e).slice(0, 40)); }
+          try { const x = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'WattsUp-Trainingsapp (privat)', 'Referer': 'https://christophschmid-design.github.io/wattsup/' }, body: 'data=' + encodeURIComponent(q) }); if (x.ok) { /* nur vollständige Antworten ohne Abbruchmeldung weitergeben und merken: abgebrochene Antworten sind unlesbar und blieben sonst 30 Tage im Zwischenspeicher */ const t = await x.text(), tail = t.slice(-3000); if (t.trim().slice(-1) === '}' && t.trim().charAt(0) === '{' && !/"remark"\s*:\s*"[^"]*(runtime error|timed out|out of memory|rate_limited)/i.test(tail)) { up = t; break; } why.push(new URL(ep).host + ' unvollständig'); continue; } why.push(new URL(ep).host + ' ' + x.status); } catch (e) { why.push(new URL(ep).host + ' ' + String(e && e.message || e).slice(0, 40)); }
         }
         if (!up) return new Response('Overpass: ' + why.join(', '), { status: 502, headers: cors });
-        r = new Response(up.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=2592000' } });
+        r = new Response(up, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=2592000' } });
         ctx.waitUntil(cache.put(ck, r.clone()));
       }
       return new Response(r.body, { headers: Object.assign({ 'Content-Type': 'application/json' }, cors) });

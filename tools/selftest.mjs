@@ -453,6 +453,11 @@ async function runtimeCheck() {
     if (Math.abs(cs.L - cs.road) > 50 || cs.chord > cs.L / 2) fail('Kurvige Straße: Länge entlang der Straße falsch ' + JSON.stringify(cs)); else console.log('✓ Kurvige Bergstraßen: Umweg-Prüfung nutzt Straßenlänge ' + JSON.stringify(cs)); }
   { const rs = await pg.evaluate(() => ({ res: WU_RTRESUME(), off: WU_OFFL('Keine Verbindung (Failed to fetch)'), on: WU_OFFL('HTTP 429') }));
     if (rs.res === false || !rs.off || rs.on) fail('Pause der Anstiegssuche: ' + JSON.stringify(rs)); else console.log('✓ Anstiegssuche: Pause lässt sich sofort beenden, Netzfehler erkannt'); }
+  { const sp = await pg.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const q = WU_RTRQ(); if (!q) return { skip: 1 }; const keep = window.WU_ROADS, T0 = q.t.length;
+      q.t.forEach((t) => { t.done = 1; }); const T = q.t[0]; delete T.done; q.i = 0; delete q.wait; window.WU_ROADS = async () => { throw new Error('Straßenabfrage: unlesbare Antwort'); };
+      WU_RTRESUME(); for (let i = 0; i < 80 && !(T.done && q.t.slice(1, 5).every((x) => x.done)); i++) await w(500); window.WU_ROADS = keep;
+      const r = { split: q.t.length - T0, sub: q.t.slice(1, 5).filter((x) => x.sub).length, skipped: q.t.filter((x) => x.skip).length, waitOff: !q.wait || q.wait < Date.now() + 70000 }; q.t = q.t.filter((x) => !x.sub); q.t.forEach((t) => { delete t.skip; delete t.nf; }); return r; });
+    if (sp.skip) console.log('– Kachel teilen: keine Kacheln'); else if (sp.split !== 4 || sp.sub !== 4 || sp.skipped < 4) fail('Kachel mit Fehlern hält Suche auf: ' + JSON.stringify(sp)); else console.log('✓ Kachel mit Kartenserver-Fehlern wird geteilt und übersprungen: ' + JSON.stringify(sp)); }
   if (process.env.SLPSHOT) {
     await pg.setViewportSize({ width: 412, height: 915 }); await pg.emulateMedia({ colorScheme: 'dark' }); await pg.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
     await pg.evaluate(async () => { const t = new Date(); t.setHours(0, 41, 0, 0); const P = [[0,14,2],[14,22,3],[36,9,2],[45,18,3],[63,21,2],[84,12,1],[96,4,0],[100,26,2],[126,15,3],[141,23,2],[164,16,1],[180,14,0],[194,27,2],[221,9,3],[230,24,2],[254,18,1],[272,5,0],[277,31,2],[308,22,1],[330,13,2],[343,0,2]].filter((x) => x[1] > 0);
