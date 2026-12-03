@@ -4631,8 +4631,9 @@ function rtRq(){var lib=RT.lib;if(!lib)return null;var h=rtHome0();if(!h)return 
  if(!lib.rq||lib.rq.v!==1||lib.rq.home!==CF.home){var T=[];for(var i=-5;i<=5;i++)for(var j=-5;j<=5;j++){var s=h[0]+i*RTRDLA-RTRDLA/2,w=h[1]+j*RTRDLO-RTRDLO/2,c=[s+RTRDLA/2,w+RTRDLO/2],d=rtHav(h,c)/1000;
    /* Abstand der nächsten Kachelecke zum Start: Kachel gehört zum Ring, sobald sie ihn berührt */
    var dn=rtHav(h,[Math.max(s,Math.min(h[0],s+RTRDLA)),Math.max(w,Math.min(h[1],w+RTRDLO))])/1000;if(dn>90)continue;T.push({s:+s.toFixed(3),w:+w.toFixed(3),n:+(s+RTRDLA).toFixed(3),e:+(w+RTRDLO).toFixed(3),c:dn<=50?'all':'main',d:Math.round(d)})}
-  T.sort(function(a,b){return a.d-b.d});lib.rq={v:1,home:CF.home,t:T,i:0,nC:0,man:[]}}
- return lib.rq}
+  T.sort(function(a,b){return a.d-b.d});lib.rq={v:1,home:CF.home,t:T,i:0,nC:0,man:[],r2:1}}
+ var q=lib.rq;if(!q.r2){q.r2=1;q.t.forEach(function(t){delete t.done;delete t.ci});q.i=0;delete q.wait}
+ return q}
 /* Straßenstücke gleicher Nummer/gleichen Namens zu durchgehenden Linien verbinden */
 function rtChains(els){var G={};(els||[]).forEach(function(w){if(w.type!=='way'||!w.geometry||w.geometry.length<2)return;var t=w.tags||{};if(t.bicycle==='no'||/^(gravel|unpaved|dirt|ground|grass|fine_gravel|compacted|sand|mud|earth)$/.test(t.surface||''))return;var k=t.ref||t.name;if(!k)return;(G[k]=G[k]||[]).push(w.geometry.map(function(g){return[g.lat,g.lon]}))});
  var out=[];Object.keys(G).forEach(function(k){var W=G[k],used=W.map(function(){return false}),key=function(p){return p[0].toFixed(6)+','+p[1].toFixed(6)};
@@ -4641,15 +4642,16 @@ function rtChains(els){var G={};(els||[]).forEach(function(w){if(w.type!=='way'|
      if(a0===t0){ch=ch.concat(a.slice(1))}else if(a1===t0){ch=ch.concat(a.slice(0,-1).reverse())}else if(a1===h0){ch=a.slice(0,-1).concat(ch)}else if(a0===h0){ch=a.slice(1).reverse().concat(ch)}else continue;used[j]=true;grow=true}}
    var L=0;for(var z=1;z<ch.length;z++)L+=rtHav(ch[z-1],ch[z]);if(L>=1000)out.push({k:k,p:ch,L:L})}});return out}
 /* Punkte alle 3 km auf der Linie (inkl. Anfang und Ende), in Abschnitte zu höchstens 9 Punkten */
-function rtChainSegs(ch){var P=[ch.p[0]],acc=0;for(var z=1;z<ch.p.length;z++){acc+=rtHav(ch.p[z-1],ch.p[z]);if(acc>=3000){P.push(ch.p[z]);acc=0}}var last=ch.p[ch.p.length-1];if(rtHav(P[P.length-1],last)>300)P.push(last);else P[P.length-1]=last;
- var S=[];for(var i=0;i<P.length-1;i+=7)S.push(P.slice(i,Math.min(P.length,i+9)));return S}
+function rtChainSegs(ch){var P=[ch.p[0]],cd=[0],cum=0,acc=0;for(var z=1;z<ch.p.length;z++){var dz=rtHav(ch.p[z-1],ch.p[z]);acc+=dz;cum+=dz;if(acc>=3000){P.push(ch.p[z]);cd.push(cum);acc=0}}var last=ch.p[ch.p.length-1];if(rtHav(P[P.length-1],last)>300){P.push(last);cd.push(cum)}else{P[P.length-1]=last;cd[cd.length-1]=cum}
+ /* L = Länge entlang der Straße (nicht Luftlinie): sonst fallen kurvige Bergstraßen durch die Umweg-Prüfung */
+ var S=[];for(var i=0;i<P.length-1;i+=7){var e=Math.min(P.length,i+9),sg=P.slice(i,e);sg.L=cd[e-1]-cd[i];S.push(sg)}return S}
 function rtRevR(r){return{c:r.c.slice().reverse(),sc:rtRev(String(r.sc||'')),tk:rtRev(String(r.tk||''))}}
 async function rtRoadTile(T,lib){var j=await WU_ROADS([T.s-.02,T.w-.03,T.n+.02,T.e+.03],T.c),C=rtChains(j&&j.elements),calls=0,found=0;T.nCh=C.length;
  for(var i=T.ci||0;i<C.length;i++){if(RT.lib!==lib)return-1;var ch=C[i],segs=rtChainSegs(ch),mid=ch.p[Math.floor(ch.p.length/2)];
   /* nur Linien, deren Mitte in der Kachel liegt (Nachbarkacheln überlappen) */
   if(mid[0]<T.s||mid[0]>=T.n||mid[1]<T.w||mid[1]>=T.e){T.ci=i+1;continue}
   for(var k=0;k<segs.length;k++){while(RTM.on)await rtSlp(3000);RTRS.st='Straßensuche: '+ch.k+' ('+(i+1)+'/'+C.length+')';rtMqShow();var r=await rtMqRoute(segs[k]);calls++;RTRS.calls++;
-   if(r){var sl=0;for(var z=1;z<segs[k].length;z++)sl+=rtHav(segs[k][z-1],segs[k][z]);if(r.km*1000<=sl*1.6){[r,rtRevR(r)].forEach(function(x){rtFindCl(x.c,x.sc,x.tk).forEach(function(cl){cl.ref=/^[A-Z]{1,2}\s?\d/.test(ch.k)?ch.k:'';cl.rd=ch.k;if(rtAddMap(cl,'road',null)){found++;lib.rq.nC=(lib.rq.nC||0)+1}})});await rtFinQ()}}}
+   if(r){var sl=segs[k].L;if(!sl){sl=0;for(var z=1;z<segs[k].length;z++)sl+=rtHav(segs[k][z-1],segs[k][z])}if(r.km*1000<=sl*1.4){[r,rtRevR(r)].forEach(function(x){rtFindCl(x.c,x.sc,x.tk).forEach(function(cl){cl.ref=/^[A-Z]{1,2}\s?\d/.test(ch.k)?ch.k:'';cl.rd=ch.k;if(rtAddMap(cl,'road',null)){found++;lib.rq.nC=(lib.rq.nC||0)+1}})});await rtFinQ()}}}
   T.ci=i+1;if(RTRS.calls>=RTRS.cap)return found}
  T.done=1;return found}
 async function rtRoadScan(){if(RTRS.on||!RT.lib||RT.lib.v!==3||!window.WU_ROADS||!(window.WU_ROUTE_ON&&WU_ROUTE_ON()))return;var lib=RT.lib,q=rtRq();if(!q)return;if(q.wait&&q.wait>Date.now()){clearTimeout(RTRS.wt);rtBgLater(['road'],q.wait-Date.now()+2000);return}
@@ -4934,7 +4936,7 @@ function rtWkDec(d,me,tab,now){var mine=!!(d&&d.id===me),stale=!d||!d.t||now-d.t
 function rtWkBeat(f,fix){if(!RTWK.ok||!(DBH&&UID))return;if(!f&&Date.now()-RTWK.bt<30*60000)return;RTWK.bt=Date.now();var o=RTWK.doc,v={id:MYDEV,tab:rtIsTab(),fix:fix!=null?!!fix:!!(o&&o.id===MYDEV&&o.fix),t:Date.now(),nm:rtIsTab()?'Tablet':'Handy'};RTWK.doc=v;DBP(DBH.doc('data/users/'+UID+'/bgdev').set(v),'Hintergrund-Gerät').catch(function(){})}
 function rtWkTx(){var d=RTWK.doc;if(RTWK.ok!==false)return'Rechnet auf diesem Gerät'+(d&&d.fix&&d.id===MYDEV?' (fest gewählt)':'');if(!d)return'';var h=(Date.now()-(d.t||0))/36e5;return'Rechnet auf dem '+(d.nm||'anderen Gerät')+', zuletzt '+(h<1?'vor weniger als 1 h':h<48?'vor '+Math.round(h)+' h':'vor '+Math.round(h/24)+' Tagen')}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rtwkme]');if(!b)return;e.preventDefault();RTWK.ok=true;RTWK.p=Promise.resolve(true);rtWkBeat(true,true);rtBg('map','road','fin','gp','ef');try{hToast('Dieses Gerät rechnet ab jetzt im Hintergrund an den Anstiegen.')}catch(x){}try{open('src')}catch(x){}},true);
-window.WU_RTWKDEC=rtWkDec;window.WU_UTURN=function(c){return rtUturns(c)};window.WU_RTADDMAP=function(c,q,n){return rtAddMap(c,q,n)};window.WU_RTSUM=function(){return rtLoadSum()};window.WU_RTWK=function(){return{ok:RTWK.ok,doc:RTWK.doc,tab:rtIsTab()}};window.WU_RTWKRESET=function(){RTWK.p=null;RTWK.ok=null;return rtWkInit()};
+window.WU_RTWKDEC=rtWkDec;window.WU_CHSEGS=function(ch){return rtChainSegs(ch)};window.WU_UTURN=function(c){return rtUturns(c)};window.WU_RTADDMAP=function(c,q,n){return rtAddMap(c,q,n)};window.WU_RTSUM=function(){return rtLoadSum()};window.WU_RTWK=function(){return{ok:RTWK.ok,doc:RTWK.doc,tab:rtIsTab()}};window.WU_RTWKRESET=function(){RTWK.p=null;RTWK.ok=null;return rtWkInit()};
 function rtBgLater(names,ms){var at=Date.now()+ms;names.forEach(function(n){RTBG.later[n]=Math.min(RTBG.later[n]||Infinity,at)});setTimeout(function(){names.forEach(function(n){if(RTBG.later[n]&&RTBG.later[n]<=Date.now()+500)delete RTBG.later[n]});rtBg.apply(null,names)},ms)}
 var RTJW={map:'Kartensuche',fin:'Vervollständigen',road:'Straßensuche',gp:'Zusammenfassen',ef:'Anstiegszeiten'};
 var RTJN={learn:'Strava auswerten',such:'Anstiegssuche',gp:'Gesamtanstiege',tk:'Meine Fahrten'};
@@ -5337,7 +5339,7 @@ function rtWhyCut(c,D,ia,ib){var n=c.length,al=c.map(function(x,k){var s2=0,m=0;
  if(ia>2){var mx=0,dr=null;for(var j=0;j<=ia;j++){if(al[j]>al[mx])mx=j;if(al[mx]-al[j]>20){dr=[mx,j];break}}
   var fl=null;for(var i=0;i<ia&&!fl;i++){var k=fw(i,1000);if(D[k]-D[i]>=1000&&k<=ib&&gr(i,k)<.015)fl=[i,k]}
   if(dr){T.push('Bei km '+km(dr[0])+' geht es '+Math.max(21,Math.round(al[dr[0]]-al[dr[1]]))+' m bergab. Nach mehr als 20 m Gefälle beginnt für die Erkennung ein neuer Anstieg.');S.push('es bei km '+km(dr[0])+' über 20 m bergab geht')}
-  else if(fl){var lo=fl[0],hm=Math.round(al[lo]-al[0]);T.push('Zwischen km '+km(fl[0])+' und '+km(fl[1])+' steigt es nur '+pc(gr(fl[0],fl[1]))+': ein fast flacher Kilometer (unter 1,5 %) trennt für die Erkennung zwei Anstiege.'+(lo>2?' Der Teil darunter ('+km(lo)+' km, '+hm+' Hm) ist allein zu klein.':''));S.push('zwischen km '+km(fl[0])+' und '+km(fl[1])+' ein fast flacher Kilometer liegt')}
+  else if(fl){var lo=fl[0],hm=Math.round(al[lo]-al[0]);T.push('Zwischen km '+km(fl[0])+' und '+km(fl[1])+' steigt es nur '+pc(gr(fl[0],fl[1]))+': ein fast flacher Kilometer (unter 1,5 %) trennt für die Erkennung zwei Anstiege.'+(lo>2?(hm<100||D[lo]<1000||hm/D[lo]<.04?' Der Teil darunter ('+km(lo)+' km, '+hm+' Hm) ist allein zu klein.':' Der Teil darunter ('+km(lo)+' km, '+hm+' Hm) wäre für sich ein eigener Anstieg.'):''));S.push('zwischen km '+km(fl[0])+' und '+km(fl[1])+' ein fast flacher Kilometer liegt')}
   else{var e5=fw(0,500);T.push('Am Fuß steigt es auf den ersten 500 m nur '+pc(gr(0,e5))+'. Die Erkennung lässt einen Anstieg erst dort beginnen, wo es über 500 m mindestens 3 % sind; das ist bei km '+km(ia)+'.');S.push('es am Fuß zu flach anfängt (unter 3 %)')}}
  if(ib<n-3){var b5=ib,y=n-1;while(y>0&&D[n-1]-D[y]<500)y--;T.push('Oben endet sie bei km '+km(ib)+': danach steigt es nur noch '+pc(gr(ib,n-1))+'.');if(!S.length)S.push('es oben zu flach ausläuft')}
  return{t:T.join(' '),s:S.join(' und ')||'die Höhendaten gröber sind'}}
