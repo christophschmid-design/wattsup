@@ -1531,6 +1531,9 @@ var LOG={},DBH=null,UID=null,RL=['sehr leicht','leicht','locker','moderat','spü
 try{LOG=JSON.parse(localStorage.getItem('log1')||'{}')}catch(e){}
 function ER_s0(l){l=l||'';return/SIT|Sprint/.test(l)?[7,9]:/VO2max|30[/]30|Intervall/.test(l)?[8,9]:/GLA|Zone 2|locker|easy|Ausrollen|Regeneration/.test(l)?[2,4]:/Lauf/.test(l)?[3,5]:/Wanderung|Ausfahrt/.test(l)?[3,5]:/Skitour/.test(l)?[4,6]:/Kraft/.test(l)?[7,8]:[3,6]}
 /* Kraft getrennt bewerten (v46): fließt nicht in die Tagesbewertung der Ausdauer ein; eigenes RPE-Ziel 7 bis 8 */
+/* Tag mit Rad und Kraft („Zwift Zone 2 und Kraft Oberkörper“): jede Einheit nach ihrem eigenen Teil des Plans bewerten */
+function ERpart(a,l){l=String(l||'');var k=l.match(/Kraft[^,;·+]*/i);if(isK(a))return k?k[0].trim():'Kraft';return k?l.replace(/\s*(,|und|\+|&|mit)?\s*Kraft[^,;·+]*/i,'').trim()||l:l}
+function ERa(a,l){return ER(ERpart(a,l))}
 function isK(x){return!!x&&(x.sp==='WeightTraining'||((x.sp==='Workout'||!x.sp)&&/kraft/i.test(x.name||'')))}
 function kOnly(p){return!!p&&/kraft/i.test(p[2])&&!/zwift|gla|zone|lauf|rad|rennrad|ausfahrt|sit|vo2|30\/30|skitour|wanderung|ski/i.test(p[2])}
 function kRpe(r){return!r?'':r>=9?'zu schwer':r<=6?'Luft nach oben':'passt'}
@@ -1571,7 +1574,7 @@ function rb(){[].forEach.call(document.querySelectorAll('#liste .card,#neu .card
 e.insertAdjacentHTML('beforeend','<p class="rtr">'+(q?'<span class="rp '+rpC(ax,q)+'">'+(isK(ax)?'Kraft ':'Belastung ')+q.rpe+'/10'+(isK(ax)?' · '+kRpe(q.rpe):'')+'</span>'+(q.note?'<span class="nt">'+E(q.note)+'</span>':''):'<span class="need" data-k="'+key+'" role="button" tabindex="0">Belastung eintragen (Pflicht)</span>')+'</p>')})}
 function advr(){if(!S)return;var X=S.X.filter(function(a){return a.day>=iso(H.back(13))}),mi=X.filter(function(a){return!LOG[a.id]}),m=$('miss'),ins='',rated=X.filter(function(a){return LOG[a.id]&&PM[a.day]}).slice(-3);
 if(mi.length){m.textContent=mi.length+(mi.length===1?' Einheit ist':' Einheiten sind')+' ohne Bewertung. Jetzt Belastung eintragen.';m.setAttribute('data-k','a:'+mi[mi.length-1].id);m.classList.add('on')}else{m.textContent='';m.classList.remove('on');m.removeAttribute('data-k')}
-if(rated.length){var av=rated.reduce(function(t,a){var e=ER(PM[a.day][2]);return t+LOG[a.id].rpe-(e[0]+e[1])/2},0)/rated.length;if(Math.abs(av)>=1.5)ins=' Deine gefühlte Belastung lag zuletzt im Schnitt '+f1(Math.abs(av))+' Punkte '+(av>0?'über':'unter')+' dem Plan. '+(av>0?'Die nächste Intervalleinheit sollte eher gekürzt werden.':'Eine Steigerung ist möglich.')}
+if(rated.length){var av=rated.reduce(function(t,a){var e=ERa(a,PM[a.day][2]);return t+LOG[a.id].rpe-(e[0]+e[1])/2},0)/rated.length;if(Math.abs(av)>=1.5)ins=' Deine gefühlte Belastung lag zuletzt im Schnitt '+f1(Math.abs(av))+' Punkte '+(av>0?'über':'unter')+' dem Plan. '+(av>0?'Die nächste Intervalleinheit sollte eher gekürzt werden.':'Eine Steigerung ist möglich.')}
 $('adv').textContent=ADV1+ins}
 async function dbinit(){try{var u=await window.claude.use('user'),d=await window.claude.use('db');if(u&&d){UID=await u.id();if(UID){DBH=d;var sn2=await DBP(d.collection('data/users/'+UID).get(),'Laden');sn2.docs.forEach(function(q){var v=q.data();if(v&&q.id.indexOf('log_')===0&&v.id)LOG[v.id]=v;if(v&&q.id.indexOf('plan_')===0&&v.week)PW8[v.week]=v;if(v&&q.id==='cfg')cfgDb(v);if(v&&q.id.indexOf('cfgh_')===0&&window.WU_CFH)WU_CFH(v);if(v&&q.id==='dash'&&window.WU_DASH)WU_DASH.db(v);if(v&&q.id==='hcsync'&&v.ts)window.HCS=v;if(v&&/^(cmsg_|cmem$|ctrig$|ccost_)/.test(q.id)&&window.WU_CDB)WU_CDB(q.id,v);if(v&&q.id.indexOf('mood_')===0&&v.day)MOOD[v.day]=v;if(v&&q.id.indexOf('wt_')===0&&v.day){WT[v.day]=v.kg;if(v.src)WTS[v.day]=v.src;wtApply()}if(v&&q.id.indexOf('bf_')===0&&v.day&&window.BF)window.BF[v.day]=v.p;if(v&&q.id.indexOf('rec_')===0&&v.day&&window.REC)window.REC[v.day]=v.v;if(v&&q.id.indexOf('kr_')===0&&v.day&&typeof KR!=='undefined')KR[v.day]=v.v;if(v&&q.id.indexOf('fu_')===0&&v.id)FU[v.id]=v;if(v&&q.id.indexOf('io_')===0&&v.day&&typeof IOV!=='undefined'){IOV[v.day]={m:v.m,t:v.t};try{localStorage.setItem('io1',JSON.stringify(IOV))}catch(x){}}});rpm();try{localStorage.setItem('plans1',JSON.stringify(PW8))}catch(e){}if(window.__S)H.hook(window.__S);try{localStorage.setItem('log1',JSON.stringify(LOG))}catch(e){}}}}catch(e){}
 rall()}
@@ -1849,7 +1852,7 @@ add(rp>rampBad()?2:rp>CF.ramp?1:0,'Fitness 7 Tage '+(rp>=0?'+':'')+f1(rp)+' (Gre
 if(ctl>10&&atl/ctl>1.5)add(1,'Ermüdung '+Math.round(atl)+' deutlich über Fitness '+Math.round(ctl));
 var y=S.lv[n-2]||0;if(y>Math.max(110,ctl*2.2))add(1,'Gestern hohe Belastung, '+Math.round(y)+' TSS');
 var X=S.X.filter(function(a){return a.day>=iso(H.back(13))&&LOG[a.id]&&PM[a.day]}).slice(-3);
-if(X.length>=2){var av=X.reduce(function(s,a){var e=ER(PM[a.day][2]);return s+LOG[a.id].rpe-(e[0]+e[1])/2},0)/X.length;if(av>=1.5)add(av>=2.5?2:1,'Gefühlte Belastung zuletzt '+f1(av)+' über Plan');else add(0,'Gefühlte Belastung passt zum Plan')}
+if(X.length>=2){var av=X.reduce(function(s,a){var e=ERa(a,PM[a.day][2]);return s+LOG[a.id].rpe-(e[0]+e[1])/2},0)/X.length;if(av>=1.5)add(av>=2.5?2:1,'Gefühlte Belastung zuletzt '+f1(av)+' über Plan');else add(0,'Gefühlte Belastung passt zum Plan')}
 if(m){add(m.g<=1?2:m.g===2?1:0,'Morgengefühl '+m.g+' von 5');if(m.s&&m.s<=2)add(1,'Schlaf '+m.s+' von 5');if(m.b&&m.b<=2)add(m.b===1?2:1,'Beine '+m.b+' von 5')}
 var lv=(mx===2&&sc>=3)||sc>=4?2:(sc>=2||mx===2)?1:0,p=PM[t],done=(window.ACT||[]).some(function(a){return a.day===t}),rec;
 if(done)rec='Heute schon trainiert. '+(lv?'Jetzt auf Essen, Trinken und Schlaf achten.':'Gute Erholung.');
@@ -2689,9 +2692,9 @@ function slpHtml(o){var seg=o.seg,s0=+o.s0,end=0;if(!isFinite(s0)||!Array.isArra
  var aw=seg.filter(function(s){return s[2]===0&&s[1]>=10&&s[0]>15&&s[0]+s[1]<end-10}),dp=seg.filter(function(s){return s[2]===3}),dpM=dp.reduce(function(a,s){return a+s[1]},0),dpE=dp.filter(function(s){return s[0]<end/2}).reduce(function(a,s){return a+s[1]},0);
  var tx='Eingeschlafen '+slpHm(s0)+', aufgewacht '+slpHm(s0+end*60000)+'. '+(aw.length?aw.length+'× länger wach ('+aw.slice(0,3).map(function(s){return slpHm(s0+s[0]*60000)}).join(', ')+'). ':'Keine längeren Wachphasen. ')+(dpM>=20?'Tiefschlaf '+(dpE>=dpM*.65?'vor allem in der ersten Nachthälfte':dpE<=dpM*.35?'eher spät in der Nacht':'über die Nacht verteilt')+'.':'');
  return'<div class="slp"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Schlafphasen der Nacht">'+g+'</svg><p class="mu">'+E(tx)+'</p></div>'}
-window.WU_SLPHTML=slpHtml;
+window.WU_SLPHTML=slpHtml;window.WU_ERA=function(a,l){return{p:ERpart(a,l),e:ERa(a,l)}};
 /* Gefühlte Belastung: welche Einheiten stecken dahinter (dieselbe Auswahl wie in der Bereitschaft) */
-function rpeRows(){if(!S||!S.X)return[];return S.X.filter(function(a){return a.day>=iso(H.back(13))&&LOG[a.id]&&PM[a.day]}).slice(-3).map(function(a){var e=ER(PM[a.day][2]),m=(e[0]+e[1])/2;return{d:a.day,n:String(PM[a.day][2]||a.name||'').replace(/🔑\s*/,'').slice(0,40),e:e,r:LOG[a.id].rpe,df:LOG[a.id].rpe-m,id:a.id}})}
+function rpeRows(){if(!S||!S.X)return[];return S.X.filter(function(a){return a.day>=iso(H.back(13))&&LOG[a.id]&&PM[a.day]}).slice(-3).map(function(a){var e=ERa(a,PM[a.day][2]),m=(e[0]+e[1])/2;return{d:a.day,n:String(ERpart(a,PM[a.day][2])||a.name||'').replace(/🔑\s*/,'').slice(0,40),e:e,r:LOG[a.id].rpe,df:LOG[a.id].rpe-m,id:a.id}})}
 function rpeHtml(R){var av=R.reduce(function(s,x){return s+x.df},0)/R.length,sg=function(v){return(v>0?'+':v<0?'−':'±')+f1(Math.abs(v))};
  return'<div class="whyx"><table><thead><tr><th>Einheit</th><th>erwartet</th><th>gefühlt</th><th>Abw.</th></tr></thead><tbody>'+R.map(function(x){return'<tr data-k="a:'+x.id+'" role="button" tabindex="0"><td><b>'+E(new Date(x.d+'T12:00').toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'numeric'}))+'</b> '+E(x.n)+'</td><td>'+x.e[0]+'–'+x.e[1]+'</td><td>'+x.r+'</td><td class="'+(x.df>=1.5?'hi':'')+'">'+sg(x.df)+'</td></tr>'}).join('')+'</tbody></table><p class="mu">Schnitt '+sg(av)+' gegenüber der Mitte des erwarteten Bereichs. Ab +1,5 „etwas auffällig“, ab +2,5 „deutlich“. Antippen öffnet die Einheit, dort lässt sich der Wert korrigieren.</p></div>'}
 /* Karten auch in Woche und Einheitenliste: echte Karte statt Umriss */
@@ -3433,7 +3436,7 @@ function lvInt(tab,x){if(x<=tab[0][0])return Math.max(1,tab[0][1]*x/tab[0][0]);f
 function lvDiff(B,tiz,pct,rest){var T=LVT[B];if(!T)return null;var d=lvInt(T.t,tiz)+Math.max(-2,Math.min(2,(pct-T.p)*.25));if(rest!=null){if(rest>.5)d-=.5;else if(rest<.25)d+=.3}return Math.round(Math.max(1,Math.min(10,d))*10)/10}
 function lvUnit(a){var r=IVA[a.id];if(!r||!r.bl)return null;var ty=ivaTypOf(r);if(!ty||ty==='Grundlage')return null;var B=lvB(ty);if(!LVT[B])return null;
  var ix=[],tiz=0,pw=0;r.bl.forEach(function(b,i){if(b.k==='arbeit'){ix.push(i);tiz+=b.dauer_s;pw+=b.dauer_s*(b.pct_ftp||0)}});if(!tiz)return null;var rest=0;if(ix.length>1)for(var i=ix[0]+1;i<ix[ix.length-1];i++)if(r.bl[i].k!=='arbeit')rest+=r.bl[i].dauer_s;
- var pct=pw/tiz,d=lvDiff(B,tiz/60,pct,ix.length>1?rest/tiz:null),s=r.sum||{},erf=s.erfuellung_mittel_pct,q=LOG[a.id],rpe=q&&q.rpe,er=ER((PM[a.day]||[])[2]||ty),pass=erf!=null?(erf>=95&&(!rpe||rpe<=er[1]+1)):(rpe?rpe<=er[1]:false);
+ var pct=pw/tiz,d=lvDiff(B,tiz/60,pct,ix.length>1?rest/tiz:null),s=r.sum||{},erf=s.erfuellung_mittel_pct,q=LOG[a.id],rpe=q&&q.rpe,er=ERa(a,(PM[a.day]||[])[2]||ty),pass=erf!=null?(erf>=95&&(!rpe||rpe<=er[1]+1)):(rpe?rpe<=er[1]:false);
  return{d:a.day,id:a.id,name:a.name,B:B,diff:d,pass:pass,tiz:Math.round(tiz/60),pct:Math.round(pct),erf:erf,rpe:rpe||null,reps:ix.length}}
 function lvGla(a){if(!/Ride$/.test(a.sp||'')||isK(a)||a.sec<3600)return null;var f=a.iff||(a.np?a.np/FTP:null);if(f!=null&&(f<.5||f>.8))return null;if(!a.np&&!a.ah)return null;var r=IVA[a.id];if(r&&ivaTypOf(r)&&ivaTypOf(r)!=='Grundlage')return null;
  return{d:a.day,id:a.id,name:a.name,B:'Grundlage',diff:lvDiff('Grundlage',a.sec/60,f?f*100:65,null),pass:a.dc==null||a.dc<5,tiz:Math.round(a.sec/60),pct:f?Math.round(f*100):null,erf:null,rpe:(LOG[a.id]||{}).rpe||null,dc:a.dc}}
@@ -3459,7 +3462,7 @@ function lvPhaseIx(d){var k=phaseOf(d).k;return/spe|tap|ra2|ren|mt/.test(k)?2:/a
 function lvRe(t){return/(\d)\s*[×x]\s*(\d{1,2})\s*min/.exec(String(t||''))}
 function nxEval(a){var r=IVA[a.id];if(!r||!r.sum)return null;var ty=ivaTypOf(r);if(!ty||ty==='Grundlage')return null;var q=LOG[a.id];if(!q||!q.rpe)return null;var t=tod(),nd=null;
  for(var i=1;i<=14;i++){var d=addD(a.day,i);if(d<t)continue;var p=PM[d];if(p&&p[1]>0&&ivaPlanTyp(p[2])===ty&&!(window.ACT||[]).some(function(x){return x.day===d})){nd=d;break}}if(!nd)return null;
- var s=r.sum,erf=s.erfuellung_mittel_pct,drop=s.abfall_pct!=null?-s.abfall_pct:0,er=ER((PM[a.day]||[])[2]||ty),hi=er[1],why=[],dir=0;
+ var s=r.sum,erf=s.erfuellung_mittel_pct,drop=s.abfall_pct!=null?-s.abfall_pct:0,er=ERa(a,(PM[a.day]||[])[2]||ty),hi=er[1],why=[],dir=0;
  if(erf!=null)why.push('Erfüllung '+erf+' %');why.push('RPE '+q.rpe+' (Ziel '+er[0]+' bis '+hi+')');if(drop>0)why.push('Abfall '+drop+' % im letzten Block');
  if((erf!=null&&erf<90)||q.rpe>=hi+2||drop>8)dir=-1;else if(erf!=null&&erf>=98&&q.rpe<=hi&&drop<=5)dir=1;
  var x={a:a,ty:ty,d:nd,dir:dir,f:dir<0?.97:1,why:why.join(', '),mode:dir<0?'w':null};if(dir<=0)return x;
