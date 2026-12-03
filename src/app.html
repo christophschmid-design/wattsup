@@ -4391,17 +4391,23 @@ function rtPairs(){var L=rtClPool(),B=L.map(function(c){return rtBoxOf(rtClPts(c
   var A=L[i],C=L[j],cB=rtCover(A,C,40),cA=rtCover(C,A,40);if(Math.max(cA,cB)<.6)continue;out.push({a:A,b:C,cA:cA,cB:cB,kp:keep.indexOf([A.id,C.id].sort().join('|'))>=0})}
  return out.sort(function(x,y){return Math.max(y.cA,y.cB)-Math.max(x.cA,x.cB)})}
 function rtKeeper(A,B){if(A.own===2&&B.own!==2)return A;if(B.own===2&&A.own!==2)return B;if(Math.abs(A.km-B.km)>.1*Math.max(A.km,B.km))return A.km>B.km?A:B;if(!!A.own!==!!B.own)return A.own?A:B;return(A.n||0)>=(B.n||0)?A:B}
-function rtMerge(K,X){var cf=RT.pref.cf=RT.pref.cf||{};X.mg=K.id;var add=(X.n||0)-(X.nMg||0);if(add>0){K.n=(K.n||0)+add;X.nMg=X.n||0}
+function rtMerge(K,X){var cf=RT.pref.cf=RT.pref.cf||{};if(K===X||K.mg)return;X.mg=K.id;var add=(X.n||0)-(X.nMg||0);if(add>0){K.n=(K.n||0)+add;X.nMg=X.n||0}
  if(X.own&&X.own!==2&&!K.own)K.own=1;
  if(Math.abs(K.km-X.km)<=.1*Math.max(K.km,X.km)&&X.t&&(!K.t||X.t<K.t)){K.t=X.t;K.w=X.w}
  if(!K.nmU&&X.nmU){K.name=X.name;K.nmU=1}else if(!K.nmU&&K.nmS!=='ki'&&K.nmS!=='ziel'&&(X.nmS==='ki'||X.nmS==='ziel')){K.name=X.name;K.nmS=X.nmS}
  var fx=cf[X.id];if(fx&&fx.f){cf[K.id]=cf[K.id]||{};cf[K.id].f=1}}
 /* automatisch: über 90 % Überlappung (Doppelte und Teilstücke); selbst eingetragene nur auf Rückfrage */
-function rtAutoMerge(){if(!RT.lib||!RT.lib.climbs)return 0;var n=0,P=rtPairs(),done={};
+/* Kreise beim Zusammenlegen auflösen (A→B und B→A, z. B. weil zwei Geräte gleichzeitig zusammengelegt haben): einer bleibt, die anderen zeigen auf ihn */
+function rtMgFix(){var all=(RT.lib.climbs||[]).concat(RT.pref.mcl||[]),by={},n=0;all.forEach(function(c){by[c.id]=c});
+ all.forEach(function(X){if(!X.mg)return;var seen=[X],K=by[X.mg];while(K&&K.mg&&seen.indexOf(K)<0){seen.push(K);K=by[K.mg]}
+  if(!K||!K.mg)return;
+  var cyc=seen.slice(seen.indexOf(K)),keep=cyc.reduce(function(a,b){return rtKeeper(a,b)});delete keep.mg;delete keep.nMg;cyc.forEach(function(c){if(c!==keep)c.mg=keep.id});n++});
+ return n}
+function rtAutoMerge(){if(!RT.lib||!RT.lib.climbs)return 0;var n=rtMgFix(),P=rtPairs(),done={};
  P.forEach(function(p){if(done[p.a.id]||done[p.b.id]||p.kp)return;if(Math.max(p.cA,p.cB)<.9)return;var K,X;
   if(p.cA>=.9&&p.cB>=.9)K=rtKeeper(p.a,p.b);else K=p.cB>=.9?p.a:p.b;X=K===p.a?p.b:p.a;if(X.own===2)return;rtMerge(K,X);done[X.id]=1;n++});
  /* neue Fahrten zu bereits zusammengelegten Anstiegen nachtragen */
- var all=(RT.lib.climbs||[]).concat(RT.pref.mcl||[]),by={};all.forEach(function(c){by[c.id]=c});all.forEach(function(X){if(!X.mg)return;var K=by[X.mg];while(K&&K.mg)K=by[K.mg];var add=(X.n||0)-(X.nMg||0);if(K&&add>0){K.n=(K.n||0)+add;X.nMg=X.n;n++}});
+ var all=(RT.lib.climbs||[]).concat(RT.pref.mcl||[]),by={};all.forEach(function(c){by[c.id]=c});all.forEach(function(X){if(!X.mg)return;var K=by[X.mg],hop=0;while(K&&K.mg&&hop++<20)K=by[K.mg];if(K&&K.mg)return;var add=(X.n||0)-(X.nMg||0);if(K&&add>0){K.n=(K.n||0)+add;X.nMg=X.n;n++}});
  return n+rtGpOwn()}
 async function rtMergeRun(){if(wdSkip('Routen: Zusammenlegen'))return;var _p=wdSet('Routen: Zusammenlegen');try{var n=rtAutoMerge();if(n){delete RT.lib._set;await rtLibSave();rtPrefSave();if(rtRtOn())rtAnUpd('all','keep')}}catch(e){logErr('Routen','Anstiege zusammenlegen',e)}finally{wdSet(_p)}}
 /* „Aufräumen“: 60–90 % Überlappung */
