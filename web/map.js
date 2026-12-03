@@ -4,13 +4,17 @@
 (function () {
   'use strict';
   var LL = null;
+  /* Karten, die während einer Zoom- oder Verschiebe-Animation neu aufgebaut oder entfernt werden, bekommen von Leaflet noch Nachzügler-Aufrufe
+     (Fehler „_leaflet_pos“). Die Aufrufe laufen ins Leere statt als Skriptfehler zu enden. */
+  function wmGuard(L) { if (!L || L._wmG) return; L._wmG = 1; var gp = L.DomUtil.getPosition; L.DomUtil.getPosition = function (el) { return el && el._leaflet_pos ? gp(el) : new L.Point(0, 0); };
+    ['_onZoomTransitionEnd', '_animateZoom', '_tryAnimatedZoom', '_onPanTransitionEnd', '_catchTransitionEnd'].forEach(function (k) { var f = L.Map.prototype[k]; if (f) L.Map.prototype[k] = function () { if (!this._mapPane || !this._container || !this._container.isConnected && k !== '_tryAnimatedZoom') return k === '_tryAnimatedZoom' ? false : undefined; return f.apply(this, arguments); }; }); var mp = L.Map.prototype._getMapPanePos; if (mp) L.Map.prototype._getMapPanePos = function () { return this._mapPane && this._mapPane._leaflet_pos ? mp.apply(this, arguments) : new L.Point(0, 0); }; }
   function loadLeaflet() {
     if (LL) return LL;
     LL = new Promise(function (ok, no) {
-      if (window.L && window.L.map) return ok(window.L);
+      if (window.L && window.L.map) { wmGuard(window.L); return ok(window.L); }
       var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'vendor/leaflet/leaflet.css'; document.head.appendChild(c);
       var s = document.createElement('script'); s.src = 'vendor/leaflet/leaflet.js';
-      s.onload = function () { ok(window.L); }; s.onerror = function () { LL = null; no(new Error('Karte konnte nicht geladen werden')); };
+      s.onload = function () { wmGuard(window.L); ok(window.L); }; s.onerror = function () { LL = null; no(new Error('Karte konnte nicht geladen werden')); };
       document.head.appendChild(s);
     });
     return LL;
@@ -238,7 +242,7 @@
     if (window.ResizeObserver) { var ro = new ResizeObserver(refit); ro.observe(box); }
     if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) refit(); }); io.observe(box); }
     window.addEventListener('resize', refit);
-    var kill = function () { window.removeEventListener('resize', refit); if (ro) ro.disconnect(); if (io) io.disconnect(); map.remove(); };
+    var kill = function () { window.removeEventListener('resize', refit); if (ro) ro.disconnect(); if (io) io.disconnect(); try { map.stop(); map.off(); } catch (e) {} map.remove(); };
     el._wmKill = kill; WMK.push({ box: box, kill: kill });
     map.whenReady(refit); setTimeout(refit, 200); setTimeout(refit, 800); setTimeout(refit, 2000);
     /* v63: Anstieg hervorheben und hinzoomen, ohne die Karte neu aufzubauen */
