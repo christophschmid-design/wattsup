@@ -5373,6 +5373,9 @@ async function rtWhy(id){var c=rtClAll(true).filter(function(x){return x.id===id
     bad.push('Er wurde gefunden, aber als derselbe Anstieg wie dein Eintrag erkannt, deshalb gibt es keinen zweiten. Kürzer ist er, weil '+why.s+'.')}
    else bad.push('Die Erkennung kürzt ihn, weil '+why.s+'.')}}
  else if(r&&r.c)w.it.push([0,'Die Erkennung findet auf dieser Strecke keinen Anstieg.']);
+ /* Teile im Bestand und ob schon ein Gesamtanstieg daraus wurde */
+ var parts=(lib.climbs||[]).filter(function(o){if(o.own===2||o.sec||o.mg||(ov&&o.id===ov.id)||hav(o.a,c.a)>15000)return false;var S=smp(rtClLine(o));return S.length&&S.filter(near).length/S.length>=.7}).sort(function(a,b){return hav(c.a,a.a)-hav(c.a,b.a)});
+ if(parts.length){var gpN=parts.filter(function(o){return o.gp}).length;w.it.push([gpN?1:2,'Als Teile im Bestand: '+parts.map(function(o){return'„'+E(o.name||'ohne Namen')+'“ ('+f1(o.km)+' km, '+Math.round(o.hm)+' Hm)'}).join(', ')+'. '+(gpN?'Daraus ist ein Gesamtanstieg geworden.':parts.length>1?'Noch kein Gesamtanstieg daraus: das prüft der Schritt „Gesamtanstiege“ nach der Suche.':'Der zweite Teil fehlt noch, erst dann kann ein Gesamtanstieg entstehen.')])}
  up();
  /* 4 Straße in OpenStreetMap */
  w.st='Straße in OpenStreetMap wird geprüft …';up();
