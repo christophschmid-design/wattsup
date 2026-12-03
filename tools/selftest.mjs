@@ -480,6 +480,8 @@ async function runtimeCheck() {
       const x = WU_ZWTXT('<workout><SteadyState Duration="3000" Power="0.65" Cadence="88"/><IntervalsT Repeat="3" OnDuration="720" OffDuration="240" OnPower="0.9" OffPower="0.55" Cadence="90" CadenceResting="85"/></workout>');
       return { n: I.length, segs: S.length, st: I.map((q) => q && q.st).join(','), ev: (x.match(/<textevent /g) || []).length, puls: /Puls bis ca\. \d+/.test(x), closed: /<\/IntervalsT>/.test(x) && /<\/SteadyState>/.test(x) }; });
     if (pi.n !== pi.segs || !/ba/.test(pi.st) || !/ok/.test(pi.st) || !pi.puls || !pi.closed || pi.ev < 5) fail('Soll/Ist im Zeitstrahl bzw. Zwift-Texte: ' + JSON.stringify(pi)); else console.log('✓ Zeitstrahl Soll/Ist + Zwift-Texte mit Puls: ' + JSON.stringify(pi)); }
+  { const ca = await pg.evaluate(() => ['Plan die nächste Woche neu', 'Kannst du meinen Wochenplan anpassen?', 'Was hältst du von einem Alternativplan fürs Wochenende: Samstag Lauf', 'Wie war meine letzte Einheit?'].map((x) => WU_COPLANASK(x) ? 1 : 0).join(''));
+    if (ca !== '1100') fail('Wochenplan nur auf ausdrückliche Anweisung: ' + ca); else console.log('✓ Coach: Wochenplan nur auf ausdrückliche Anweisung'); }
   if (process.env.SLPSHOT) {
     await pg.setViewportSize({ width: 412, height: 915 }); await pg.emulateMedia({ colorScheme: 'dark' }); await pg.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
     await pg.evaluate(async () => { const t = new Date(); t.setHours(0, 41, 0, 0); const P = [[0,14,2],[14,22,3],[36,9,2],[45,18,3],[63,21,2],[84,12,1],[96,4,0],[100,26,2],[126,15,3],[141,23,2],[164,16,1],[180,14,0],[194,27,2],[221,9,3],[230,24,2],[254,18,1],[272,5,0],[277,31,2],[308,22,1],[330,13,2],[343,0,2]].filter((x) => x[1] > 0);
