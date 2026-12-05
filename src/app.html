@@ -5219,8 +5219,8 @@ function rtLay(){}
  function up(){if(!D)return;var d=D;D=null;if(!d.on){if(d.k==='ph'){RTL.pc=RTL.pc?0:1;rtLSave();rRoutes()}return}rtLSave()}
  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
 /* kleine Karte am Anstieg */
-function rtPopHide(){var p=document.querySelector('.rt2-pop');if(p)p.remove();RTV.pop=null}
-function rtPopShow(id,ll){rtPopHide();var el=$('rt-amap'),M=el&&el._wmMap,c=rsCl(id)||rtClAll(true).filter(function(x){return x.id===id})[0];if(!M||!c||!ll)return false;var host=el.closest('.rt2-main')||$('rt2');if(!host)return false;
+function rtPopHide(keep){var p=document.querySelector('.rt2-pop');if(p)p.remove();var was=RTV.pop;RTV.pop=null;/* Hervorhebung des angetippten Anstiegs mit der Box aufheben */if(was&&!keep){try{var el=$('rt-amap');if(el&&el._wmSel)el._wmSel(RTV.cs||null,false)}catch(e){}}}
+function rtPopShow(id,ll){rtPopHide(1);var el=$('rt-amap'),M=el&&el._wmMap,c=rsCl(id)||rtClAll(true).filter(function(x){return x.id===id})[0];if(!M||!c||!ll)return false;var host=el.closest('.rt2-main')||$('rt2');if(!host)return false;
  var f=rtBkF(),bk=rtBkOn(),inT=!!(f&&f.rnd.indexOf(id)>=0),g=c.km?c.hm/(c.km*10):0,
   add=bk?(inT?'<button type="button" class="pbtn sm sec" data-bkdel="'+id+'">Aus der Tour</button>':'<button type="button" class="pbtn sm" data-bkadd="'+id+'">＋ Zur Tour</button>'):'<button type="button" class="pbtn sm" data-rtnewc="'+id+'">＋ Neue Tour damit</button>';
  var d=document.createElement('div');d.className='rt2-pop';d.setAttribute('role','dialog');d.setAttribute('aria-label',c.name);
