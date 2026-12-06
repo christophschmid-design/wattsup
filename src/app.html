@@ -5860,12 +5860,12 @@ var KR2={
  s=kh('Heute'+(p?' · '+stT(d):''),p&&minsOf(p)?minsOf(p)+' min':'');
  if(p)s+='<div class="kbig" data-k="p:'+lab(d)+'" role="button" tabindex="0">'+E(p[2])+'</div>';
  if(acts.length)s+=acts.map(actRow).join('');
- var tk=d;if(acts.length&&!(p&&isZw(p[2])))tk='a:'+acts[0].id;var tl='';try{tl=tlHtml(tk)||(tk!==d?tlHtml(d):'')}catch(e){}
+ /* Zwift-Plan-Grafik nur, wenn auch wirklich Zwift gefahren wurde (oder noch nichts erledigt ist) */var vz=acts.some(function(a){return a.sp==='VirtualRide'}),tk=d;if(acts.length&&!(p&&isZw(p[2])&&vz))tk='a:'+acts[0].id;var tl='';try{tl=tlHtml(tk)||(tk!==d&&(!acts.length||vz)?tlHtml(d):'')}catch(e){}
  if(tl)s+='<div class="kprof ktl">'+tl+'</div>';
  if(!acts.length&&p){if(p[3]&&h>1)s+='<p class="mu ksm cl3">'+E(p[3])+'</p>';s+='<div style="margin-top:auto">'+ioHtml(d,p)+'</div>'}
  return s},
 'k-zul':function(w,h){var t=t0(),A=lastAct().filter(function(a){return a.day<t}).slice(0,12),a=null,tk='';if(!A.length)return'';
- A.some(function(x){var p=PM[x.day],ks=p&&isZw(p[2])?[x.day,'a:'+x.id]:['a:'+x.id,x.day];return ks.some(function(k){try{var D=tlData(k);if(D&&D.S.length&&D.IS.some(Boolean)){a=x;tk=k;return true}}catch(e){}return false})});
+ A.some(function(x){var p=PM[x.day],ks=x.sp!=='VirtualRide'?['a:'+x.id]:p&&isZw(p[2])?[x.day,'a:'+x.id]:['a:'+x.id,x.day];return ks.some(function(k){try{var D=tlData(k);if(D&&D.S.length&&D.IS.some(Boolean)){a=x;tk=k;return true}}catch(e){}return false})});
  if(!a){a=A[0];var mm=Math.round(a.sec/60);return kh('Zuletzt',dlab(a.day))+actRow(a)+'<div class="kst">'+stat(mm+' min','Dauer')+stat(Math.round(a.tss),'TSS')+(a.np?stat(Math.round(a.np)+' W','NP'):'')+'</div>'}
  var p=PM[a.day];return kh('Zuletzt · Soll und Ist',dlab(a.day))+actRow(a)+(p&&h>1?'<p class="mu ksm cl2">Plan: '+E(p[2])+'</p>':'')+'<div class="kprof ktl">'+tlHtml(tk)+'</div>'},
 'k-tour':function(w,h){var L=typeof rtDays==='function'?rtDays():[];if(!L.length)return'';var d=L[0],p=PM[d],r=RT.res[d],s=kh('Nächste Tour · '+dlab(d),stT(d))+'<div class="kbig cl2" data-k="p:'+lab(d)+'" role="button" tabindex="0">'+E(p[2])+'</div>';
