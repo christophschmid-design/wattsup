@@ -366,6 +366,34 @@
     return fail('no_credit', 'Dein Guthaben in der Anthropic Console ist aufgebraucht. Coach und Wochenplanung gehen wieder, sobald du unter platform.claude.com → Billing aufgeladen hast.');
   }
   window.WU_NOCREDIT = function () { return Number(lg('wu_nocredit', 0)) || 0; };
+  async function coachSec() { var c = cfg(); var h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c.aKey + '|wattsup-coach')); return Array.prototype.map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 32); }
+  async function athId() { var c = cfg(), id = String(c.pushTopic || '').split('_')[1]; if (!id) id = String((await athlete()).id); return id; }
+  function slp(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  /* Relais: Start im Worker (nur dieser Schritt darf scheitern, dann ohne Relais direkt), danach geduldig abholen */
+  async function relayAsk(body, opts) {
+    var base = pushBase(), c = cfg(); if (!/^https:\/\//.test(base) || !c.aKey || lg('wu_relay_off', 0)) throw fail('relay_off', 'kein Relais');
+    var a, s; try { a = await athId(); s = await coachSec(); } catch (e) { throw fail('relay_off', 'kein Relais'); }
+    var id = (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).toLowerCase();
+    try { var st = await http(base + '/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: a, s: s, id: id, body: body, key: c.aKey }), to: 30000 }); if (!st || !st.ok) throw new Error('start'); }
+    catch (e) { throw fail('relay_off', 'Relais nicht erreichbar'); }
+    try { ls('wu_relay_job', { id: id, t: now() }); } catch (e) { }
+    var t0 = now(), wait = 2500, miss = 0;
+    while (now() - t0 < 25 * 60000) {
+      if (opts.signal && opts.signal.aborted) throw fail('aborted', 'Abgebrochen');
+      await slp(wait); wait = Math.min(6000, wait + 700);
+      if (document.visibilityState === 'hidden') continue;
+      var r; try { r = await http(base + '/ai?' + qs({ a: a, s: s, id: id }), { to: 20000 }); miss = 0; } catch (e) { if (++miss > 40) throw fail('network', 'Keine Verbindung zum Relais'); continue; }
+      if (!r || r.st === 'run') continue;
+      if (r.st === 'none') throw fail('tool_error', 'Auftrag im Relais nicht gefunden');
+      ls('wu_relay_job', 0);
+      var js = null; try { js = JSON.parse(r.txt || 'null'); } catch (e) { }
+      if (r.status >= 200 && r.status < 300 && js) return js;
+      var m = (js && js.error && (js.error.message || js.error)) || ('HTTP ' + r.status); if (typeof m !== 'string') m = JSON.stringify(m);
+      if (r.status === 429 || r.status === 529) throw fail('rate_limited', m, { retryable: true, status: r.status });
+      throw fail(r.status === 599 ? 'network' : 'api', m, { status: r.status });
+    }
+    throw fail('network', 'Claude hat nach 25 Minuten nicht geantwortet');
+  }
   async function ask(input, opts) {
     var c = cfg(); opts = opts || {};
     if (!c.aKey) throw fail('not_granted', 'Kein Schlüssel für die Claude-Schnittstelle eingetragen');
@@ -378,8 +406,11 @@
     var jsys = 'Antworte ausschließlich mit einem einzigen gültigen JSON-Objekt. Kein Markdown, keine Codeblöcke, kein Text davor oder danach.';
     if (opts.system) body.system = typeof opts.system === 'string' ? (opts.json ? opts.system + '\n' + jsys : opts.system) : (opts.json ? opts.system.concat([{ type: 'text', text: jsys }]) : opts.system);
     else if (opts.json) body.system = jsys;
-    var rq = { method: 'POST', signal: opts.signal, headers: { 'Content-Type': 'application/json', 'x-api-key': c.aKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(body) }, j;
-    try { j = await http('https://api.anthropic.com/v1/messages', rq); }
+    var rq = { method: 'POST', signal: opts.signal, headers: { 'Content-Type': 'application/json', 'x-api-key': c.aKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(body) }, j, rl = null;
+    /* Bevorzugt über das Worker-Relais: der Aufruf läuft dort zu Ende, die App holt das Ergebnis ab (auch nach Fensterwechsel) */
+    try { rl = await relayAsk(body, opts); } catch (e) { if (e && e.code === 'relay_off') rl = null; else if (e && e.status === 400 && /credit balance/i.test(e.message || '')) throw noCredit(); else throw e; }
+    if (rl) j = rl;
+    else try { j = await http('https://api.anthropic.com/v1/messages', Object.assign({ to: 300000 }, rq)); }
     catch (e) {
       if (e && e.status === 400 && /credit balance/i.test(e.message || '')) throw noCredit();
       /* Verbindung abgerissen (z. B. App kurz im Hintergrund, Funkloch): einmal still wiederholen */

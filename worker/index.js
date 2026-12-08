@@ -19,6 +19,40 @@ export class CoachDO extends DurableObject {
     const a = (await this.ctx.storage.get('acts')) || [];
     if (a.indexOf(day) < 0) { a.push(day); await this.ctx.storage.put('acts', a.slice(-30)); }
   }
+  /* Claude-Aufrufe zu Ende führen, auch wenn die App in den Hintergrund geht (Relais mit Abholung) */
+  async chk(sec) { const s = await this.ctx.storage.get('sec'); if (s && s !== sec) return false; if (!s) await this.ctx.storage.put('sec', sec); return true; }
+  async aiStart(sec, id, body, key) {
+    if (!(await this.chk(sec))) return { ok: false, error: 'secret' };
+    const k = 'ai:' + id, old = await this.ctx.storage.get(k); if (old) return { ok: true, dup: true };
+    await this.ctx.storage.put(k, { st: 'run', t: Date.now(), body, key });
+    const al = await this.ctx.storage.getAlarm(); if (!al || al > Date.now() + 1000) await this.ctx.storage.setAlarm(Date.now() + 50);
+    return { ok: true };
+  }
+  async aiGet(sec, id) {
+    if (!(await this.chk(sec))) return { ok: false, error: 'secret' };
+    const j = await this.ctx.storage.get('ai:' + id); if (!j) return { ok: true, st: 'none' };
+    if (j.st === 'done') return { ok: true, st: 'done', status: j.status, txt: j.txt };
+    return { ok: true, st: 'run', since: j.t };
+  }
+  async alarm() {
+    const now = Date.now(), m = await this.ctx.storage.list({ prefix: 'ai:' });
+    let left = false;
+    for (const [k, j] of m) {
+      if (j.st === 'done') { if (now - j.t > 3 * 3600e3) await this.ctx.storage.delete(k); else left = true; continue; }
+      /* schon gestartet und Lauf abgebrochen: nicht doppelt bezahlen, als Fehler melden */
+      if (j.st === 'go') { await this.ctx.storage.put(k, { st: 'done', t: now, status: 599, txt: JSON.stringify({ error: { message: 'Abgebrochen im Worker' } }) }); left = true; continue; }
+      await this.ctx.storage.put(k, { st: 'go', t: now, body: j.body });
+      let status = 599, txt = '';
+      try {
+        const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': j.key, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(j.body) });
+        status = r.status; txt = await r.text();
+      } catch (e) { txt = JSON.stringify({ error: { message: String(e && e.message || e) } }); }
+      await this.ctx.storage.put(k, { st: 'done', t: Date.now(), status, txt }); left = true;
+    }
+    const more = await this.ctx.storage.list({ prefix: 'ai:' });
+    for (const [, j] of more) { if (j.st === 'run') { await this.ctx.storage.setAlarm(Date.now() + 50); return; } }
+    if (left) await this.ctx.storage.setAlarm(Date.now() + 3 * 3600e3);
+  }
   async mark(day, k) {
     const s = (await this.ctx.storage.get('sent')) || {};
     s[day] = k; const keys = Object.keys(s).sort(); while (keys.length > 40) delete s[keys.shift()];
@@ -161,6 +195,26 @@ export default {
         } catch (e) { return Response.json({ ok: false, error: e.message }, { status: 500 }); }
       }
       return new Response('method', { status: 405 });
+    }
+
+    // Claude-Relais: Aufruf startet im Worker und wird abgeholt (übersteht Hintergrund und Funklöcher)
+    if (url.pathname === '/ai') {
+      if (req.method === 'OPTIONS') return new Response(null, { headers: Object.assign({ 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type' }, cors) });
+      if (!env.COACH) return new Response('nein', { status: 405, headers: cors });
+      const st = env.COACH.get(env.COACH.idFromName(env.ATHLETE));
+      if (req.method === 'POST') {
+        const j = await req.json().catch(() => ({}));
+        if (String(j.a) !== String(env.ATHLETE) || !/^[0-9a-f]{32}$/.test(String(j.s || '')) || !/^[0-9a-z]{8,40}$/.test(String(j.id || '')) || !j.body || !/^sk-/.test(String(j.key || ''))) return new Response('bad', { status: 400, headers: cors });
+        const r = await st.aiStart(j.s, j.id, j.body, j.key);
+        return Response.json(r, { status: r.ok ? 200 : 403, headers: cors });
+      }
+      if (req.method === 'GET') {
+        const a = url.searchParams.get('a'), s2 = url.searchParams.get('s') || '', id = url.searchParams.get('id') || '';
+        if (String(a) !== String(env.ATHLETE) || !/^[0-9a-f]{32}$/.test(s2) || !/^[0-9a-z]{8,40}$/.test(id)) return new Response('bad', { status: 400, headers: cors });
+        const r = await st.aiGet(s2, id);
+        return Response.json(r, { status: r.ok ? 200 : 403, headers: Object.assign({ 'Cache-Control': 'no-store' }, cors) });
+      }
+      return new Response('method', { status: 405, headers: cors });
     }
 
     // Stand für den Coach bei geschlossener App
