@@ -1593,7 +1593,7 @@ else if(/GLA|Zwift|Rennrad/.test(p[2])&&(x.sp==='Run'||x.sp==='Hike')){lv=Math.m
 r=(multi?ta:x.tss)/p[1];
 if(r<.7||r>1.3){lv=2;w.push('TSS '+(r>1?'+':'')+Math.round((r-1)*100)+' % zum Plan')}
 else if(r<.85||r>1.15){lv=Math.max(lv,1);w.push('TSS '+(r>1?'+':'')+Math.round((r-1)*100)+' % zum Plan')}
-if(!multi){var m1=/([0-9]+) min/.exec(p[2]),m2=/([0-9,]+)[–-]([0-9,]+) h/.exec(p[2]),mn=x.sec/60;
+if(!multi){var pmn=minsOf(p),m1=pmn?[0,pmn]:null,m2=/([0-9,]+)[–-]([0-9,]+) h/.exec(p[2]),mn=x.sec/60;if(m2)m1=null;
 if(m1&&Math.abs(mn/Number(m1[1])-1)>.25){lv=Math.max(lv,1);w.push('Dauer '+Math.round(mn)+' statt '+m1[1]+' min')}
 else if(m2){var lo=Number(m2[1].replace(',','.'))*60,hi=Number(m2[2].replace(',','.'))*60;if(mn<lo*.85||mn>hi*1.15){lv=Math.max(lv,1);w.push('Dauer '+Math.round(mn)+' min statt '+m2[1]+' bis '+m2[2]+' h')}}}
 if(x.iff){if(/GLA|Zone 2|locker|easy|Ausfahrt/.test(p[2])&&x.iff>.8){lv=2;w.push('Intensität höher als geplant (IF '+x.iff.toFixed(2).replace('.',',')+')')}
@@ -1939,7 +1939,7 @@ function W(sec,a,b){s.push('<Warmup Duration="'+sec+'" PowerLow="'+a+'" PowerHig
 if(/[0-9]\s*[×x]\s*4/.test(t)&&/VO2max/.test(t)){var all=t.match(/([0-9])\s*[×x]\s*4/g),r=Number(all[all.length-1][0]);base=10+7*r+8;W(600,.45,.75);SS(Math.max(0,mn-base)*60,.62);IV(r,240,180,1.07,.5);C(480,.6,.4)}
 else if(/30[/]30/.test(t)){base=10+20+5+20+8;W(600,.45,.75);SS(Math.max(0,mn-base)*60,.62);IV(10,30,30,1.2,.5);SS(300,.55);IV(10,30,30,1.2,.5);C(480,.6,.4)}
 else if(/SIT|Sprint/.test(t)){base=10+30+8;W(600,.45,.75);IV(6,30,270,1.7,.5);SS(Math.max(0,mn-base)*60,.62);C(480,.6,.4)}
-else{/* Ausweichvarianten („sonst …“) bestimmen nicht die Hauptleistung; eine Wattangabe im Text hat Vorrang */var t2=t.replace(/sonst[^.]*\.?/gi,''),pw=/locker|easy|Regeneration|Erholung/.test(t2)?.55:.65,wr=/(\d{2,3})\s*(?:bis|–|-)\s*(\d{2,3})\s*W\b/.exec(t2),ff=(typeof ftpAt==='function'?ftpAt(d):0)||FTP;if(wr&&ff){var q=((+wr[1]+ +wr[2])/2)/ff;if(q>=.4&&q<=1.2)pw=Math.round(q*100)/100}W(300,.5,pw);SS(Math.max(5,mn-10)*60,pw);C(300,pw,.45)}
+else{/* Ausweichvarianten („sonst …“) bestimmen nicht die Hauptleistung; eine Wattangabe im Text hat Vorrang */var t2=t.replace(/sonst[^.]*\.?/gi,''),tw=(String(p[2]||'')+' '+String(p[3]||'')).replace(/(?:sonst|bei (?:gelber|roter) Ampel)[^.]*\.?/gi,''),pw=/locker|easy|Regeneration|Erholung/.test(t2)?.55:.65,wr=/(\d{2,3})\s*(?:bis|–|-)\s*(\d{2,3})\s*W\b/.exec(tw),ff=(typeof ftpAt==='function'?ftpAt(d):0)||FTP;if(wr&&ff){var q=((+wr[1]+ +wr[2])/2)/ff;if(q>=.4&&q<=1.2)pw=Math.round(q*100)/100}W(300,.5,pw);SS(Math.max(5,mn-10)*60,pw);C(300,pw,.45)}
 var file=d+'_'+nm.replace(/[×]/g,'x').replace(/[^A-Za-z0-9äöüÄÖÜß]+/g,'_').replace(/^_|_$/g,'').slice(0,40)+'.zwo',x='<workout_file>\n  <author>WattsUp</author>\n  <name>'+E(nm)+'</name>\n  <description>'+E(p[3]||'')+' Leistung in Prozent der FTP, Zwift nutzt deine dort hinterlegte FTP.</description>\n  <sportType>bike</sportType>\n  <tags/>\n  <workout>\n    '+s.join('\n    ')+'\n  </workout>\n</workout_file>\n';
 return{file:file,xml:x,name:nm}}
 var CRCT=null;function crc32(u){var c,n,k,i;if(!CRCT){CRCT=[];for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0}}c=0xFFFFFFFF;for(i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
