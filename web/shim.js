@@ -244,6 +244,11 @@
   function rfc(local) { /* 2026-11-16T19:00:00 in lokaler Zeit -> mit Zone */ var d = new Date(String(local)); return isNaN(d) ? local : d.toISOString(); }
   var GC = 'https://www.googleapis.com/calendar/v3/calendars/';
   var GCAL = {
+    /* Kalenderliste braucht eine Leseberechtigung; fehlt sie, gilt nur der Hauptkalender */
+    list_calendars: async function () {
+      try { var j = await gApi('https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader&maxResults=50'); return { calendars: (j.items || []).map(function (c) { return { id: c.id, summary: c.summaryOverride || c.summary, primary: !!c.primary, hidden: !!c.hidden }; }) }; }
+      catch (e) { return { calendars: [{ id: 'primary', summary: 'Hauptkalender', primary: true }] }; }
+    },
     list_events: async function (q) {
       var cal = q.calendarId || cfg().cal || CAL0;
       var j = await gApi(GC + encodeURIComponent(cal) + '/events?' + qs({ timeMin: q.startTime ? rfc(q.startTime) : null, timeMax: q.endTime ? rfc(q.endTime) : null, singleEvents: 'true', orderBy: q.orderBy === 'startTime' ? 'startTime' : null, maxResults: q.pageSize || 100, pageToken: q.pageToken, timeZone: 'Europe/Vienna' }));
