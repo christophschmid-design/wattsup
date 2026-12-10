@@ -477,6 +477,16 @@ async function runtimeCheck() {
       C.ts = Date.now(); C.ev = [{ id: 'x1', t: 'Elternabend', s: s0 - 30 * 60000, e: s0 + 45 * 60000 }]; C.ig = {}; rall(); await w(400); const box = document.querySelector('#heute .ccb'); const r = { box: !!box, btn: box ? box.querySelectorAll('button').length : 0, txt: box ? box.textContent.slice(0, 80) : '' };
       const k = WU_KRHINT('Testübung', '8–12', '2099-01-01'); r.kr = k && k.t; C.ev = []; rall(); return r; });
     if (cq.skip) console.log('– Terminkonflikt: kein Plan heute'); else if (!cq.box || cq.btn < 2 || !/Elternabend/.test(cq.txt) || !cq.kr) fail('Terminkonflikt/Kraft: ' + JSON.stringify(cq)); else console.log('✓ Terminkonflikt und Kraft-Fortschritt: ' + JSON.stringify(cq)); }
+  { const pq = await pg.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const X = WU_PDX(); const r = {};
+      r.det = X.pdIs({ sp: 'Ride', day: '2026-11-18', st: '06:40', km: 55200, sec: 7600, el: 36000, name: 'Morgenausfahrt' }) && !X.pdIs({ sp: 'Ride', day: '2026-11-21', st: '06:40', km: 55200, sec: 7600, name: 'x' }) && !X.pdIs({ sp: 'Ride', day: '2026-11-18', st: '17:40', km: 55200, sec: 7600, name: 'x' });
+      r.var = [55, 76, 101].map((k) => X.pdVar({ km: k * 1000 })).join(',');
+      r.pr = /Pendeln mit dem Rad/.test(X.pdPrompt('2027-04-05')) && /nicht planen/.test(X.pdPrompt('2026-12-07'));
+      const d = X.addD(X.monOf(X.addD(X.tod(), 7)), 1), m = X.monOf(d);
+      X.pdApply(d, 'F'); await w(200); r.t1 = X.PM[d] && X.PM[d][2]; X.pdApply(d, 'S2'); await w(200); r.t2 = X.PM[d] && X.PM[d][2];
+      const q = X.PW8[m]; r.log = (q.log || []).length; r.hist = (q.hist || []).length; r.st = q.st && q.st[d];
+      const h = (q.hist || []).slice(-1)[0]; r.undo = h ? WU_PHUNDO(m, h.ts) : false; await w(200); r.t3 = X.PM[d] && X.PM[d][2]; r.html = /Änderungen/.test(X.phHtml(m)) && /Rückgängig/.test(X.phHtml(m)) || /Änderungen/.test(X.phHtml(m));
+      return r; });
+    if (!pq.det || pq.var !== 'F,S15,S2' || !pq.pr || !/Feldkirchen/.test(pq.t1) || !/Salzburg hin/.test(pq.t2) || pq.log < 2 || !pq.hist || pq.st !== '06:30' || !pq.undo || pq.t3 !== pq.t1 || !pq.html) fail('Pendeln/Änderungen: ' + JSON.stringify(pq)); else console.log('✓ Pendeln und Änderungen mit Rückgängig: ' + JSON.stringify(pq)); }
   { const sc = await pg.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); let b = null; for (const k of ['p:19.11.', 'p:18.11.', 'p:21.11.']) { window.WU_OPEN(k); await w(500); b = document.querySelector('#sh [data-sci]'); if (b) break; } if (!b) return { b: false }; b.click(); await w(100); const bx = document.querySelector('#sh .scibox'); const o = { b: true, open: !!bx && !bx.hidden, q: bx ? bx.querySelectorAll('.sci-q li').length : 0, n: WU_SCI && Object.keys(WU_SCI()).length };
       const v = window.WU_VSN ? WU_VSN([{ date: '2026-11-19', title: 'GLA 60', tss: 40, why: 'Weil locker.' }], '2026-11-16', []) : null; o.why = v && v[0] && v[0].why; return o; });
     if (!sc.b || !sc.open || sc.q < 1 || sc.n < 6 || sc.why !== 'Weil locker.') fail('Warum-Erklärungen fehlen: ' + JSON.stringify(sc)); else console.log('✓ Warum-Erklärungen und Planer-Begründung: ' + JSON.stringify(sc)); }
