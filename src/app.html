@@ -2031,7 +2031,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)setT
 setTimeout(moodAuto,2500);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#md-open,.m5 button,#md-sv,#md-sk,[data-zwo],.mvb,#mv-go,[data-qr],#cfgb,#cf-sv,#cf-rs,#sr-st,#sr-wx,#sr-cal,#sr-db,#lg-clr,#lg-dl');if(!t||t.disabled)return;var id=t.id;
 if(id==='md-open'){open('mood');return}
-if(t.parentNode&&t.parentNode.classList.contains('m5')){var q=t.closest('.mq').getAttribute('data-q');MDS[q]=Number(t.getAttribute('data-v'));[].forEach.call(t.parentNode.children,function(b){b.setAttribute('aria-pressed',String(b===t))});var sv=$('md-sv');if(sv)sv.disabled=!MDS.g;return}
+if(t.parentNode&&t.parentNode.classList.contains('m5')){var q=t.closest('.mq').getAttribute('data-q');MDS[q]=Number(t.getAttribute('data-v'));[].forEach.call(t.parentNode.children,function(b){b.setAttribute('aria-pressed',String(b===t))});var sv=$('md-sv');if(sv)sv.disabled=!moodOk();return}
 if(id==='md-sv'){moodSave();return}
 if(id==='md-sk'){try{localStorage.setItem('mdsk',iso(new Date()))}catch(x){}close();return}
 if(t.hasAttribute('data-zwo')){zwoDl(t.getAttribute('data-zwo'));return}
@@ -3674,8 +3674,27 @@ function ptMark(c,days){[].forEach.call(c.querySelectorAll('.l.tl>li'),function(
 function card(a){var h=card_s0(a);try{var o=ptOf(a.day);if(o)h=h.replace('<h2>','<h2>'+ptDot(o))}catch(e){}return h}
 function rRep(){rRep_s0();try{var e=$('p-report');if(!e)return;var P=prPhases(),p=P.filter(function(q){return q.k===PRS})[0];if(!p)return;var q=ptQuote(p.a,p.b);if(q.n)e.insertAdjacentHTML('beforeend','<p class="ptq">'+E(ptTxt(q))+'</p>'+(Object.keys(q.by).length>1?'<p class="mu">'+Object.keys(q.by).map(function(k){return k+' '+q.by[k].planmaessig+'/'+q.by[k].von}).join(' · ')+'</p>':''))}catch(x){}}
 /* Bewusst ausgelassen: Grund im Tagesblatt */
-function dPlan_s3(x){var o=dPlan_s2(x);try{var d=isoOf(x),p=PM[d],t=tod();if(p&&p[1]>0&&d<t&&!(window.ACT||[]).some(function(a){return a.day===d})){o.h+='<h3>Nicht gemacht</h3><p class="mu">Bewusst ausgelassen zählt nicht gegen die Plan-Treue.</p><div class="schips om">'+['krank','Ampel rot','Termin','anderes'].map(function(r){return'<button type="button" data-om="'+d+'|'+r+'"'+(OMIT[d]===r?' class="on"':'')+'>'+r+'</button>'}).join('')+'</div>'+(OMIT[d]?'<p class="amore"><span class="lnk" data-om="'+d+'|" role="button" tabindex="0">Grund entfernen</span></p>':'')}}catch(e){}return o}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-om]');if(!b)return;e.preventDefault();var v=b.getAttribute('data-om').split('|');if(v[1])OMIT[v[0]]=v[1];else delete OMIT[v[0]];omitSave();try{if(window.WU_INBOX)WU_INBOX.done('kmiss-'+v[0],v[1]?'Ausgelassen: '+v[1]:'')}catch(x){}rall();try{open('p:'+lab(v[0]))}catch(x){}});
+/* Gründe fürs Auslassen als Mehrfachauswahl, Pflicht im Morgengefühl, offene Bewertungen dort anbieten */
+var OMR=['krank','keine Motivation','müde','Ampel rot','Termin','Arbeit','Familie','Wetter','anderes'];
+function omSet(d){return OMIT[d]?String(OMIT[d]).split(', ').filter(Boolean):[]}
+function omChips(d,sel,attr){return'<div class="schips om">'+OMR.map(function(r){var on=sel.indexOf(r)>=0;return'<button type="button" '+attr+'="'+d+'|'+r+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+r+'</button>'}).join('')+'</div>'}
+function dPlan_s3(x){var o=dPlan_s2(x);try{var d=isoOf(x),p=PM[d],t=tod();if(p&&p[1]>0&&d<t&&!(window.ACT||[]).some(function(a){return a.day===d})){o.h+='<h3>Nicht gemacht</h3><p class="mu">Bewusst ausgelassen zählt nicht gegen die Plan-Treue. Mehrere Gründe möglich.</p>'+omChips(d,omSet(d),'data-om')+(OMIT[d]?'<p class="amore"><span class="lnk" data-om="'+d+'|" role="button" tabindex="0">Gründe entfernen</span></p>':'')}}catch(e){}return o}
+function omStore(d,L){if(L.length)OMIT[d]=L.join(', ');else delete OMIT[d];omitSave();try{if(window.WU_INBOX)WU_INBOX.done('kmiss-'+d,L.length?'Ausgelassen: '+L.join(', '):'')}catch(x){}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-om]');if(!b)return;e.preventDefault();var v=b.getAttribute('data-om').split('|'),L=omSet(v[0]);if(!v[1])L=[];else if(L.indexOf(v[1])>=0)L.splice(L.indexOf(v[1]),1);else L.push(v[1]);omStore(v[0],L);rall();try{open('p:'+lab(v[0]))}catch(x){}});
+function mdMiss(){var t=tod(),r=[];for(var i=3;i>=1;i--){var d=addD(t,-i),p=PM[d];if(!p||!(p[1]>0)||OMIT[d])continue;if(window.isOpt&&isOpt(d))continue;if((window.ACT||[]).some(function(a){return a.day===d}))continue;r.push(d)}return r}
+function mdOpen(){var t=tod(),y=addD(t,-1);return(window.ACT||[]).filter(function(a){return(a.day===y||a.day===t)&&!(LOG[a.id]&&LOG[a.id].rpe)})}
+var MDO={},MDR={};
+function moodOk(){if(!MDS||!MDS.g)return false;return Object.keys(MDO).every(function(d){return MDO[d].length>0})}
+var _inMood2=IN['mood'];IN['mood']=function(){var o=_inMood2();MDO={};MDR={};try{var M=mdMiss(),A=mdOpen(),x='';
+ M.forEach(function(d){MDO[d]=[];x+='<div class="mq mqo"><h3>'+E(dayTitle(d))+' nicht gemacht: '+E(PM[d][2])+' <span class="req">(Pflicht)</span></h3><p class="mu" style="margin:0 0 4px">Warum? Mehrere Gründe möglich.</p>'+omChips(d,[],'data-omm')+'</div>'});
+ A.forEach(function(a){x+='<div class="mq mqr"><h3>Noch nicht bewertet: '+E(a.name)+' <small class="mu">('+E(dayTitle(a.day))+', '+H.fmt(Math.round(a.sec/60))+')</small></h3><p class="mu" style="margin:0 0 4px">Gefühlte Belastung von 1 bis 10 (optional)</p><div class="rpe" role="group">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return'<button type="button" class="q'+n+'" data-mr="'+a.id+'|'+n+'" aria-pressed="false">'+n+'</button>'}).join('')+'</div></div>'});
+ if(x&&o&&o.h){var k=o.h.indexOf('<label class="mu" for="md-n">');if(k>=0)o.h=o.h.slice(0,k)+x+o.h.slice(k);if(M.length)o.h=o.h.replace('id="md-sv"','id="md-sv" disabled')}}catch(e){}return o};
+function mdSv(){var sv=$('md-sv');if(sv)sv.disabled=!moodOk()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-omm],[data-mr]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.hasAttribute('data-omm')){var v=b.getAttribute('data-omm').split('|'),L=MDO[v[0]]||(MDO[v[0]]=[]),i=L.indexOf(v[1]);if(i>=0)L.splice(i,1);else L.push(v[1]);b.setAttribute('aria-pressed',String(i<0));b.classList.toggle('on',i<0);mdSv();return}
+ var m=b.getAttribute('data-mr').split('|');MDR[m[0]]=Number(m[1]);[].forEach.call(b.parentNode.children,function(c){c.setAttribute('aria-pressed',String(c===b))})},true);
+moodSave=(function(f){return async function(){if(!moodOk())return;try{Object.keys(MDO).forEach(function(d){if(MDO[d].length)omStore(d,MDO[d])});Object.keys(MDR).forEach(function(id){var a=(window.ACT||[]).filter(function(x){return x.id===id})[0];if(a)saveLog(id,a,MDR[id],(LOG[id]||{}).note||'')})}catch(e){}MDO={};MDR={};return f.apply(this,arguments)}})(moodSave);
+window.WU_MDX=function(){return{mdMiss:mdMiss,mdOpen:mdOpen,OMIT:OMIT,moodOk:moodOk}};
 /* Wochen-Widget: Farben der Plan-Treue, Schlüsseltage */
 function wgWeek(){var o=wgWeek_s0();try{o.d.forEach(function(x){var p=PM[x.d],q=ptOf(x.d);x.k=!!(p&&isKey(p[2]));if(q)x.c=q.c==='g'?0:q.c==='y'?4:q.c==='r'?3:2;if(q&&q.c==='n')x.s='○'})}catch(e){}return o}
 

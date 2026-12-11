@@ -477,6 +477,12 @@ async function runtimeCheck() {
       C.ts = Date.now(); C.ev = [{ id: 'x1', t: 'Elternabend', s: s0 - 30 * 60000, e: s0 + 45 * 60000 }]; C.ig = {}; rall(); await w(400); const box = document.querySelector('#heute .ccb'); const r = { box: !!box, btn: box ? box.querySelectorAll('button').length : 0, txt: box ? box.textContent.slice(0, 80) : '' };
       const k = WU_KRHINT('Testübung', '8–12', '2099-01-01'); r.kr = k && k.t; C.ev = []; rall(); return r; });
     if (cq.skip) console.log('– Terminkonflikt: kein Plan heute'); else if (!cq.box || cq.btn < 2 || !/Elternabend/.test(cq.txt) || !cq.kr) fail('Terminkonflikt/Kraft: ' + JSON.stringify(cq)); else console.log('✓ Terminkonflikt und Kraft-Fortschritt: ' + JSON.stringify(cq)); }
+  { const mq = await pg.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const M = WU_MDX(); const r = { miss: M.mdMiss().length, open: M.mdOpen().length };
+      window.WU_OPEN('mood'); await w(400); const sh = document.getElementById('sh'); r.chips = sh.querySelectorAll('[data-omm]').length; r.rpe = sh.querySelectorAll('[data-mr]').length; const sv = document.getElementById('md-sv');
+      const g = sh.querySelector('.mq[data-q="g"] button[data-v="4"]'); if (g) g.click(); await w(50); r.dis1 = sv && sv.disabled;
+      const groups = {}; sh.querySelectorAll('[data-omm]').forEach((b) => { const d = b.getAttribute('data-omm').split('|')[0]; if (!groups[d]) { groups[d] = 1; b.click(); const b2 = b.parentNode.children[1]; b2.click(); } }); await w(50); r.dis2 = sv && sv.disabled;
+      const xc = document.getElementById('shx'); if (xc) xc.click(); return r; });
+    if (mq.miss && (mq.chips < 9 || !mq.dis1 || mq.dis2)) fail('Morgengefühl-Pflichtgrund: ' + JSON.stringify(mq)); else console.log('✓ Morgengefühl mit Pflichtgrund und offenen Bewertungen: ' + JSON.stringify(mq)); }
   { const pq = await pg.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); const X = WU_PDX(); const r = {};
       r.det = X.pdIs({ sp: 'Ride', day: '2026-11-18', st: '06:40', km: 55200, sec: 7600, el: 36000, name: 'Morgenausfahrt' }) && !X.pdIs({ sp: 'Ride', day: '2026-11-21', st: '06:40', km: 55200, sec: 7600, name: 'x' }) && !X.pdIs({ sp: 'Ride', day: '2026-11-18', st: '17:40', km: 55200, sec: 7600, name: 'x' });
       r.var = [55, 76, 101].map((k) => X.pdVar({ km: k * 1000 })).join(',');
