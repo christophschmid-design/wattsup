@@ -143,11 +143,20 @@ public class WattsUpWidget extends AppWidgetProvider {
         } catch (Exception e) { return false; }
     }
 
+    /** Schmal (etwa 2 Spalten): kompakte 2×2-Ansicht. */
+    static boolean narrow(AppWidgetManager m, int id) {
+        try {
+            Bundle o = m.getAppWidgetOptions(id);
+            int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            return w > 0 && w < 200;
+        } catch (Exception e) { return false; }
+    }
+
     static int lvColor(int lv) { return lv == 0 ? 0xFF3DDC97 : lv == 1 ? 0xFFFFB547 : lv == 2 ? 0xFFFF6B57 : 0xFF8899AA; }
 
     static void draw(Context c, AppWidgetManager m, int id) {
-        boolean sm = small(m, id);
-        RemoteViews v = new RemoteViews(c.getPackageName(), sm ? R.layout.wattsup_widget_s : R.layout.wattsup_widget);
+        boolean sm = small(m, id), qd = !sm && narrow(m, id);
+        RemoteViews v = new RemoteViews(c.getPackageName(), sm ? R.layout.wattsup_widget_s : qd ? R.layout.wattsup_widget_q : R.layout.wattsup_widget);
         String t = today();
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         long now = System.currentTimeMillis();
@@ -223,6 +232,7 @@ public class WattsUpWidget extends AppWidgetProvider {
                 else if ("b".equals(qq)) qt = "Beine? 1 schwer · 5 frisch · 3/3";
                 else qt = n + ": wie hart? 1 leicht · 10 maximal";
             }
+            if (qd) v.setViewVisibility(R.id.wu_row2, cnt > 5 ? View.VISIBLE : View.GONE);
             v.setTextViewText(R.id.wu_q, qt);
             v.setTextViewText(R.id.wu_qs, qs);
             for (int i = 0; i < BTN.length; i++) {
@@ -260,7 +270,7 @@ public class WattsUpWidget extends AppWidgetProvider {
                 else title = "Heute frei";
                 StringBuilder b = new StringBuilder();
                 if (!j.isNull("form")) b.append("Form ").append(sg(j.optInt("form")));
-                if (!j.isNull("fit") && !sm) b.append(b.length() > 0 ? " · " : "").append("Fitness ").append(j.optInt("fit"));
+                if (!j.isNull("fit") && !sm && !qd) b.append(b.length() > 0 ? " · " : "").append("Fitness ").append(j.optInt("fit"));
                 b.append(b.length() > 0 ? " · " : "").append("Morgen: ").append(tm.length() > 0 ? tm : "frei");
                 sub = b.toString();
                 String cq = j.optString("coach", "");
@@ -289,6 +299,7 @@ public class WattsUpWidget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, WattsUpWidget.class));
         for (int id : ids) draw(c, m, id);
+        for (int id : m.getAppWidgetIds(new ComponentName(c, WattsUpDayWidget.class))) draw(c, m, id);
         WattsUpWeekWidget.refresh(c);
     }
 }
