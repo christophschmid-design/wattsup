@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
@@ -27,6 +27,7 @@ jobs:
       - name: Selbsttest vorbereiten
         run: |
           npm install --no-save --no-package-lock playwright@1.48.2 typescript@5.6.3
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
           npx playwright install --with-deps chromium
       - name: Selbsttest (bei Fehlern wird nicht veröffentlicht)
         run: node tools/selftest.mjs
