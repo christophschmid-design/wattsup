@@ -4246,11 +4246,6 @@ function rtMatchTxt(h){return h.i>=0&&h.m>=70?'Route '+(h.i+1)+' gefahren ('+h.m
 function rtErrCard(msg,act){return'<div class="card hc errc" role="alert"><p><b>⚠️ '+E(msg)+'</b></p>'+(act?'<button type="button" class="pbtn sm" data-retry="'+act+'">Nochmal versuchen</button>':'')+'</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-retry^="rt"]');if(!b)return;e.preventDefault();var a=b.getAttribute('data-retry');RT.err='';
  if(a==='rtrun'){rRoutes();rtRun()}else if(a==='rtfree'){RTV.pm='new';rRoutes()}},true);
-/* Handy: in „Woche“ und „Routen“ oben die Reiter Plan | Routen (am Tablet steht Routen in der Navigation) */
-(function(){function ins(){if(window.WU_TAB)return;[['plan','plan'],['routen','routen']].forEach(function(x){var sec=document.getElementById(x[0]);if(!sec||sec.querySelector('.wkseg'))return;
-  sec.insertAdjacentHTML('afterbegin','<div class="atabs fseg wkseg" role="tablist"><a href="#plan" role="tab"'+(x[1]==='plan'?' aria-selected="true"':'')+'>Plan</a><a href="#routen" role="tab"'+(x[1]==='routen'?' aria-selected="true"':'')+'>Routen</a></div>');
-  if(x[0]==='routen'){var sh=sec.querySelector('.subh');if(sh)sh.hidden=true}})}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ins);else ins()})();
 /* Gefahrene Route erkennen */
 async function rtTrack(id){if(RT.trk[id])return RT.trk[id];var m=null;try{m=await window.claude.use('mcp')}catch(e){}if(!m)return null;var p=(await CT(m,'Strava','get_activity_streams',{activity_id:String(id),resolution:600,streams:['location','altitude','distance']})).payload;
  if(!p||!p.location||p.location.length<5)return null;RT.trk[id]=p;return p}
