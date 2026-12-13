@@ -41,7 +41,7 @@ export class CoachDO extends DurableObject {
       if (j.st === 'done') { if (now - j.t > 3 * 3600e3) await this.ctx.storage.delete(k); else left = true; continue; }
       /* schon gestartet und Lauf abgebrochen: nicht doppelt bezahlen, als Fehler melden */
       if (j.st === 'go') { await this.ctx.storage.put(k, { st: 'done', t: now, status: 599, txt: JSON.stringify({ error: { message: 'Abgebrochen im Worker' } }) }); left = true; continue; }
-      await this.ctx.storage.put(k, { st: 'go', t: now, body: j.body });
+      await this.ctx.storage.put(k, { st: 'go', t: now });
       let status = 599, txt = '';
       try {
         const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': j.key, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(j.body) });

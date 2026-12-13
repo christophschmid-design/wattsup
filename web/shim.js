@@ -407,7 +407,7 @@
     var lim = Number(c.limit || 0), ms = monthSum();
     if (lim > 0 && ms >= lim && !c.over) throw fail('rate_limited', 'Monatsgrenze von ' + usd(lim) + ' erreicht. Unter Einstellungen → Claude und Kosten anpassen.');
     var msgs = typeof input === 'string' ? [{ role: 'user', content: input }] : input;
-    var body = { model: model, max_tokens: opts.maxTokens || 16000, messages: msgs };
+    var body = { model: model, max_tokens: opts.maxTokens || (opts.tag === 'coach' ? 16000 : 32000), messages: msgs };
     var jsys = 'Antworte ausschließlich mit einem einzigen gültigen JSON-Objekt. Kein Markdown, keine Codeblöcke, kein Text davor oder danach.';
     if (opts.system) body.system = typeof opts.system === 'string' ? (opts.json ? opts.system + '\n' + jsys : opts.system) : (opts.json ? opts.system.concat([{ type: 'text', text: jsys }]) : opts.system);
     else if (opts.json) body.system = jsys;
@@ -438,19 +438,21 @@
       if (!opts._retry) return ask(input, Object.assign({}, opts, { _retry: 1, _model: AUTO.plan, maxTokens: Math.max(4000, opts.maxTokens || 0) }));
       throw fail('leer', 'Claude hat eine leere Antwort geliefert (' + (j.stop_reason || '?') + ').');
     }
+    if (opts.json && j.stop_reason === 'max_tokens') { try { console.warn('Claude: Antwort abgeschnitten', model, body.max_tokens); } catch (e) { } return { _cut: 1, txt: txt, max: body.max_tokens }; }
     return txt;
   }
   function parseJson(t) {
+    if (t && t._cut) { try { return parseJson(t.txt); } catch (e) { throw fail('invalid_json', 'Die Antwort von Claude war zu lang und wurde nach ' + t.max + ' Token abgeschnitten. Die Kosten sind trotzdem angefallen. Bitte noch einmal versuchen, eventuell mit kürzeren Hinweisen.'); } }
     t = String(t || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
     try { return JSON.parse(t); } catch (e) { }
     var a = t.indexOf('{'), b = t.lastIndexOf('}');
     if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { } }
     var a2 = t.indexOf('['), b2 = t.lastIndexOf(']');
     if (a2 >= 0 && b2 > a2) { try { return JSON.parse(t.slice(a2, b2 + 1)); } catch (e) { } }
-    throw fail('tool_error', 'Die Antwort von Claude war kein gültiges JSON');
+    throw fail('invalid_json', 'Die Antwort von Claude war kein gültiges JSON (' + String(t).length + ' Zeichen, Ende: …' + String(t).slice(-60) + ')');
   }
   var SAMPLE = function (input, opts) {
-    return ask(input, opts).then(function (t) { if (opts && opts.onText) try { opts.onText({ text: t, delta: t }); } catch (e) { } return { text: t, truncated: false }; });
+    return ask(input, opts).then(function (t) { if (t && t._cut) t = t.txt; if (opts && opts.onText) try { opts.onText({ text: t, delta: t }); } catch (e) { } return { text: t, truncated: false }; });
   };
   SAMPLE.json = function (input, opts) { return ask(input, Object.assign({}, opts || {}, { json: true })).then(parseJson); };
   SAMPLE.limits = async function () { return { images: false }; };
