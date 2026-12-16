@@ -1164,18 +1164,27 @@
      Nur neue Fahrten der letzten 7 Tage, jede höchstens einmal; draußen bleibt der Name von Strava. */
   var svBusy = false;
   async function svTidy() {
-    if (svBusy || !window.ACT || !lg('wu_strava', null)) return; var c = cfg(); if (c.svTidyOff) return;
-    var done = lg('wu_svtidy', {}) || {}, lim = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    if (svBusy || !window.ACT || !lg('wu_strava', null)) return; var c = cfg();
+    /* Einmalig neu versuchen: früher konnte eine fehlende Berechtigung das Aufräumen dauerhaft abschalten */
+    if (c.svTidyOff && !c.svTidyV2) { var tt = stTok() || {}; if (tt.w === 1 || /activity:write/.test(tt.sc || '')) { setCfg({ svTidyOff: 0, svTidyErr: '', svTidyV2: 1 }); c = cfg(); } }
+    if (c.svTidyOff) return;
+    var done = lg('wu_svtidy2', {}) || {}, lim = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
     var todo = window.ACT.filter(function (a) { return a.sp === 'VirtualRide' && a.day >= lim && !done[a.id] && /^Zwift - Intervals icu\b/.test(a.name || ''); });
     if (!todo.length) return; svBusy = true;
     try {
       var tk = await stToken();
       for (var i = 0; i < todo.length && i < 5; i++) {
         var a = todo[i];
-        try { await http(SV + '/api/v3/activities/' + a.id, { method: 'PUT', headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/x-www-form-urlencoded' }, body: qs({ name: 'Zwift - Intervals icu', description: '' }) }); a.name = 'Zwift - Intervals icu'; done[a.id] = 1; }
+        try {
+          var u = SV + '/api/v3/activities/' + a.id, hd = { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' };
+          var rs = await http(u, { method: 'PUT', headers: hd, body: JSON.stringify({ name: 'Zwift - Intervals icu', description: '' }) });
+          /* Strava übernimmt eine leere Beschreibung nicht immer: dann mit einem Leerzeichen überschreiben */
+          if (rs && rs.description && String(rs.description).trim()) rs = await http(u, { method: 'PUT', headers: hd, body: JSON.stringify({ description: ' ' }) });
+          a.name = 'Zwift - Intervals icu'; done[a.id] = (rs && rs.description && String(rs.description).trim()) ? 2 : 1;
+        }
         catch (e) { if (e && (e.status === 401 || e.status === 403)) { setCfg({ svTidyOff: 1, svTidyErr: 'Strava-Berechtigung zum Ändern fehlt' }); break; } if (e && e.status === 404) done[a.id] = 1; }
       }
-    } catch (e) { } finally { ls('wu_svtidy', done); svBusy = false; }
+    } catch (e) { } finally { ls('wu_svtidy2', done); svBusy = false; }
   }
   setTimeout(svTidy, 20000); setInterval(function () { if (document.visibilityState === 'visible') svTidy(); }, 300000);
   window.WU_SVTIDY = svTidy;
