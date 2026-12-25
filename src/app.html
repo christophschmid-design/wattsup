@@ -27,7 +27,7 @@ p{margin:0 0 8px}
 
 /* Kopfbereich */
 .hero{position:relative;margin:0 -16px 16px;padding:16px 16px 14px;border-radius:0 0 28px 28px;color:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260' viewBox='0 0 420 260'%3E%3Cg fill='none' stroke='white' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M-20 210C60 170 130 230 210 190S350 140 440 180'/%3E%3Cpath d='M-20 180C60 140 130 200 210 160S350 110 440 150'/%3E%3Cpath d='M-20 150C60 110 130 170 210 130S350 80 440 120'/%3E%3Cpath d='M-20 120C60 80 130 140 210 100S350 50 440 90'/%3E%3Cpath d='M-20 90C60 50 130 110 210 70S350 20 440 60'/%3E%3C/g%3E%3C/svg%3E") right bottom/cover no-repeat,linear-gradient(160deg,#0f2236 0%,#13405c 58%,#117058 130%)}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+#ldbar{position:fixed;left:0;right:0;top:0;height:3px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .4s}#ldbar.on{opacity:1}#ldbar i{position:absolute;top:0;height:3px;width:30%;background:linear-gradient(90deg,transparent,var(--ac,#6aa8ff),transparent);animation:ldm 1.4s ease-in-out infinite}#ldbar span{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);font-size:.72rem;padding:2px 10px;border-radius:999px;background:rgba(10,20,35,.85);color:#cfe0f0;white-space:nowrap;opacity:.9}@keyframes ldm{0%{left:-30%}100%{left:100%}}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
 .hero h1{color:#fff}
 .sub{color:rgba(255,255,255,.78);margin:4px 0 0;font-size:.88rem}
 #rf{flex:none;width:42px;height:42px;border-radius:21px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;padding:0}
@@ -4070,7 +4070,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(b.hasAttribute('data-cct')){var v=b.getAttribute('data-cct').split('|');stSet(v[0],v[1]);hToast2('Startzeit auf '+v[1]+' geändert, Kalender wird aktualisiert.');return}
  if(b.hasAttribute('data-ccm')){var m=b.getAttribute('data-ccm').split('|');b.disabled=true;moveDo(m[0],m[1]);hToast2('Einheit verschoben, Kalender wird aktualisiert.');return}
  var d=b.getAttribute('data-cci');ccOf(d).forEach(function(x){CC.ig[d+'|'+x.id]=1});ccSave();try{rall()}catch(x){}},true);
-setTimeout(function(){ccLoad()},9000);setInterval(function(){ccLoad()},45*60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(function(){ccLoad()},4000)});
+Promise.race([window.LBP||Promise.resolve(),new Promise(function(r){setTimeout(r,20000)})]).then(function(){setTimeout(function(){ccLoad()},4000)});setInterval(function(){ccLoad()},45*60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(function(){ccLoad()},4000)});
 window.WU_CCLOAD=ccLoad;window.WU_CCX=function(){return CC};
 /* Kraft mit Fortschritt: Wiederholungen und Gefühl je Übung; Steigerung über Wiederholungen, dann Tempo, Halt und 1½-Wiederholungen (5-kg-Hanteln) */
 var KRLV=['normales Tempo','4 s absenken','4 s absenken und 2 s Halt unten','1½-Wiederholungen (halb hoch, ganz runter, ganz hoch)'];
@@ -6344,7 +6344,30 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  var ts=Number(b.getAttribute('data-cfh'));if(ARM!==ts){ARM=ts;b.textContent='Wirklich wiederherstellen? Nochmal tippen';setTimeout(function(){if(ARM===ts){ARM=0;b.textContent='Diesen Stand wiederherstellen'}},5000);return}
  ARM=0;restore(ts)},true);
 })();
-rpm();rm();rf();lnk();rb();wx();plAct();dbinit();lp();
+/* Ruhige Anzeige beim Laden: Neuzeichnen warten, solange gerade bedient wird; Scrollposition an der sichtbaren Karte festhalten */
+var UIT=0,UIA=0,RQT=0,RQ0=0;
+['touchstart','touchmove','wheel','scroll','pointerdown'].forEach(function(ev){addEventListener(ev,function(){UIT=Date.now()},{passive:true,capture:true})});
+['click','input','change','keydown','submit'].forEach(function(ev){addEventListener(ev,function(){UIA=Date.now()},true)});
+function uiBusy(){var n=Date.now();if(navigator.webdriver&&!window.WU_CALMTEST)return false;if(n-UIA<800)return false;var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!/^(checkbox|radio|button|submit|range)$/.test(ae.type||''))return true;return n-UIT<1500}
+function rAnchor(){if(window.scrollY<40)return null;var sec=document.getElementById(curTab());if(!sec)return null;var L=sec.querySelectorAll('.card,[id]'),cards=sec.querySelectorAll('.card');for(var i=0;i<L.length&&i<400;i++){var r=L[i].getBoundingClientRect();if(r.height>0&&r.bottom>110){var e=L[i];return{id:e.id||null,ci:e.id?-1:[].indexOf.call(cards,e),cl:e.className,top:r.top,sec:sec.id}}}return null}
+function rRestore(a){if(!a)return;try{var sec=document.getElementById(a.sec);if(!sec||sec.id!==curTab())return;var e=a.id?document.getElementById(a.id):sec.querySelectorAll('.card')[a.ci];if(!e||(!a.id&&e.className!==a.cl))return;var d=e.getBoundingClientRect().top-a.top;if(Math.abs(d)>2)window.scrollBy(0,d)}catch(x){}}
+var _rCalm=rall;rall=function(){var A=arguments,self=this;
+ if(uiBusy()&&(!RQ0||Date.now()-RQ0<8000)){if(!RQ0)RQ0=Date.now();clearTimeout(RQT);RQT=setTimeout(function(){rall()},600);return}
+ clearTimeout(RQT);RQ0=0;var an=rAnchor(),r=_rCalm.apply(self,A);rRestore(an);requestAnimationFrame(function(){rRestore(an)});return r};
+window.WU_CALM={busy:uiBusy,anchor:rAnchor,restore:rRestore};
+/* Ladeanzeige oben: dünner Balken und kurzer Hinweis, was gerade aktualisiert wird */
+var SRCN={strava:'Strava',wetter:'Wetter',kalender:'Kalender',claude:'Claude',db:'Sicherung'};
+function ldUpd(){var b=document.getElementById('ldbar');if(!b){b=document.createElement('div');b.id='ldbar';b.innerHTML='<i></i><span></span>';document.body.appendChild(b)}var on=Object.keys(SRCN).filter(function(k){return SRC[k]&&SRC[k].run});b.classList.toggle('on',on.length>0);document.body.classList.toggle('ld',on.length>0);if(on.length)b.querySelector('span').textContent=on.map(function(k){return SRCN[k]}).join(', ')+' wird aktualisiert …';Object.keys(SRCN).forEach(function(k){document.body.classList.toggle('ld-'+k,on.indexOf(k)>=0)})}
+document.addEventListener('srcupd',ldUpd);
+/* Aktionen, die frische Daten brauchen, warten auf Strava und die Sicherung und starten dann von selbst */
+var GATE=null;function gNeed(){return['strava','db'].some(function(k){return SRC[k]&&SRC[k].run})}
+window.addEventListener('click',function(e){if(e.wuGate)return;var t=e.target.closest&&e.target.closest('#pw-go,#co-s,[data-coask]');if(!t||!gNeed())return;if(t.id==='co-s'){var ta=document.getElementById('co-t')||document.querySelector('#co textarea');if(ta&&!/einheit|woche|letzt|heute|gestern|plan/i.test(ta.value||''))return}
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();var sel=t.id?'#'+t.id:'[data-coask="'+String(t.getAttribute('data-coask')).replace(/"/g,'\\"')+'"]';GATE={sel:sel,t0:Date.now()};hToast2('Die Daten werden noch aktualisiert, es geht gleich von selbst weiter.')},true);
+function gGo(){if(!GATE)return;if(gNeed()&&Date.now()-GATE.t0<60000)return;var s=GATE.sel;GATE=null;var el=document.querySelector(s);if(el){var ev=new MouseEvent('click',{bubbles:true,cancelable:true});ev.wuGate=1;el.dispatchEvent(ev)}}
+document.addEventListener('srcupd',function(){setTimeout(gGo,300)});setInterval(gGo,5000);
+rpm();rm();rf();lnk();rb();plAct();dbinit();lp();
+/* Reihenfolge: zuerst Gespeichertes und Strava-Liste, dann Wetter, danach Kalender */
+Promise.race([window.LBP||Promise.resolve(),new Promise(function(r){setTimeout(r,6000)})]).then(function(){wx()});
 if(window.__S)H.hook(window.__S);
 })();
 </script>
