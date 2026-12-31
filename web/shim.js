@@ -140,6 +140,7 @@
       if (q.range_start) p.after = locSec(q.range_start) - 86400;
       if (q.range_end) p.before = locSec(q.range_end) + 86400;
       var arr = await sv('/athlete/activities?' + qs(p)) || [];
+      if (!Array.isArray(arr)) { var em = (arr && (arr.message || (arr.errors && JSON.stringify(arr.errors)))) || JSON.stringify(arr).slice(0, 120); var er = new Error('Strava lieferte keine Liste: ' + em); er.code = /rate/i.test(em) ? 'rate' : 'strava'; throw er; }
       var lo = q.range_start ? String(q.range_start).slice(0, 19) : null, hi = q.range_end ? String(q.range_end).slice(0, 19) : null;
       var acts = arr.map(function (a) {
         var st = String(a.start_date_local || '').replace(/Z$/, '');
